@@ -20,17 +20,11 @@ The API key is invalid, or the OAuth session expired. Create a new key in the [C
 
 ### The connection says an upgrade is required
 
-The connection still points at the retired `/v1/mcp` endpoint, which now only returns `mcp_upgrade_required` and runs no tools. Change its URL to `https://ai.cliftonapi.com/v2/mcp`, then reconnect and refresh its tools. Plugin users should update `clifton-mcp` to 0.2.1 or later and restart or reconnect it. Do not add duplicate Clifton connections.
-
-### The request says it is running
-
-This is an acknowledgement, not the final answer. Wait `poll_after_seconds` (currently ten seconds), then call `clifton_get_response` with the exact returned session and message IDs. Each call reads the current saved state and returns as soon as storage completes. While the status remains `running`, wait the recommended delay before reading again. Your host needs its own timing facility; hosts without one remain unvalidated for this flow. Stop polling on completion, failure, expiry, or a stopped request. A question or pause needs action, so stop polling and follow the returned instructions.
-
-If the initial acknowledgement itself was lost, do not automatically submit the question again. Report the uncertain outcome and request reference instead; a fresh submission can create another task and charge.
+The connection still points at the retired `/v1/mcp` endpoint, which now only returns `mcp_upgrade_required` and runs no tools. Change its URL to `https://ai.cliftonapi.com/v2/mcp`, then reconnect and refresh its tools. Plugin users should update `clifton-mcp` to 0.3.0 or later and restart or reconnect it. Do not add duplicate Clifton connections.
 
 ### Your host shows fewer or older Clifton tools than expected, or rejects a tool argument
 
-Your host cached an older copy of Clifton's tool list, or the tool is not enabled for your account. After upgrading to v2, a stale cache may omit `clifton_get_vault_file` or still offer removed agent tools. V2 has seven tools: ask, get response, search, retrieve, list Vault files, get Vault file, and upload Vault file. **Reconnect Clifton to refresh the tool list:**
+Your host cached an older copy of Clifton's tool list, or the tool is not enabled for your account. V2 has two tools: `clifton_search` and `clifton_retrieve`. A stale cache may still offer removed chat, Vault, or agent tools. **Reconnect Clifton to refresh the tool list:**
 
 - **Claude Code:** run `/mcp`, reconnect Clifton — or restart Claude Code. (Plugin install: `/plugin uninstall clifton-mcp@clifton-mcp` then re-install also forces a clean fetch.)
 - **Claude Web / Desktop:** open **Connectors**, toggle Clifton **off and on** (or remove and re-add it). Restarting the app alone is **not** enough — the tool list is tied to the connector, not the app session.
@@ -39,9 +33,13 @@ Your host cached an older copy of Clifton's tool list, or the tool is not enable
 
 A plain reconnect re-fetches the current tool list on the next session. If the stale option still appears after reconnecting, remove and re-add the server.
 
-### A Vault download link has expired
+### Your host still shows or calls `clifton_ask` or the Vault tools
 
-Call `clifton_get_vault_file` again with the same `file_id` to request a fresh authorized URL. Signed URLs are valid for up to 15 minutes and can stop working sooner. If the tool returns `vault_file_unavailable`, the file is missing, expired, not ready, or inaccessible; no download URL is returned. Keep the file ID rather than an old signed URL as the lasting reference.
+`clifton_ask`, `clifton_list_vault_files`, `clifton_get_vault_file`, and `clifton_upload_vault_file` were removed from MCP on 2026-12-17. Your host is using a cached tool list. Reconnect Clifton with the steps above to refresh it. Claude Code plugin users also update `clifton-mcp` to 0.3.0, because earlier plugin versions tell Claude to call `clifton_ask`.
+
+Chat, Data Vault, and recurring agents are still available in the [Clifton console](https://console.cliftonapi.com) and the direct Clifton API.
+
+If `clifton_get_response` still appears in the tool list, do not use it. It has nothing to read and goes away in a coming server release.
 
 ### A data result appears clipped
 
