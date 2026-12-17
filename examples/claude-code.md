@@ -16,7 +16,7 @@ claude mcp add --transport http \
   clifton https://ai.cliftonapi.com/v2/mcp
 ```
 
-Run `/mcp` in Claude Code and select Clifton to sign in. Choose either the plugin or the manual server configuration. Plugin users upgrading from v1 update `clifton-mcp` to 0.2.1 or later and restart or reconnect.
+Run `/mcp` in Claude Code and select Clifton to sign in. Choose either the plugin or the manual server configuration. Plugin users upgrading from v1 update `clifton-mcp` to 0.3.0 or later and restart or reconnect.
 
 Manual API key — `~/.claude.json`:
 
@@ -36,8 +36,9 @@ Full setup: [../INSTALL.md#claude-code](../INSTALL.md#claude-code)
 
 ## Direct public data
 
-Ordinary research uses `clifton_ask`. For an explicit raw-data request, use
-`clifton_search`; for ranked documents, use `clifton_retrieve`.
+Use `clifton_search` for structured records and `clifton_retrieve` for ranked
+source documents. The host writes the answer from the results and cites the
+source links they include.
 
 Discover each tool's current contract rather than keeping a local scope list:
 

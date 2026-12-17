@@ -1,11 +1,11 @@
 # <img src="assets/logo-square.png" alt="Clifton" width="32" height="32" align="middle"> Clifton MCP
 
 [![Build](https://github.com/cliftonai/clifton-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/cliftonai/clifton-mcp/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.2.1-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.0-blue.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/cliftonai/clifton-mcp/pulls)
 
-Clifton exposes MCP tools for markets and finance research, raw structured data and document retrieval, and Data Vault file discovery, downloads, and uploads. `clifton_ask` answers questions about public companies, ETFs, crypto, bonds, options, and macro data from SEC filings, earnings transcripts, analyst expectations, market data, news, and attached Clifton Data Vault files, then cites the documents or data it used.
+Clifton exposes two MCP tools for markets and finance data. `clifton_search` returns structured records. `clifton_retrieve` returns ranked source documents. Your AI app writes the answer from those results and cites the source links they include.
 
 ![Clifton answering a financial research question in Claude](assets/demo.gif)
 
@@ -17,16 +17,16 @@ Clifton exposes MCP tools for markets and finance research, raw structured data 
 MCP v2 is live and `/v1/mcp` is retired. The old endpoint now only returns an upgrade notice; it runs no tools.
 
 - **Manual connections:** change the URL from `/v1/mcp` to `/v2/mcp`, reconnect, and refresh the tool list.
-- **Claude Code plugin:** update `clifton-mcp` to 0.2.1 or later, then restart Claude Code or reconnect with `/mcp`.
+- **Claude Code plugin:** update `clifton-mcp` to 0.3.0 or later, then restart Claude Code or reconnect with `/mcp`.
 - Do not add a second Clifton connection. Agent tools are gone in v2; existing agents and reports remain in the [Clifton console](https://console.cliftonapi.com).
 
 [Release notes](CHANGELOG.md#020---2026-11-19).
 
 ## How answers work
 
-`clifton_ask` acknowledges a saved research request before its answer is ready. Your app waits `poll_after_seconds` (currently ten seconds), then uses `clifton_get_response` to read the current saved state. Each read returns as soon as storage completes; while running, your app waits again before its next read. This requires the app's own timing facility; hosts without one remain unvalidated for this flow. [Protocol details](API.md).
+Your AI app calls `clifton_search` or `clifton_retrieve`, reads the returned results, and writes the answer itself. It cites the source links the results include. Clifton MCP does not write the answer. [Protocol details](API.md#direct-public-data).
 
-`model` defaults to `instant`. Deep Thinking requires OAuth and appears in `tools/list` when it is enabled for your account. `effort` selects `extra_low`, `low`, `medium` (the default), `high`, or `extra_high`. MCP does not offer `ultra`. Saved responses report both choices; resuming the same message requires that saved pair and the returned IDs. [Model, effort, and continuation details](API.md#clifton_ask-starts-one-answer).
+Chat answers written by Clifton, Data Vault files, and recurring agents are not MCP tools. Use them in the [Clifton console](https://console.cliftonapi.com) or through the direct Clifton API.
 
 ## Connect
 
@@ -53,7 +53,7 @@ On first use, Claude Code connects to Clifton over OAuth. No Client ID is requir
 
 > What was NVDA's most recent reported quarterly revenue?
 
-The plugin adds a [`clifton-research` skill](plugins/clifton-mcp/skills/clifton-research/SKILL.md) that covers asking and polling, direct data, and Vault downloads and uploads.
+The plugin adds a [`clifton-research` skill](plugins/clifton-mcp/skills/clifton-research/SKILL.md) that tells Claude to use `clifton_search` and `clifton_retrieve` and to cite the source links in the results.
 
 ### Cursor, Codex, Manual Claude Code
 
@@ -67,25 +67,21 @@ Config snippets live in [`examples/`](examples/).
 
 ## Tools
 
-- **`clifton_ask`** — starts a saved markets or finance request and returns its session/message IDs.
-- **`clifton_get_response`** — reads the current saved state for those exact IDs, with the answer and citations when complete. Stop polling on completion or when action is required.
-- **`clifton_search`** — explicit raw structured-data queries through the public search API.
-- **`clifton_retrieve`** — explicit ranked document retrieval through the public retrieve API.
-- **`clifton_list_vault_files`** — finds authorized Clifton Data Vault files. Use returned file IDs to download a file or pass them to `clifton_ask.attachments` for analysis.
-- **`clifton_get_vault_file`** — returns an authorized signed S3 download URL for one file ID, valid for up to 15 minutes.
-- **`clifton_upload_vault_file`** — uploads a local file to Data Vault in three steps (start, PUT the bytes, finalize) so `clifton_ask` can analyze it. Needs a host that can make HTTP PUT requests, such as Claude Code or Codex.
+- **`clifton_search`**: structured-data queries through the public search API.
+- **`clifton_retrieve`**: ranked document retrieval through the public retrieve API.
+
+`clifton_ask` and the three Data Vault tools were removed from MCP on 2026-12-17. If your app still shows them, reconnect to refresh the tool list, and update the Claude Code plugin to 0.3.0. A leftover `clifton_get_response` entry may still appear until a coming server release. Do not use it. [Release notes](CHANGELOG.md#030---2026-12-17).
 
 MCP v2 does not expose agent tools. Manage recurring agents and reports in the [Clifton console](https://console.cliftonapi.com). [Agent-tool availability](AGENT-TOOLS.md).
 
 Full tool reference, auth, and errors: [API.md](API.md).
 
-For the two direct-data tools, discover the contract at runtime: call with
+For both tools, discover the contract at runtime: call with
 `{"request_json":"{}"}` for public scopes, then with a returned scope in the
 JSON string for request schemas, and build the query from that response.
 Scopes and schemas come from the endpoint; MCP does not copy their catalog.
 The selected tool's `request_json` instructions explain its request envelope.
-These tools require an eligible organization account. General analysis and
-sourced research still use `clifton_ask`. Direct-data delivery is bounded at
+These tools require an eligible organization account. Delivery is bounded at
 45 seconds and 1 MiB for the complete encoded response. Use native pagination
 where supported or a narrower request, and never automatically repeat an
 unknown outcome. [Direct data reference](API.md#direct-public-data).

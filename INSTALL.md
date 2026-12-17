@@ -1,6 +1,6 @@
 # Connect Clifton to your AI app
 
-Use Clifton for markets and finance research and authorized Data Vault file discovery, downloads, and uploads. You need a [Clifton account](https://console.cliftonapi.com).
+Use Clifton to search structured markets and finance data and retrieve source documents from your AI app. You need a [Clifton account](https://console.cliftonapi.com).
 
 Every setup uses this MCP server URL:
 
@@ -8,7 +8,7 @@ Every setup uses this MCP server URL:
 https://ai.cliftonapi.com/v2/mcp
 ```
 
-**Upgrading from v1:** `/v1/mcp` is retired and only returns an upgrade notice. Change the existing connection's URL from `/v1/mcp` to `/v2/mcp`, then reconnect and refresh its tools. For the Claude Code plugin, update `clifton-mcp` to 0.2.1 or later and restart or reconnect it. Do not add a second Clifton connection. V2 supports research, search/retrieve, and Vault listing, downloads, and uploads; agent tools are unavailable in v2.
+**Upgrading from v1:** `/v1/mcp` is retired and only returns an upgrade notice. Change the existing connection's URL from `/v1/mcp` to `/v2/mcp`, then reconnect and refresh its tools. For the Claude Code plugin, update `clifton-mcp` to 0.3.0 or later and restart or reconnect it. Do not add a second Clifton connection. V2 serves `clifton_search` and `clifton_retrieve`. Chat, Data Vault, and agent tools are unavailable in v2.
 
 **Testing status:** Claude Code over OAuth has been tested end to end on v2. The other setups below, including Claude Desktop, Claude Web, and ChatGPT Web, are supported but have not been separately acceptance-tested on v2.
 
@@ -101,23 +101,20 @@ Start a new chat and ask:
 
 > Use Clifton to find NVIDIA's most recent reported quarterly revenue and cite the source.
 
-Confirm that **`clifton_ask`** returns server-issued IDs, the host waits `poll_after_seconds`, and **`clifton_get_response`** with those exact IDs eventually returns a completed sourced answer. Stop on failures or action-needed states; do not automatically resubmit an uncertain ask. A receipt, tool-name list, or Connected badge alone does not prove answer delivery.
+Confirm that the app calls **`clifton_search`** or **`clifton_retrieve`** and that its answer includes source links from the results. A tool-name list or Connected badge alone does not prove a successful read. Do not automatically repeat a call whose outcome is unknown.
 
-Available tools depend on your account and authentication method. See [API.md](API.md) for research, search/retrieve, and Data Vault tools.
+Available tools depend on your account and authentication method. See [API.md](API.md) for the tool reference.
 
-To download a Vault file, ask the app to find it with `clifton_list_vault_files`, then call `clifton_get_vault_file` with its returned `file_id`. The result includes a temporary signed S3 URL. Open that URL or let the app fetch it; a returned URL alone does not mean the app has saved the file. [Vault reference](API.md#clifton_get_vault_file-read-only).
-
-To analyze a local file, a host that can make HTTP PUT requests (Claude Code or Codex) can upload it with `clifton_upload_vault_file`: start, PUT the bytes, then finalize, and pass the returned ID to `clifton_ask.attachments` with Deep Thinking. In Claude Web, Claude Desktop, or ChatGPT, upload the file in the [Clifton console](https://console.cliftonapi.com) instead. [Upload reference](API.md#clifton_upload_vault_file-write).
+Chat answers written by Clifton, Data Vault files, and recurring agents are not MCP tools. Use them in the [Clifton console](https://console.cliftonapi.com) or through the direct Clifton API. If your app still shows `clifton_ask` or Vault tools, see [Troubleshooting](TROUBLESHOOTING.md#your-host-still-shows-or-calls-clifton_ask-or-the-vault-tools).
 
 ## Check direct public data
 
-With an eligible organization account, explicitly ask for raw records to use
-`clifton_search`, or for ranked documents to use `clifton_retrieve`. Keep
-ordinary research questions on `clifton_ask`. Refresh the connection's tool
-list if a newly enabled tool is missing; availability depends on the server's
-rollout and account access.
+With an eligible organization account, ask for structured records to use
+`clifton_search`, or for ranked documents to use `clifton_retrieve`. Refresh
+the connection's tool list if a tool is missing; availability depends on the
+server's rollout and account access.
 
-For either direct tool, first call with `{"request_json":"{}"}`. Use a scope
+For either tool, first call with `{"request_json":"{}"}`. Use a scope
 returned by the endpoint in a scope-only request to discover its schemas,
 then apply the selected tool's `request_json` instructions to build its query.
 Confirm the complete body, native

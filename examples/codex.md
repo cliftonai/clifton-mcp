@@ -36,8 +36,9 @@ Full setup: [Codex](../INSTALL.md#codex) · [ChatGPT Desktop](../INSTALL.md#chat
 
 ## Direct public data
 
-Ordinary research uses `clifton_ask`. For an explicit raw-data request, use
-`clifton_search`; for ranked documents, use `clifton_retrieve`.
+Use `clifton_search` for structured records and `clifton_retrieve` for ranked
+source documents. The host writes the answer from the results and cites the
+source links they include.
 
 Discover each tool's current contract rather than keeping a local scope list:
 
