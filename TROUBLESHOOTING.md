@@ -24,7 +24,7 @@ The connection still points at the retired `/v1/mcp` endpoint, which now only re
 
 ### Your host shows fewer or older Clifton tools than expected, or rejects a tool argument
 
-Your host cached an older copy of Clifton's tool list, or the tool is not enabled for your account. V2 has two tools: `clifton_search` and `clifton_retrieve`. A stale cache may still offer removed chat, Vault, or agent tools. **Reconnect Clifton to refresh the tool list:**
+Your host may have cached an older tool list. Account access can also limit the tools you see. Reconnect Clifton to refresh the tool list.
 
 - **Claude Code:** run `/mcp`, reconnect Clifton — or restart Claude Code. (Plugin install: `/plugin uninstall clifton-mcp@clifton-mcp` then re-install also forces a clean fetch.)
 - **Claude Web / Desktop:** open **Connectors**, toggle Clifton **off and on** (or remove and re-add it). Restarting the app alone is **not** enough — the tool list is tied to the connector, not the app session.
@@ -33,13 +33,11 @@ Your host cached an older copy of Clifton's tool list, or the tool is not enable
 
 A plain reconnect re-fetches the current tool list on the next session. If the stale option still appears after reconnecting, remove and re-add the server.
 
-### Your host still shows or calls `clifton_ask` or the Vault tools
+### A retired Clifton tool still appears
 
-`clifton_ask`, `clifton_list_vault_files`, `clifton_get_vault_file`, and `clifton_upload_vault_file` were removed from MCP on 2026-12-17. Your host is using a cached tool list. Reconnect Clifton with the steps above to refresh it. Claude Code plugin users also update `clifton-mcp` to 0.3.0, because earlier plugin versions tell Claude to call `clifton_ask`.
+Use only `clifton_search` and `clifton_retrieve`. Older server versions and cached tool lists can still show `clifton_ask`, `clifton_get_response`, or retired Vault and agent tools. Skip those entries and reconnect Clifton using the steps above. Claude Code plugin users should update `clifton-mcp` to 0.3.0 or later, then reconnect.
 
-Chat, Data Vault, and recurring agents are still available in the [Clifton console](https://console.cliftonapi.com) and the direct Clifton API.
-
-If `clifton_get_response` still appears in the tool list, do not use it. It has nothing to read and goes away in a coming server release.
+Use the [Clifton console](https://console.cliftonapi.com) or direct Clifton API for chat, Data Vault, and recurring agents.
 
 ### A data result appears clipped
 

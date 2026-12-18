@@ -105,7 +105,7 @@ Confirm that the app calls **`clifton_search`** or **`clifton_retrieve`** and th
 
 Available tools depend on your account and authentication method. See [API.md](API.md) for the tool reference.
 
-Chat answers written by Clifton, Data Vault files, and recurring agents are not MCP tools. Use them in the [Clifton console](https://console.cliftonapi.com) or through the direct Clifton API. If your app still shows `clifton_ask` or Vault tools, see [Troubleshooting](TROUBLESHOOTING.md#your-host-still-shows-or-calls-clifton_ask-or-the-vault-tools).
+Chat answers written by Clifton, Data Vault files, and recurring agents are not MCP tools. Use them in the [Clifton console](https://console.cliftonapi.com) or through the direct Clifton API. If your app still lists `clifton_ask`, `clifton_get_response`, or a retired Vault tool, see [Troubleshooting](TROUBLESHOOTING.md#a-retired-clifton-tool-still-appears).
 
 ## Check direct public data
 

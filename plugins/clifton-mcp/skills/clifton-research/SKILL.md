@@ -41,7 +41,7 @@ A discovery result (`discovery:true`) is schema information, not query data. Que
 
 ## Removed tools
 
-`clifton_ask`, `clifton_list_vault_files`, `clifton_get_vault_file`, and `clifton_upload_vault_file` are no longer MCP tools. Do not call them, even if a cached tool list still shows them. `clifton_get_response` may still appear in the tool list. It has nothing to read. Do not call it.
+Use only `clifton_search` and `clifton_retrieve`. Ignore `clifton_ask`, `clifton_get_response`, and retired Vault tools even if they appear in the tool list.
 
 For file analysis, Data Vault files, or a full research answer written by Clifton, direct the user to the [Clifton console](https://console.cliftonapi.com).
 

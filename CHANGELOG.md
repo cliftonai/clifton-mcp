@@ -4,12 +4,11 @@ Public changes to the Clifton MCP tool surface.
 
 ## [0.3.0] - 2026-12-17
 
-MCP v2 now serves two data tools: `clifton_search` for structured records and `clifton_retrieve` for ranked source documents. The host app writes the answer from the returned results and cites the source links they include.
+MCP v2 now supports `clifton_search` for structured records and `clifton_retrieve` for ranked source documents. The host app writes the answer from the returned results and cites the source links they include.
 
-- **Removed from MCP.** `clifton_ask`, `clifton_list_vault_files`, `clifton_get_vault_file`, and `clifton_upload_vault_file` are no longer MCP tools.
+- **Retired tools.** Skip `clifton_ask`, `clifton_get_response`, `clifton_list_vault_files`, `clifton_get_vault_file`, and `clifton_upload_vault_file` if they still appear in the tool list.
 - **Where they went.** Chat, Data Vault, and recurring agents are still available in the [Clifton console](https://console.cliftonapi.com) and the direct Clifton API.
-- **What to do.** Plugin users update `clifton-mcp` to 0.3.0. Earlier plugin versions tell Claude to call `clifton_ask`, which now fails. All users reconnect Clifton to refresh the tool list. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md#your-host-still-shows-or-calls-clifton_ask-or-the-vault-tools).
-- **Leftover polling tool.** `clifton_get_response` may still appear in `tools/list` until a coming server release. It has nothing to read. Do not use it.
+- **What to do.** Claude Code plugin users update `clifton-mcp` to 0.3.0 or later. Reconnect Clifton to refresh the tool list. [Troubleshooting](TROUBLESHOOTING.md#a-retired-clifton-tool-still-appears).
 - **Plugin skill.** `clifton-research` now uses only `clifton_search` and `clifton_retrieve`, cites the source links in the results, and directs chat, file analysis, and agent requests to the console.
 - **Docs.** The `clifton_ask`, `clifton_get_response`, and Data Vault sections were removed from [API.md](API.md). Links in older entries below that point to those sections no longer resolve to a section.
 
