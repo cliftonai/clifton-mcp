@@ -18,7 +18,10 @@ jobs:
           for f in \
             .claude-plugin/marketplace.json \
             plugins/clifton-mcp/.claude-plugin/plugin.json \
-            plugins/clifton-mcp/.mcp.json; do
+            plugins/clifton-mcp/.mcp.json \
+            plugins/clifton-mcp/.codex-plugin/plugin.json \
+            server.json \
+            gemini-extension.json; do
             echo "validating $f"
             jq empty "$f"
           done
@@ -36,3 +39,15 @@ jobs:
           v=$(jq -r .version plugins/clifton-mcp/.claude-plugin/plugin.json)
           echo "plugin version: $v"
           grep -q "$v" CHANGELOG.md || { echo "::error::CHANGELOG.md does not mention version $v"; exit 1; }
+
+      - name: Store manifests share one version and server URL
+        run: |
+          set -e
+          v=$(jq -r .version plugins/clifton-mcp/.claude-plugin/plugin.json)
+          url=$(jq -r '.mcpServers.clifton.url' plugins/clifton-mcp/.mcp.json)
+          for f in plugins/clifton-mcp/.codex-plugin/plugin.json server.json gemini-extension.json; do
+            test "$(jq -r .version "$f")" = "$v" || { echo "::error::$f version differs from plugin.json ($v)"; exit 1; }
+          done
+          test "$(jq -r '.remotes[0].url' server.json)" = "$url" || { echo "::error::server.json URL differs from .mcp.json"; exit 1; }
+          test "$(jq -r '.mcpServers.clifton.httpUrl' gemini-extension.json)" = "$url" || { echo "::error::gemini-extension.json URL differs from .mcp.json"; exit 1; }
+          test "$(jq -r '.description | length' server.json)" -le 100 || { echo "::error::server.json description exceeds 100 characters"; exit 1; }

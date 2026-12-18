@@ -1,0 +1,10 @@
+{
+  "name": "clifton-mcp",
+  "version": "0.3.0",
+  "description": "Source-linked financial data search and document retrieval over Clifton MCP v2.",
+  "mcpServers": {
+    "clifton": {
+      "httpUrl": "https://ai.cliftonapi.com/v2/mcp"
+    }
+  }
+}

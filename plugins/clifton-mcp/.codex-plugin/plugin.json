@@ -1,0 +1,33 @@
+{
+  "name": "clifton-mcp",
+  "version": "0.3.0",
+  "description": "Source-linked financial data search and document retrieval over Clifton MCP v2.",
+  "author": {
+    "name": "Clifton Software, Inc.",
+    "email": "support@cliftonai.com",
+    "url": "https://cliftonai.com"
+  },
+  "homepage": "https://github.com/cliftonai/clifton-mcp",
+  "repository": "https://github.com/cliftonai/clifton-mcp",
+  "license": "MIT",
+  "keywords": [
+    "finance",
+    "sec-filings",
+    "earnings",
+    "research"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Clifton",
+    "shortDescription": "Source-linked financial data",
+    "longDescription": "Search structured financial records and retrieve ranked source documents about public companies and markets. Your AI app writes the answer and cites the source links Clifton returns.",
+    "developerName": "Clifton Software, Inc.",
+    "category": "Finance",
+    "websiteURL": "https://cliftonai.com",
+    "privacyPolicyURL": "https://cliftonai.com/#/privacy",
+    "termsOfServiceURL": "https://cliftonai.com/#/terms",
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/composer-icon.png"
+  }
+}

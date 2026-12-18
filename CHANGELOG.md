@@ -2,6 +2,10 @@
 
 Public changes to the Clifton MCP tool surface.
 
+## Unreleased
+
+- **Store listings.** `server.json` lists Clifton in the official MCP Registry as `io.github.cliftonai/clifton-mcp`; a version tag publishes it. `gemini-extension.json` makes the repository a Gemini CLI extension. `plugins/clifton-mcp/.codex-plugin/plugin.json` adds the Codex listing details (display name, logo, policy links). Each lists version 0.3.0 and describes only `clifton_search` and `clifton_retrieve`. The MCP server and tools are unchanged.
+
 ## [0.3.0] - 2026-12-17
 
 MCP v2 now supports `clifton_search` for structured records and `clifton_retrieve` for ranked source documents. The host app writes the answer from the returned results and cites the source links they include.

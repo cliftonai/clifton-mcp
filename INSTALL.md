@@ -91,6 +91,16 @@ For manual configuration or an API key, see the [Codex examples](examples/codex.
 
 **Web / cloud:** [Codex cloud](https://learn.chatgpt.com/docs/cloud) uses separate repository environments. For browser-based research, follow [ChatGPT Web](#chatgpt-web).
 
+### Gemini CLI
+
+Install Clifton as an extension:
+
+```bash
+gemini extensions install https://github.com/cliftonai/clifton-mcp
+```
+
+Start Gemini CLI, run `/mcp auth clifton`, and complete Clifton sign-in in the browser. Then [try a question](#check-the-connection).
+
 ### Cursor
 
 Add Clifton's URL and API-key header to `~/.cursor/mcp.json` using the [Cursor example](examples/cursor.md). Restart Cursor, then [try a question](#check-the-connection).
