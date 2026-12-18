@@ -105,11 +105,9 @@ http_headers = { "X-API-Key" = "paste-your-key-here" }
 
 ## Available tools
 
-V2 serves two tools: `clifton_search` for structured records and `clifton_retrieve` for ranked source documents. A caller may see fewer because of access or rollout gates. The host app writes the answer from the returned results and cites the source links they include.
+V2 supports `clifton_search` for structured records and `clifton_retrieve` for ranked source documents. A caller may see fewer tools depending on account access and environment rollout. The host app writes the answer from the returned results and cites the source links they include.
 
-Chat, Data Vault, and recurring agents are not MCP tools. Use them in the [Clifton console](https://console.cliftonapi.com) or through the direct Clifton API. `clifton_ask` and the three Data Vault tools were removed from MCP on 2026-12-17. See the [release notes](CHANGELOG.md#030---2026-12-17).
-
-A leftover `clifton_get_response` entry may still appear in `tools/list` until a coming server release. It has nothing to read. Do not call it.
+Use the [Clifton console](https://console.cliftonapi.com) or direct Clifton API for chat, Data Vault, and recurring agents. Skip `clifton_ask`, `clifton_get_response`, and any retired Vault or agent tools that appear in `tools/list`.
 
 ### Direct public data
 
@@ -195,7 +193,7 @@ existing admission and debits its actual provider cost once.
 |---|---|---|
 | `401 Unauthorized` immediately on any RPC | Missing or wrong `X-API-Key` / `Authorization` header. | Verify the key is current; for OAuth, complete the auth flow before issuing tool calls. |
 | `mcp_upgrade_required` from the old endpoint | The connection uses the retired `/v1/mcp`. | Update it to `https://ai.cliftonapi.com/v2/mcp`, then reconnect and refresh tools. Plugin users update `clifton-mcp` to 0.3.0 or later. |
-| The host shows or calls `clifton_ask` or a Vault tool | The host cached an older tool list. These tools were removed from MCP. | Reconnect and refresh tools. Plugin users update `clifton-mcp` to 0.3.0. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md). |
+| The host shows or calls a retired tool such as `clifton_ask` or `clifton_get_response` | An older server version or a cached tool list. | Skip the retired entry and refresh the connection. [Troubleshooting](TROUBLESHOOTING.md#a-retired-clifton-tool-still-appears). |
 | Tool not found on `tools/call` (`METHOD_NOT_FOUND`) | Tool not in the currently-enabled set. | Confirm via `tools/list`; only currently-enabled tools respond. |
 | OAuth completes but `tools/call` returns 401 | The access token's identity claim could not be resolved. | Re-run sign-in; if persistent, contact support with the trace details. |
 | `Automatic client registration isn't supported` in Claude Web | Client tried DCR against the wrong endpoint. | Use `https://ai.cliftonapi.com/v2/mcp`; its DCR shim handles registration. |

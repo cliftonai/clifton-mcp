@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/cliftonai/clifton-mcp/pulls)
 
-Clifton exposes two MCP tools for markets and finance data. `clifton_search` returns structured records. `clifton_retrieve` returns ranked source documents. Your AI app writes the answer from those results and cites the source links they include.
+Clifton supports two MCP tools for markets and finance data. `clifton_search` returns structured records. `clifton_retrieve` returns ranked source documents. Your AI app writes the answer from those results and cites the source links they include.
 
 ![Clifton answering a financial research question in Claude](assets/demo.gif)
 
@@ -70,7 +70,7 @@ Config snippets live in [`examples/`](examples/).
 - **`clifton_search`**: structured-data queries through the public search API.
 - **`clifton_retrieve`**: ranked document retrieval through the public retrieve API.
 
-`clifton_ask` and the three Data Vault tools were removed from MCP on 2026-12-17. If your app still shows them, reconnect to refresh the tool list, and update the Claude Code plugin to 0.3.0. A leftover `clifton_get_response` entry may still appear until a coming server release. Do not use it. [Release notes](CHANGELOG.md#030---2026-12-17).
+Skip `clifton_ask`, `clifton_get_response`, and the former Data Vault tools if your app still lists them. Reconnect Clifton to refresh the tool list. [Troubleshooting](TROUBLESHOOTING.md#a-retired-clifton-tool-still-appears).
 
 MCP v2 does not expose agent tools. Manage recurring agents and reports in the [Clifton console](https://console.cliftonapi.com). [Agent-tool availability](AGENT-TOOLS.md).
 
