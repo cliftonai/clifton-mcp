@@ -113,8 +113,8 @@ Use the [Clifton console](https://console.cliftonapi.com) or direct Clifton API 
 
 | Tool | Public endpoint |
 | --- | --- |
-| `clifton_search` | `/v3/search` |
-| `clifton_retrieve` | `/v3/retrieve` |
+| [`clifton_search`](docs/clifton_search.md) | `/v3/search` |
+| [`clifton_retrieve`](docs/clifton_retrieve.md) | `/v3/retrieve` |
 
 Use `clifton_search` for explicit raw structured data through public
 `POST /v3/search`, and `clifton_retrieve` for ranked document retrieval through
