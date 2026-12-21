@@ -2,6 +2,10 @@
 
 Public changes to the Clifton MCP tool surface.
 
+## Unreleased
+
+- **Docs.** Added scope, request, and example references for [`clifton_search`](docs/clifton_search.md) and [`clifton_retrieve`](docs/clifton_retrieve.md).
+
 ## [0.3.0] - 2026-12-17
 
 MCP v2 now supports `clifton_search` for structured records and `clifton_retrieve` for ranked source documents. The host app writes the answer from the returned results and cites the source links they include.
@@ -10,11 +14,11 @@ MCP v2 now supports `clifton_search` for structured records and `clifton_retriev
 - **Where they went.** Chat, Data Vault, and recurring agents are still available in the [Clifton console](https://console.cliftonapi.com) and the direct Clifton API.
 - **What to do.** Claude Code plugin users update `clifton-mcp` to 0.3.0 or later. Reconnect Clifton to refresh the tool list. [Troubleshooting](TROUBLESHOOTING.md#a-retired-clifton-tool-still-appears).
 - **Plugin skill.** `clifton-research` now uses only `clifton_search` and `clifton_retrieve`, cites the source links in the results, and directs chat, file analysis, and agent requests to the console.
-- **Docs.** The `clifton_ask`, `clifton_get_response`, and Data Vault sections were removed from [API.md](API.md). Links in older entries below that point to those sections no longer resolve to a section.
+- **Docs.** The `clifton_ask`, `clifton_get_response`, and Data Vault sections were removed from [API.md](API.md).
 
 ## [0.2.1] - 2026-11-23
 
-- **Data Vault uploads.** `clifton_upload_vault_file` puts a local file into Data Vault in three steps: start with the filename and exact size, PUT the bytes to the returned signed URL, then finalize. Pass the returned `attachment_ids` to `clifton_ask` with Deep Thinking to analyze the file. Uploads default to 24-hour EPHEMERAL storage; files can be up to 50 MiB. Hosts need HTTP PUT, so Claude Code and Codex can upload while Claude Web and ChatGPT users upload in the Clifton console. See [API.md](API.md#clifton_upload_vault_file-write).
+- **Data Vault uploads.** `clifton_upload_vault_file` puts a local file into Data Vault in three steps: start with the filename and exact size, PUT the bytes to the returned signed URL, then finalize. Pass the returned `attachment_ids` to `clifton_ask` with Deep Thinking to analyze the file. Uploads default to 24-hour EPHEMERAL storage; files can be up to 50 MiB. Hosts need HTTP PUT, so Claude Code and Codex can upload while Claude Web and ChatGPT users upload in the Clifton console.
 - **Plugin skill.** `clifton-research` now covers uploading a local file before analysis. Plugin users update `clifton-mcp` to 0.2.1 and reconnect to refresh the tool list.
 
 ## [0.2.0] - 2026-11-19

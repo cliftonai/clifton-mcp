@@ -67,8 +67,8 @@ Config snippets live in [`examples/`](examples/).
 
 ## Tools
 
-- **`clifton_search`**: structured-data queries through the public search API.
-- **`clifton_retrieve`**: ranked document retrieval through the public retrieve API.
+- [**`clifton_search`**](docs/clifton_search.md) returns structured records and figures.
+- [**`clifton_retrieve`**](docs/clifton_retrieve.md) returns ranked filing passages and entity cards.
 
 Skip `clifton_ask`, `clifton_get_response`, and the former Data Vault tools if your app still lists them. Reconnect Clifton to refresh the tool list. [Troubleshooting](TROUBLESHOOTING.md#a-retired-clifton-tool-still-appears).
 
