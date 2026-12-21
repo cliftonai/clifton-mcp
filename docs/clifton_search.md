@@ -4,7 +4,7 @@
 
 ## What search returns
 
-Use `clifton_search` for specific financial figures and structured records. It can return company metrics by fiscal period, SEC filing lists, fund holdings, bond terms, economic observations, earnings dates, and identifiers such as CIKs. The `ownership` scope covers Schedule 13D/13G beneficial ownership, and `insiders` covers insider activity from Forms 4 and 144. It also screens US-listed stocks using the latest available close and other available fields. Search covers published fund performance and daily fund values. Its stock data does not include intraday prices or price and return histories. News, earnings call transcripts, analyst ratings and targets, short interest, and account details are outside its coverage.
+Use `clifton_search` for specific financial figures and structured records. It can return company metrics by fiscal period, SEC filing lists, fund holdings, bond terms, economic observations, earnings dates, and identifiers such as CIKs. The `branding` scope returns company logos and brand colors. The `ownership` scope covers Schedule 13D/13G beneficial ownership, and `insiders` covers insider activity from Forms 4 and 144. It also screens US-listed stocks using the latest available close and other available fields. Search covers published fund performance and daily fund values. Its stock data does not include intraday prices or price and return histories. News, earnings call transcripts, analyst ratings and targets, short interest, and account details are outside its coverage.
 
 **If `clifton_search` does not return the data you need and it could appear in SEC filing or other document text, try [`clifton_retrieve`](clifton_retrieve.md) before concluding Clifton lacks it.** Retrieve can find the filing passage that gives a figure context or explains a change.
 
@@ -236,6 +236,25 @@ Bond instruments, reference data, and call schedules. Issuers, securities, parti
 | `name` | string or null | No | At most 200 characters | Name or part of a name to match. |
 | `maturity_from` | string or null | No | YYYY-MM-DD | Lower bound for maturity. |
 | `maturity_to` | string or null | No | YYYY-MM-DD | Upper bound for maturity. |
+
+### `branding`
+
+Look up Clifton entity IDs with `entities` and type `lookup`, then pass those IDs to `branding` for company logos and brand colors. Active records in `logos[]` contain `variants[]` with `size` (`low`, `medium`, or `high`), `url`, `width`, and `height`, plus nullable `primary_hex` and `accent_hex` colors and an `observed_at` timestamp.
+
+Signed logo URLs expire at the response's `expires_at` (about a day), so fetch fresh URLs when needed.
+
+| Type | Versions |
+| --- | --- |
+| `logos` | v1 |
+
+#### `logos` (v1)
+
+| Field | Type | Required | Allowed values or limits | Meaning |
+| --- | --- | --- | --- | --- |
+| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
+| `entity_ids` | array of strings | Yes | 1–100 items. Each item: UUID | Clifton entity IDs to match. |
+| `include_withdrawn` | boolean | No | Default `false` | Withdrawals always return as `{entity_id, suppressed:true}`, regardless of this value. |
 
 ### `companies`
 
@@ -1565,6 +1584,22 @@ For the data examples below, serialize each body and pass the resulting string a
 ```json
 {"scope":"bonds","version":1,"request":{"type":"reference","tickers":["MSFT"],"bond_types":["corporate"],"page_size":2}}
 ```
+
+### Find Apple's Clifton entity ID by ticker
+
+```json
+{"scope":"entities","version":1,"request":{"type":"lookup","identifiers":[{"kind":"ticker","value":"AAPL"}],"open_bindings_only":true,"page_size":1}}
+```
+
+The lookup returns `entity_id` `3d7817a3-cbe2-5809-ab0d-17bfe440d374` in `records`. Use it in the next request.
+
+### Fetch Apple's logo and brand colors
+
+```json
+{"scope":"branding","version":1,"request":{"type":"logos","entity_ids":["3d7817a3-cbe2-5809-ab0d-17bfe440d374"]}}
+```
+
+Both requests were verified live on 2026-12-21.
 
 ### Find tickers by CIK
 
