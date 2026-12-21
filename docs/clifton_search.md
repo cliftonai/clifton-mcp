@@ -4,17 +4,19 @@
 
 ## What search returns
 
-Use `clifton_search` for specific financial figures and structured records. It can return company metrics by fiscal period, SEC filing lists, fund holdings, bond terms, economic observations, earnings dates, and identifiers such as CIKs. It also screens US-listed stocks using the latest available close and other available fields. Search covers published fund performance and daily fund values. Its stock data does not include intraday prices or price and return histories. News, analyst ratings and targets, short interest, and account details are outside its coverage.
+Use `clifton_search` for specific financial figures and structured records. It can return company metrics by fiscal period, SEC filing lists, fund holdings, bond terms, economic observations, earnings dates, and identifiers such as CIKs. The `ownership` scope covers Schedule 13D/13G beneficial ownership, and `insiders` covers insider activity from Forms 4 and 144. It also screens US-listed stocks using the latest available close and other available fields. Search covers published fund performance and daily fund values. Its stock data does not include intraday prices or price and return histories. News, earnings call transcripts, analyst ratings and targets, short interest, and account details are outside its coverage.
 
-**If `clifton_search` does not return the data you need, try [`clifton_retrieve`](clifton_retrieve.md) before concluding Clifton lacks it.** Retrieve can find the filing passage that gives a figure context or explains a change.
+**If `clifton_search` does not return the data you need and it could appear in SEC filing or other document text, try [`clifton_retrieve`](clifton_retrieve.md) before concluding Clifton lacks it.** Retrieve can find the filing passage that gives a figure context or explains a change.
 
 ## How to call it
 
 Pass one argument, `request_json`, containing the serialized JSON body as a string. Preserve the digits of numeric literals when passing the string through your client.
 
 1. Pass `{}` as the string value to list your scopes in `error.scopes`.
-2. Pick a scope and pass `{"scope":"<scope>"}`, with the returned name in place of `<scope>`, to get its `error.schemas` entries. A successful probe has `isError: false`, `http_status: 422`, and `discovery: true`.
-3. Select an entry from `error.schemas`. Set `scope` and `version` at the root. Set `request.type` to the entry's `type` and add its schema fields inside `request`. The `type` inside `entry.request` describes the schema's JSON type. Use the operation selector beside `entry.request`.
+2. Pick a scope and pass `{"scope":"<scope>"}`, with the returned name in place of `<scope>`, to get its `error.schemas` entries. A successful probe has `isError: false`, `http_status: 422`, and `discovery: true`. Choose the entry for your operation.
+3. Set `request.type` to `entry.type`, the sibling of `entry.request` (not the JSON Schema `type` keyword inside `entry.request`).
+
+Set `scope` and `version` from that entry at the root. Add the fields defined by `entry.request` inside `request`.
 
 Use the exact case of scope names and use the same tool for discovery and data. Send only documented fields for the chosen operation. Data success has a 2xx status and no discovery flag. See [connection and authentication](../API.md#authentication).
 
@@ -161,7 +163,7 @@ Bond instruments, reference data, and call schedules. Issuers, securities, parti
 | `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
-| `document_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Court document IDs to match. |
+| `document_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange document IDs to match. |
 | `linked_kind` | string or null | No | `issuer`, `programme`, `security`, `announcement` | Linked kind. |
 | `linked_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Linked ids. |
 | `doc_types` | array of strings or null | No | At least 1 item. Each item: `offering_document`, `base_prospectus`, `final_terms`, `supplement`, `periodic_report`, `financial_statements`, `notice`, `indenture`, `other` | Doc types. |
@@ -284,7 +286,9 @@ Company identities and listings, including tickers by SEC CIK and listed-market 
 
 ### `company-fundamentals`
 
-Reported company figures and ratios by fiscal period, and corporate events from 8-K filings such as dividends, splits, and debt issuance. Metrics, fields, and periods depend on your account. Use `catalog` to see which selectors and periods are available for `values`.
+Reported company figures and ratios by fiscal period, and corporate events from 8-K filings such as dividends, splits, and debt issuance. Metrics, fields, and periods depend on your account.
+
+Call `catalog` to see the fields and periods your account can use, then call `values` with `data_fields` from that list.
 
 | Type | Versions |
 | --- | --- |
@@ -389,7 +393,7 @@ Issuer-reported adjusted margins from earnings disclosures.
 | `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings | Yes | 1–100 items. Each item: `^[A-Z0-9][A-Z0-9.\-/]{0,31}$` | Filter by ticker symbols. |
-| `metrics` | array of strings | No | 1–2 items. Each item: `gross_margin_adjusted`, `is_adj_operating_margin` | Metric keys to return. |
+| `metrics` | array of strings | No | 1–2 items. Allowed values: see live discovery for this operation. | Metric keys to return. |
 | `period_start` | string or null | No | YYYY-MM-DD | Period start. |
 | `period_end` | string or null | No | YYYY-MM-DD | Period end. |
 
@@ -633,7 +637,7 @@ ETF profiles, holdings, metrics, composition, and facts from company filings and
 | `page_size` | integer | No | 1–50. Default `50` | Requested page size. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `fields` | array of strings or null | No | 1–5 items. Each item: `dividend_indicated_yield`, `eqy_dvd_cash_net_next`, `eqy_dvd_ind_amt`, `eqy_dvd_yld_ind_net`, `eqy_raw_beta_6m` | Fields. |
+| `fields` | array of strings or null | No | 1–5 items. Allowed values: see live discovery for this operation. | Fields. |
 | `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
 
 #### `metric_history` (v1)
@@ -654,7 +658,7 @@ ETF profiles, holdings, metrics, composition, and facts from company filings and
 | `page_size` | integer | No | 1–30. Default `30` | Requested page size. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `fields` | array of strings or null | No | 1–3 items. Each item: `fund_invest_advisor`, `fund_total_assets`, `fund_typ` | Fields. |
+| `fields` | array of strings or null | No | 1–3 items. Allowed values: see live discovery for this operation. | Fields. |
 | `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
 
 ### `etfs`
@@ -920,7 +924,7 @@ Municipal bond documents, securities, prices, and spreads. Market requests need 
 | --- | --- | --- | --- | --- |
 | `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
 | `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `document_ids` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{1,64}$` | Court document IDs to match. |
+| `document_ids` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{1,64}$` | Municipal disclosure document IDs to match. |
 | `issuer_nums` | array of integers or null | No | 1–1000 items. Each item: >0 | Issuer nums. |
 | `issuer_name` | string or null | No | 2–200 characters | Issuer name. |
 | `states` | array of strings or null | No | 1–50 items. Each item: `^[A-Z]{2}$` | States. |
@@ -1046,7 +1050,7 @@ Mutual fund share classes, ratings, composition, and metrics such as NAV, yield,
 | `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings | Yes | 1–3 items | Filter by ticker symbols. |
-| `date_bases` | array of strings or null | No | 1 items. Each item: `sponsor` | Date bases. |
+| `date_bases` | array of strings or null | No | 1 item. Each item: `sponsor` | Date bases. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
 | `ticks` | integer | No | 1–100. Default `50` | Maximum history observations returned for the requested interval. |
@@ -1070,7 +1074,7 @@ Mutual fund share classes, ratings, composition, and metrics such as NAV, yield,
 | `page_size` | integer | No | 1–100. Default `50` | Requested page size. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings | Yes | 1–3 items | Filter by ticker symbols. |
-| `date_bases` | array of strings or null | No | 1 items. Each item: `sponsor` | Date bases. |
+| `date_bases` | array of strings or null | No | 1 item. Each item: `sponsor` | Date bases. |
 
 #### `history_composition_metadata` (v2)
 
@@ -1264,11 +1268,13 @@ SEC filing metadata such as accession numbers, filing dates, and primary documen
 | `form_types` | array of strings or null | No | 1–50 items. Each item: 1–40 characters | SEC form types to include. |
 | `filed_since` | string or null | No | YYYY-MM-DD | Earliest filing date. |
 | `filed_until` | string or null | No | YYYY-MM-DD | Latest filing date. |
-| `sort` | string | No | `accession`, `newest`, `ingested`. Default `accession` | `newest` orders by filing date, latest first, and needs a key/company filter. `ingested` orders by ingestion time, oldest first, and needs both ingestion endpoints. |
+| `sort` | string | No | `accession`, `newest`. Default `accession` | `accession` (default) orders by accession number. `newest` orders by filing date, latest first, and requires at least one of `filing_ids`, `accession_numbers`, `ciks`, or `tickers`. |
 
 ### `stocks`
 
-US-listed stock instruments and reference data, plus screening by the latest close and other available fields. Metrics, fields, and periods depend on your account. Use `scan_fields` for available fields and `scan_field_values` for available classification values before running `scan`.
+US-listed stock instruments and reference data, plus screening by the latest close and other available fields. Metrics, fields, and periods depend on your account.
+
+Call `scan_fields` (and `scan_field_values` for classification values), then call `scan`. Read the `filter_by` grammar from the `scan` entry in live discovery.
 
 | Type | Versions |
 | --- | --- |
@@ -1700,11 +1706,11 @@ This illustrative SEC filing response shows the MCP source link fields.
 
 ## Reading results and errors
 
-MCP adds a `reference` link to a record with a source, or null if the link cannot be published. The root `reference` array lists unique public URLs for the page and is empty when there are none. Use those links to cite the records. CUSIP and ISIN values are stripped from the response. You can still filter by them where the request schema supports it. Search is unmetered.
+MCP adds a `reference` link to a record with a source, or null if the link cannot be published. The root `reference` array lists unique public URLs for the page and is empty when there are none. Use those links to cite the records. CUSIP and ISIN values are stripped from the response. You can still filter by them where the request schema supports it. Search is not billed and is subject to rate limits.
 
 Use `structuredContent.http_status` and parse `structuredContent.response_json`. If your host only shows content blocks, the first contains the body and the second gives status metadata.
 
-- **Discovery.** A successful probe has `isError: false`, `http_status: 422`, and `discovery: true`. Read `error.scopes` for scopes or choose an operation from `error.schemas` entries. Rely on those entries even when `error.operations` is absent.
+- **Discovery.** A successful probe has `isError: false` and reports `http_status: 422` and `discovery: true` in the tool result's `structuredContent`. In the parsed `response_json`, read `error.scopes` for scopes or choose an operation from `error.schemas` entries. Rely on those entries even when `error.operations` is absent.
 - **Data.** A successful data call has a 2xx status, a complete response body, and no discovery flag. An actual validation error is still an error when it includes discovery help.
 
 Public errors have an `error` object with `kind` and `message`, and usually a `request_id` at the root. Errors may include `error.field` or up to 50 entries in `error.errors`. If there are more, `error.errors_truncated` is true. MCP delivery errors use `error.code` and `error.message` in a content block.
@@ -1712,7 +1718,7 @@ Public errors have an `error` object with `kind` and `message`, and usually a `r
 | Status | Kind | What to do |
 | --- | --- | --- |
 | 401 | `unauthorized` | Check the credentials used to connect. |
-| 403 | `not_allowed` | Check organization eligibility and operation access. For retrieve, also check available credits. |
+| 403 | `not_allowed` | Check organization eligibility and operation access. |
 | 413 | `invalid_input` | Reduce the request size or narrow the query to fit the service limits. |
 | 415 | `invalid_input` | When calling the underlying HTTP API, use `Content-Type: application/json`. |
 | 422 | `invalid_input` | For a data call, check the indicated fields and the live schema. Account-specific selectors can also cause this error. |
@@ -1720,4 +1726,4 @@ Public errors have an `error` object with `kind` and `message`, and usually a `r
 | 502, 503, 504 | `unavailable` | Back off before retrying a confirmed service-unavailable error. Apply the unknown-outcome rule below. |
 | Other 5xx | `internal` | Keep the request ID for support. |
 
-The limit for `request_json` is 256 KiB in UTF-8. The complete encoded MCP response, including framing and both body copies, must fit in 1 MiB. If it would exceed that limit, narrow the query or request a smaller page where supported. Delivery ends within 45 seconds. **Never automatically retry `data_read_outcome_unknown`**, even if it carries status 504. Dispatched work may still finish and a retrieve call may have incurred a charge. Keep the request ID for support.
+The limit for `request_json` is 256 KiB in UTF-8. The complete encoded MCP response, including framing and both body copies, must fit in 1 MiB. If it would exceed that limit, narrow the query or request a smaller page where supported. Delivery ends within 45 seconds. **Never automatically retry `data_read_outcome_unknown`**, even if it carries status 504. Dispatched work may still finish. Keep the request ID for support.

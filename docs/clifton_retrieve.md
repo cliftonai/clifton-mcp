@@ -4,7 +4,7 @@
 
 ## What retrieve returns
 
-Use `clifton_retrieve` to find ranked passages from SEC filings, including earnings press releases filed with the SEC. You can also retrieve entity cards by name or topic. Results include the text and available source details. News articles are outside its coverage.
+Use `clifton_retrieve` to find ranked passages from SEC filings, including earnings press releases filed with the SEC. You can also retrieve entity cards by name or topic. Results include the text and available source details. Earnings call transcripts and news articles are outside its coverage.
 
 **For specific figures, metrics, or structured records, use [`clifton_search`](clifton_search.md).** Search covers financials, filing lists, fund and bond data, and economic observations.
 
@@ -27,6 +27,8 @@ Retrieve has no pagination. Use `top_k` for the number of candidates per query t
 ### `EDGAR`
 
 SEC filing passages, including earnings releases filed with the SEC. Filter the search with published metadata, for example by `cik` with `$eq` or by `filing_type` with `$in`. The default similarity cutoff is 0.3.
+
+`cik` and `filing_type` are the documented EDGAR filters; other labels are not guaranteed. Use lowercase `filing_type` values such as `10-k` and `10-q`. To match either form, set `metadata` to `{"filing_type":{"$in":["10-k","10-q"]}}`.
 
 | Type | Versions |
 | --- | --- |
@@ -123,11 +125,7 @@ For the data examples below, serialize each body and pass the resulting string a
 {"version":1,"scope":"EDGAR","query":"Apple revenue guidance","metadata":{"cik":{"$eq":"320193"}},"years":[2025,2026],"max_results":20}
 ```
 
-### Find Ford company identity cards
-
-```json
-{"scope":"entities","version":1,"query":"Ford","max_results":5,"metadata":{"entity_kind":{"$in":["company"]}}}
-```
+#### Response to the EDGAR example
 
 This illustrative response is abridged. `chunks` is ordered by vector similarity score.
 
@@ -153,13 +151,19 @@ This illustrative response is abridged. `chunks` is ordered by vector similarity
 }
 ```
 
+### Find Ford company identity cards
+
+```json
+{"scope":"entities","version":1,"query":"Ford","max_results":5,"metadata":{"entity_kind":{"$in":["company"]}}}
+```
+
 ## Reading results and errors
 
 Each entry in `chunks` contains text, a similarity `score`, a chunk ID, its namespace, and published labels. Use `source_url` to cite an EDGAR passage when present. Entity cards have a null `source_url`. When using `require_label`, candidates without the label appear without text in `held`. You can pass their `namespace` and `id` in `accept` on a subsequent call to include them in ranking. Retrieve is metered at actual provider cost. Discovery counts toward the rate limit and uses the same credit eligibility check.
 
 Use `structuredContent.http_status` and parse `structuredContent.response_json`. If your host only shows content blocks, the first contains the body and the second gives status metadata.
 
-- **Discovery.** A successful probe has `isError: false`, `http_status: 422`, and `discovery: true`. Read `error.scopes` for scopes or choose an operation from `error.schemas` entries. Rely on those entries even when `error.operations` is absent.
+- **Discovery.** A successful probe has `isError: false` and reports `http_status: 422` and `discovery: true` in the tool result's `structuredContent`. In the parsed `response_json`, read `error.scopes` for scopes or choose an operation from `error.schemas` entries. Rely on those entries even when `error.operations` is absent.
 - **Data.** A successful data call has a 2xx status, a complete response body, and no discovery flag. An actual validation error is still an error when it includes discovery help.
 
 Public errors have an `error` object with `kind` and `message`, and usually a `request_id` at the root. Errors may include `error.field` or up to 50 entries in `error.errors`. If there are more, `error.errors_truncated` is true. MCP delivery errors use `error.code` and `error.message` in a content block.
@@ -175,4 +179,4 @@ Public errors have an `error` object with `kind` and `message`, and usually a `r
 | 502, 503, 504 | `unavailable` | Back off before retrying a confirmed service-unavailable error. Apply the unknown-outcome rule below. |
 | Other 5xx | `internal` | Keep the request ID for support. |
 
-The limit for `request_json` is 256 KiB in UTF-8. The complete encoded MCP response, including framing and both body copies, must fit in 1 MiB. If it would exceed that limit, narrow the query or request a smaller page where supported. Delivery ends within 45 seconds. **Never automatically retry `data_read_outcome_unknown`**, even if it carries status 504. Dispatched work may still finish and a retrieve call may have incurred a charge. Keep the request ID for support.
+The limit for `request_json` is 256 KiB in UTF-8. The complete encoded MCP response, including framing and both body copies, must fit in 1 MiB. If it would exceed that limit, narrow the query (for example `years` or `metadata`) or lower `max_results` or `top_k`. Delivery ends within 45 seconds. **Never automatically retry `data_read_outcome_unknown`**, even if it carries status 504. Dispatched work may still finish and a retrieve call may have incurred a charge. Keep the request ID for support.
