@@ -6,11 +6,11 @@
 
 ## What it covers
 
-US-listed stock instruments and reference data, plus screening by the latest close and other available fields. Metrics, fields, and periods depend on your account.
+US-listed stock instruments and reference records, plus screens by the latest closing price, company identifiers and tickers, and sector and industry classifications.
 
-Call `scan_fields` for available fields and their capabilities. Use `scan_field_values` with a classification `field` to list its observed labels. Use `scan` with `filter_by` to match companies. Read the `filter_by` grammar from the `scan` entry in live discovery.
+Call [`scan_fields`](#scan_fields-v1) for available fields and their capabilities. Use `scan_field_values` with a classification `field` to list its observed labels. See [Released scan fields](#released-scan-fields) for the `filter_by` grammar and check live discovery for current capabilities.
 
-Use [companies](companies.md) for company directory rows, [entities](entities.md) for identifier matching, or [equities](equities.md) for instrument reference data.
+Use [companies](companies.md) for company directory rows or [entities](entities.md) for identifier matching. [`equities`](equities.md) lists the broader US equity cohort. The `stocks` versions of `instruments` and `reference` limit listings to stocks.
 
 ## Operations
 
@@ -26,7 +26,7 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 
 For these listings, `instrument_id` is the composite Financial Instrument Global Identifier (FIGI). The ID may be null in `reference` when the listing has no composite FIGI.
 
-#### `instruments` (v1)
+### `instruments` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 | `instruments` | Securities or listings eligible for the selected asset cohort. |
 | `instruments[].cohort` | Instrument group selected by the query. |
 | `instruments[].currency` | Trading or denomination currency recorded for the instrument. |
-| `instruments[].instrument_id` | Composite FIGI of the listing. May be null in reference records. |
+| `instruments[].instrument_id` | Composite FIGI of the listing. |
 | `instruments[].intraday_supported` | Whether the listed instrument is marked as supporting intraday pricing. |
 | `instruments[].name` | Name supplied for this record. |
 | `instruments[].published_at` | Publication time when known. |
@@ -54,7 +54,7 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 
 [Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
-#### `reference` (v1)
+### `reference` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
@@ -70,22 +70,22 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 
 | Field | Meaning |
 | --- | --- |
-| `instruments` | Securities or listings eligible for the selected asset cohort. |
+| `instruments` | Listing reference records that match the requested selectors. |
 | `instruments[].active` | Whether the instrument is marked active. |
 | `instruments[].cik` | SEC Central Index Key. |
 | `instruments[].currency` | Trading or denomination currency recorded for the instrument. |
 | `instruments[].identity_status` | Condition of the mapping between the listed symbol and security identity. |
-| `instruments[].instrument_id` | Composite FIGI of the listing. May be null in reference records. |
+| `instruments[].instrument_id` | Composite FIGI of the listing. May be null when the listing has no composite FIGI. |
 | `instruments[].name` | Name supplied for this record. |
 | `instruments[].primary_exchange` | Venue designated as the principal market for the listing. |
 | `instruments[].reference` | Public citation link when available. |
-| `instruments[].security_type` | Instrument classification associated with the listing or price. |
+| `instruments[].security_type` | Security classification of the listing. |
 | `instruments[].share_class_figi` | Financial Instrument Global Identifier for the underlying share class. |
 | `instruments[].symbol` | Trading symbol assigned to this instrument listing. |
 
 [Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
-#### `scan` (v1)
+### `scan` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
@@ -94,11 +94,11 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 | `universe` | object | No | — | Group of stocks to scan. |
 | `universe.kind` | string | No | `us_listed_companies`. Default `us_listed_companies` | Stock universe to screen. |
 | `tickers` | array of strings or null | No | 1–100 items | Filter by ticker symbols. |
-| `filter_by` | object or null | No | — | Filter expression on fields available to your account. |
+| `filter_by` | object or null | No | — | Filter companies with the operators in [Released scan fields](#released-scan-fields). Check `scan_fields` for current capabilities. |
 | `sort_by` | string | No | Use a sortable field from `scan_fields`. Default `entity_id` | Field used to order results. |
 | `descending` | boolean | No | Default `false` | Sort from highest to lowest when true. |
-| `data_fields` | array of strings | No | 1–20 items | Account-available data fields to return or filter by. |
-| `session_date` | string or null | No | YYYY-MM-DD | Trading session to screen. Defaults to the last completed NYSE session. |
+| `data_fields` | array of strings | No | 1–20 items | Output fields to return. Defaults to `name` and `primary_ticker`. Use `filter_by` to select matches. |
+| `session_date` | string or null | No | YYYY-MM-DD | Trading session for a new scan. Defaults to the latest completed NYSE session. Any other date returns 422. |
 | `max_results` | integer | No | 1–100000. Default `1000` | Total result limit across pages. |
 
 **Returns**
@@ -139,7 +139,7 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 
 [Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
-#### `scan_field_values` (v1)
+### `scan_field_values` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
@@ -160,7 +160,7 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 
 [Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
-#### `scan_fields` (v1)
+### `scan_fields` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
@@ -200,29 +200,25 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 
 ### Released scan fields
 
-Capabilities as of 2026-12-21. The released set and window can change. Call `scan_fields` for your account’s current field list and capabilities.
+Capabilities as of 2026-12-21. Price-dated snapshot fields are unavailable in new scans under this release. Call [`scan_fields`](#scan_fields-v1) for your account’s current set.
 
-| Field | Meaning | Unit | Output | Filter operators | Sort |
-| --- | --- | --- | --- | --- | --- |
-| `close` | Price per share at the end of the trading session | `USD` | Yes | `$eq`, `$in`, `$gt`, `$gte`, `$lt`, `$lte` | Yes |
-| `entity_id` | Company identifier usable in entity lookup | — | Yes | `$eq`, `$in` | Yes |
-| `industry_group_name` | Group of related industries within the sector | — | Yes | `$eq`, `$in` | Yes |
-| `industry_name` | Industry classification within the group | — | Yes | `$eq`, `$in` | Yes |
-| `market_cap` | Market value of the company’s outstanding shares | `USD` | Date-limited. Unavailable in new scans on 2026-12-21 | — | No |
-| `name` | Company display name | — | Yes | `$eq`, `$in` | Yes |
-| `pb_ratio` | Market capitalization divided by parent stockholders’ equity | `pure` | Date-limited. Unavailable in new scans on 2026-12-21 | — | No |
-| `primary_ticker` | Symbol of the company’s principal listing | — | Yes | `$eq`, `$in` | Yes |
-| `sector_name` | Broadest industry classification assigned to the company | — | Yes | `$eq`, `$in` | Yes |
+| Field | Meaning | Unit | Output | Filter operators | Sort | Values listable |
+| --- | --- | --- | --- | --- | --- | --- |
+| `close` | Price per share at the end of the trading session | `USD` | Yes | `$eq`, `$in`, `$gt`, `$gte`, `$lt`, `$lte` | Yes | No |
+| `entity_id` | Company identifier usable in entity lookup | — | Yes | `$eq`, `$in` | Yes | No |
+| `industry_group_name` | Group of related industries within the sector | — | Yes | `$eq`, `$in` | Yes | Yes |
+| `industry_name` | Industry classification within the group | — | Yes | `$eq`, `$in` | Yes | Yes |
+| `name` | Company display name | — | Yes | `$eq`, `$in` | Yes | No |
+| `primary_ticker` | Symbol of the company’s principal listing | — | Yes | `$eq`, `$in` | Yes | No |
+| `sector_name` | Broadest industry classification assigned to the company | — | Yes | `$eq`, `$in` | Yes | Yes |
 
 Use `$and` and `$or` with arrays of predicates. Comparisons name a field and give its operator and operand. A filter supports up to 20 comparisons, 4 levels of nesting, and 100 values per `$in` list.
 
 For example, `"filter_by":{"close":{"$gte":100}}` screens for closing prices of at least $100. A company’s `close` can be null even for the latest completed session when valuation inputs are unavailable. If the cell is returned, its `null_reason` can be `missing_valuation_inputs`. When a missing close leaves the filter undecidable, the company is counted under `close` in `coverage.missing_fields` and in `coverage.unknown_filter_count`. Only definite matches can appear in the results.
 
-A new scan uses only the latest completed NYSE session. To request either date-limited output, explicitly set `session_date` to that session, and it must fall within 2025-12-15 through 2026-12-14 inclusive. The request returns 422 if the date is omitted, outside the window, or differs from the latest completed session. As of 2026-12-21 no new scan can request those two outputs. A scan for other released fields can still run without a date.
-
 ## Lists that depend on current records
 
-Call `scan_field_values` with a released classification name field to list observed labels.
+Call [`scan_field_values`](#scan_field_values-v1) with `sector_name`, `industry_group_name`, or `industry_name` to list observed labels.
 
 ## Worked examples
 

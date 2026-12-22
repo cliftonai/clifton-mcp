@@ -71,7 +71,7 @@ This scope also accepts the alias `treasury-bonds`.
 | --- | --- |
 | `analytics` | Price-derived bond measures for the requested Treasury instruments and dates. |
 | `analytics[].accrued_interest_per_100` | Accrued coupon interest per 100 units of face value. |
-| `analytics[].buy_sell_price_difference` | Difference between the buy and sell price observations. |
+| `analytics[].buy_sell_price_difference` | Buy quote minus midday quote (`price_buy` minus `price_midday`), per 100 units of face amount. |
 | `analytics[].calculation_version` | Method version used to produce the analytics. |
 | `analytics[].comparison_dates` | Price dates used for the different lookback windows. |
 | `analytics[].comparison_dates.*` | Date of the comparison price for this lookback window, or null when no price comparison is available. |
@@ -126,7 +126,7 @@ This scope also accepts the alias `treasury-bonds`.
 | `date_records[].price_date` | Trading or valuation day of the underlying quote. |
 | `date_records[].reference` | Public citation link when available. |
 | `dates` | Session dates on which a quote matching the selection is available. |
-| `next_after` | Date to pass as the lower bound when continuing date discovery. |
+| `next_after` | Pass this date as `request.after` in the next `analytics_dates` call. |
 
 [Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
@@ -168,7 +168,7 @@ This scope also accepts the alias `treasury-bonds`.
 | `calculation_version` | string | No | `ust-v1`. Default `ust-v1` | Version of the Treasury price-to-yield and duration calculations to use. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
+| `ticks` | integer | No | 1–2000. Default `500` | Maximum observations per series over the requested interval for a sampled read. |
 
 **Returns**
 
@@ -176,7 +176,7 @@ This scope also accepts the alias `treasury-bonds`.
 | --- | --- |
 | `records` | Historical observations selected for the requested interval. |
 | `records[].accrued_interest_per_100` | Accrued coupon interest per 100 units of face value. |
-| `records[].buy_sell_price_difference` | Difference between the buy and sell price observations. |
+| `records[].buy_sell_price_difference` | Buy quote minus midday quote (`price_buy` minus `price_midday`), per 100 units of face amount. |
 | `records[].calculation_version` | Method version used to produce the analytics. |
 | `records[].comparison_dates` | Price dates used for the different lookback windows. |
 | `records[].comparison_dates.*` | Date of the comparison price for this lookback window, or null when no price comparison is available. |
@@ -299,7 +299,7 @@ This scope also accepts the alias `treasury-bonds`.
 | `price_basis` | string | No | `midday`, `close`. Default `midday` | Price observation used for pricing or calculations. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
+| `ticks` | integer | No | 1–2000. Default `500` | Maximum observations per series over the requested interval for a sampled read. |
 
 **Returns**
 
@@ -360,7 +360,7 @@ This scope also accepts the alias `treasury-bonds`.
 | `calculation_version` | string | No | `ust-v1`. Default `ust-v1` | Version of the Treasury price-to-yield and duration calculations to use. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
+| `ticks` | integer | No | 1–2000. Default `500` | Maximum observations per series over the requested interval for a sampled read. |
 
 **Returns**
 
@@ -369,7 +369,7 @@ This scope also accepts the alias `treasury-bonds`.
 | `records` | Historical observations selected for the requested interval. |
 | `records[].analytics` | Measures derived from the price and associated security terms. |
 | `records[].analytics.accrued_interest_per_100` | Accrued coupon interest per 100 units of face value. |
-| `records[].analytics.buy_sell_price_difference` | Difference between the buy and sell price observations. |
+| `records[].analytics.buy_sell_price_difference` | Buy quote minus midday quote (`price_buy` minus `price_midday`), per 100 units of face amount. |
 | `records[].analytics.calculation_version` | Method version used to produce the analytics. |
 | `records[].analytics.comparison_dates` | Price dates used for the different lookback windows. |
 | `records[].analytics.comparison_dates.*` | Date of the comparison price for this lookback window, or null when no price comparison is available. |
@@ -627,7 +627,7 @@ This scope also accepts the alias `treasury-bonds`.
 | `prices` | Market quotes and any associated security terms or computed measures. |
 | `prices[].analytics` | Measures derived from the price and associated security terms. |
 | `prices[].analytics.accrued_interest_per_100` | Accrued coupon interest per 100 units of face value. |
-| `prices[].analytics.buy_sell_price_difference` | Difference between the buy and sell price observations. |
+| `prices[].analytics.buy_sell_price_difference` | Buy quote minus midday quote (`price_buy` minus `price_midday`), per 100 units of face amount. |
 | `prices[].analytics.calculation_version` | Method version used to produce the analytics. |
 | `prices[].analytics.comparison_dates` | Price dates used for the different lookback windows. |
 | `prices[].analytics.comparison_dates.*` | Date of the comparison price for this lookback window, or null when no price comparison is available. |

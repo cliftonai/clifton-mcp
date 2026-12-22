@@ -95,7 +95,7 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `date_bases` | array of strings or null | No | 1 item. Each item: `sponsor` | Use `sponsor` for allocations dated by the sponsor. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–100. Default `50` | Maximum history observations returned for the requested interval. |
+| `ticks` | integer | No | 1–100. Default `50` | Maximum observations per series over the requested interval for a sampled read. |
 
 **Returns**
 
@@ -157,7 +157,7 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `date_bases` | array of strings or null | No | 1–2 items. Each item: `sponsor`, `filing` | Select allocations dated by the sponsor (`sponsor`) or based on a filing (`filing`). |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–100. Default `50` | Maximum history observations returned for the requested interval. |
+| `ticks` | integer | No | 1–100. Default `50` | Maximum observations per series over the requested interval for a sampled read. |
 
 **Returns**
 
@@ -311,10 +311,10 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
 | `metrics` | array of strings | Yes | 1–17 items. Each item: `nav`, `shadow_nav`, `net_assets`, `sec_yield_7d`, `sec_yield_7d_unsubsidized`, `sec_yield_7d_effective`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `sec_yield_30d_effective`, `wam_days`, `wal_days`, `daily_dividend_factor`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `yield_30d`, `yield_30d_unsubsidized` | Metric keys to return. |
 | `date_bases` | array of strings or null | No | 1–2 items. Each item: `sponsor`, `observed` | Select metric dates supplied by the sponsor (`sponsor`) or recorded by observation (`observed`). |
-| `distribution_date_types` | array of (string or null) or null | No | 1–5 items. Each item: `record`, `ex_distribution`, `payable`, `unknown` | Select the record, ex-distribution, payable, or unknown date for distribution metric observations. |
+| `distribution_date_types` | array of (string or null) or null | No | 1–5 items. Each item: `record`, `ex_distribution`, `payable`, `unknown` | Match observations with any selected distribution date type. A null list item matches observations with no distribution date type. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
+| `ticks` | integer | No | 1–2000. Default `500` | Maximum observations per series over the requested interval for a sampled read. |
 
 **Returns**
 
@@ -370,10 +370,10 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
 | `metrics` | array of strings | Yes | 1–17 items. Each item: `nav`, `shadow_nav`, `net_assets`, `sec_yield_7d`, `sec_yield_7d_unsubsidized`, `sec_yield_7d_effective`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `sec_yield_30d_effective`, `wam_days`, `wal_days`, `daily_dividend_factor`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `yield_30d`, `yield_30d_unsubsidized` | Metric keys to return. |
 | `date_bases` | array of strings or null | No | 1–3 items. Each item: `sponsor`, `observed`, `filing` | Select metric dates supplied by the sponsor (`sponsor`), recorded by observation (`observed`), or based on a filing (`filing`). |
-| `distribution_date_types` | array of (string or null) or null | No | 1–5 items. Each item: `record`, `ex_distribution`, `payable`, `unknown` | Select the record, ex-distribution, payable, or unknown date for distribution metric observations. |
+| `distribution_date_types` | array of (string or null) or null | No | 1–5 items. Each item: `record`, `ex_distribution`, `payable`, `unknown` | Match observations with any selected distribution date type. A null list item matches observations with no distribution date type. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
+| `ticks` | integer | No | 1–2000. Default `500` | Maximum observations per series over the requested interval for a sampled read. |
 
 **Returns**
 
@@ -430,7 +430,7 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
 | `metrics` | array of strings | Yes | 1–17 items. Each item: `nav`, `shadow_nav`, `net_assets`, `sec_yield_7d`, `sec_yield_7d_unsubsidized`, `sec_yield_7d_effective`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `sec_yield_30d_effective`, `wam_days`, `wal_days`, `daily_dividend_factor`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `yield_30d`, `yield_30d_unsubsidized` | Metric keys to return. |
 | `date_bases` | array of strings or null | No | 1–2 items. Each item: `sponsor`, `observed` | Select metric dates supplied by the sponsor (`sponsor`) or recorded by observation (`observed`). |
-| `distribution_date_types` | array of (string or null) or null | No | 1–5 items. Each item: `record`, `ex_distribution`, `payable`, `unknown` | Select the record, ex-distribution, payable, or unknown date for distribution metric observations. |
+| `distribution_date_types` | array of (string or null) or null | No | 1–5 items. Each item: `record`, `ex_distribution`, `payable`, `unknown` | Match observations with any selected distribution date type. A null list item matches observations with no distribution date type. |
 
 **Returns**
 
@@ -478,7 +478,7 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
 | `metrics` | array of strings | Yes | 1–17 items. Each item: `nav`, `shadow_nav`, `net_assets`, `sec_yield_7d`, `sec_yield_7d_unsubsidized`, `sec_yield_7d_effective`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `sec_yield_30d_effective`, `wam_days`, `wal_days`, `daily_dividend_factor`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `yield_30d`, `yield_30d_unsubsidized` | Metric keys to return. |
 | `date_bases` | array of strings or null | No | 1–3 items. Each item: `sponsor`, `observed`, `filing` | Select metric dates supplied by the sponsor (`sponsor`), recorded by observation (`observed`), or based on a filing (`filing`). |
-| `distribution_date_types` | array of (string or null) or null | No | 1–5 items. Each item: `record`, `ex_distribution`, `payable`, `unknown` | Select the record, ex-distribution, payable, or unknown date for distribution metric observations. |
+| `distribution_date_types` | array of (string or null) or null | No | 1–5 items. Each item: `record`, `ex_distribution`, `payable`, `unknown` | Match observations with any selected distribution date type. A null list item matches observations with no distribution date type. |
 
 **Returns**
 
@@ -528,7 +528,7 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `rating_types` | array of strings or null | No | 1–3 items. Each item: `money_market`, `fund_credit_quality`, `market_risk_sensitivity` | Rating categories to request from the selected agencies. See Ratings by agency for valid combinations. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
+| `ticks` | integer | No | 1–2000. Default `500` | Maximum observations per series over the requested interval for a sampled read. |
 
 **Returns**
 
@@ -834,7 +834,7 @@ Applies to `latest_metrics`, `metric_history`, and `history_metrics` v1 and v2.
 | `nav` | Net asset value per share, calculated from assets minus liabilities divided by shares outstanding. | `usd_per_share` |
 | `net_assets` | Fund assets remaining after deducting liabilities. | `usd` |
 | `net_expense_ratio` | Operating expenses relative to fund assets after applicable waivers and reimbursements. | `fraction` |
-| `sec_yield_30d` | Standardized annualized net investment income based on the preceding 30 days. | `fraction` |
+| `sec_yield_30d` | Standardized annualized yield from net investment income over the preceding 30 days. | `fraction` |
 | `sec_yield_30d_effective` | Compounded annualized yield based on the disclosed 30-day income period. | `fraction` |
 | `sec_yield_30d_unsubsidized` | Standardized annualized yield over 30 days before applying fee waivers and expense reimbursements. | `fraction` |
 | `sec_yield_7d` | Annualized investment income over seven days after expenses, using the disclosed fund yield. | `fraction` |

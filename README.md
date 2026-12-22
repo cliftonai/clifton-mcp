@@ -20,9 +20,9 @@ Clifton supports two MCP tools for markets and finance data. `clifton_search` re
 
 As of 2026-12-21, every organization gets the following ten released fields. The fiscal period ends and price snapshots use the window **2025-12-15 through 2026-12-14**, inclusive.
 
-- Fiscal figures in `company-fundamentals/values` include `total_assets`, `total_current_assets`, `total_current_liabilities`, `cash_and_cash_equivalents`, and `stockholders_equity`.
-- Price-dated snapshots in `company-fundamentals/values` include `market_cap` and `pb_ratio`.
-- Current classification names `sector_name`, `industry_group_name`, and `industry_name` are available only in stock scans. They return 422 when requested from fundamentals `values`.
+- Fiscal figures in `company-fundamentals/values` are `total_assets`, `total_current_assets`, `total_current_liabilities`, `cash_and_cash_equivalents`, and `stockholders_equity`.
+- Price-dated snapshots in `company-fundamentals/values` are `market_cap` and `pb_ratio`.
+- Current classification names `sector_name`, `industry_group_name`, and `industry_name` are available only in stock scans. They return 422 when requested from fundamentals `catalog` or `values`.
 
 Accounts with full fundamentals access can use the broader catalog of 335 reported measures, plus calculated ratios. The reported measures cover income statements (88), balance sheets (64), cash flow (69), segments (5), debt detail (28), shares, dividends and leases (20), cover page and identity (19), banks (9), insurers (6), REITs (5), and equity changes and comprehensive income (22). The release can change. Call [`catalog`](docs/search/company-fundamentals.md#catalog-v1) to see the financial fields and periods for your account.
 

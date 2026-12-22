@@ -47,15 +47,15 @@ Send issuer, reporting-owner, and seller CIKs as JSON integers.
 | `activity[].issuer_cik` | SEC Central Index Key of the issuer. |
 | `activity[].issuer_name` | Name of the company whose securities the disclosure concerns. |
 | `activity[].last_trade_date` | Latest date of the qualifying transactions included in the issuer’s totals. |
-| `activity[].net_value_usd` | Net value in US dollars. |
+| `activity[].net_value_usd` | Total US dollar value of purchases minus total US dollar value of sales. |
 | `activity[].reference` | Public citation link when available. |
 | `activity[].sell_trades` | Number of sale transactions included in the activity summary. |
 | `activity[].sellers` | Number of distinct reporting owners with a qualifying sale (code S). |
 | `activity[].shares_bought` | Sum of share quantities reported as purchases. |
 | `activity[].shares_sold` | Sum of share quantities reported as sales. |
 | `activity[].ticker_as_filed` | Ticker as identified in the filing records. |
-| `activity[].value_bought_usd` | Leaves out lines whose price is flagged. |
-| `activity[].value_sold_usd` | Value sold in US dollars. |
+| `activity[].value_bought_usd` | Total US dollar value of purchases, excluding lines whose price is flagged. |
+| `activity[].value_sold_usd` | Total US dollar value of sales, excluding lines whose price is flagged. |
 
 [Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
@@ -207,6 +207,10 @@ Send issuer, reporting-owner, and seller CIKs as JSON integers.
 | `trades` v1 | `price_flag` | `total_in_price`, `far_from_close`, `footnote_only` |
 
 `A` means acquired and `D` means disposed in `acquired_disposed`. In `direct_indirect`, `D` means direct and `I` means indirect ownership. In `timeliness`, `E` means early and `L` means late. Transaction codes come from the filing. `P` means open-market or private purchase, and `S` means open-market or private sale. `open_market_only` selects Form 4 purchases and sales coded `P` or `S`, including possible private transactions.
+
+- `total_in_price` indicates the reported price appears to be the transaction total.
+- `far_from_close` indicates an implausible trade value or a price far from the market close.
+- `footnote_only` indicates the filing supplies a footnote in place of a numeric price.
 
 ## Worked examples
 

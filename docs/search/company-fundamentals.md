@@ -6,7 +6,7 @@
 
 ## What it covers
 
-Released fiscal balance-sheet figures and date-limited price snapshots for market capitalization and price-to-book. A separate `events` operation returns 8-K disclosures about dividends, splits, and debt issuance.
+Released fiscal balance-sheet figures and price-dated snapshots for market capitalization and price-to-book, plus 8-K dividend, split, and debt issuance events.
 
 Call `catalog` to see the fields and periods your account can use, then call `values` with those fields.
 
@@ -69,8 +69,8 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 | --- | --- | --- | --- | --- |
 | `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `ciks` | array of integers or null | No | 1–10 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). |
-| `tickers` | array of strings or null | No | 1–10 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. |
+| `ciks` | array of integers or null | No | 1–10 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). Supply at least one of `ciks` or `tickers`, with at most 10 selectors combined. Results cover the union of resolved issuers. |
+| `tickers` | array of strings or null | No | 1–10 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. Supply at least one of `ciks` or `tickers`, with at most 10 selectors combined. Results cover the union of resolved issuers. |
 | `kinds` | array of strings or null | No | 1–3 items. Each item: `dividend`, `split`, `debt_issue` | `dividend`, `split`, `debt_issue`. All when left out. |
 | `dated_since` | string or null | No | YYYY-MM-DD | Earliest event date included: the declaration, announcement or issue date. 5 years before `as_of` when left out. |
 | `dated_until` | string or null | No | YYYY-MM-DD | Latest event date included; `as_of` when left out. |
@@ -132,12 +132,12 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 | `events[].split.split_to` | Number of new shares received in the stated conversion ratio. |
 | `events[].unit` | Unit of the reported value. |
 | `events[].value` | Dividend per share, split ratio (new shares per old) or principal. |
-| `resolved_tickers` | On the first page: requested tickers that found a company which no longer holds them, such as a former ticker. |
+| `resolved_tickers` | Requested ticker matches to former issuers, returned on the first page. |
 | `resolved_tickers[].cik` | The company's SEC CIK, which the records were read by. |
 | `resolved_tickers[].company_name` | Name of the company associated with the SEC registrant. |
 | `resolved_tickers[].current_ticker` | The company's ticker today, when it has exactly one. |
 | `resolved_tickers[].entity_id` | The company in `entities/lookup`. |
-| `resolved_tickers[].match` | `current`: the company holds this ticker today. `former`: the company held it (on `as_of`, when one did) and does not hold it today. |
+| `resolved_tickers[].match` | Returned entries use `former`, meaning the issuer held the ticker previously. Current matches can select data without appearing here. |
 | `resolved_tickers[].reference` | Public citation link when available. |
 | `resolved_tickers[].requested` | The ticker as requested. |
 
@@ -147,33 +147,33 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–10. Default `10` | Maximum number of records to return in one response. |
+| `page_size` | integer | No | 1–10. Default `10` | Maximum number of issuers per page. Each issuer can have multiple value rows. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `data_fields` | array of strings | Yes | 1–50 items. Each item: `^[a-z][a-z0-9_]{0,99}$` | Account-available data fields to return or filter by. |
+| `data_fields` | array of strings | Yes | 1–50 items. Each item: `^[a-z][a-z0-9_]{0,99}$` | Financial fields from the account catalog to return. |
 | `dimension_keys` | array of strings or null | No | 1–50 items. Each item: At most 2000 characters | Only these dimensions (`""` is the company total). Every dimension when left out. |
 | `fiscal_years` | array of integers or null | No | 1–10 items. Each item: 1900–2200 | Issuer fiscal years. Defaults to the last five unless a relative window is requested. |
-| `fiscal_periods` | array of strings or null | No | See the dated release and the account catalog. | Use the periods released for every selected field. Omit for snapshots. |
+| `fiscal_periods` | array of strings or null | No | 1–7 items. Each item under the dated release: `FY`, `Q1`, `Q2`, `Q3`, `Q4`. | Select fiscal periods common to all requested fields. Without a relative period selector, omitting this filter returns all released periods available within the requested years and cutoff. Price-dated snapshots can be requested alongside fiscal figures when all fiscal selectors are omitted. Otherwise the mixed request returns 422. |
 | `last_n_quarters` | integer or null | No | 1–40 | Most recent fiscal quarters per company as of the cutoff, including Q4. May accompany last_n_years. Omit fiscal_years and fiscal_periods. |
 | `last_n_years` | integer or null | No | 1–10 | Most recent completed fiscal years per company as of the cutoff, as FY records. May accompany last_n_quarters. Omit fiscal_years and fiscal_periods. |
-| `as_of` | string or null | No | YYYY-MM-DD | Cut off filings and prices at this date. Defaults to the earlier of today in US Eastern time and the release end. An explicit cutoff after 2026-12-14 returns 422 for fiscal figures and snapshots. Omit the cutoff or use an in-window date on or before 2026-12-14. |
+| `as_of` | string or null | No | YYYY-MM-DD | Cut off filings and prices at this date. Defaults to the earlier of today in US Eastern time and the release end. An explicit cutoff outside 2025-12-15 through 2026-12-14 inclusive returns 422. |
 | `latest_shares` | boolean | No | Default `false` | For supported share-count fields, return current counts without fiscal labels. Other requested fields retain their usual periods. Keep `false` for the fields available to every organization. |
-| `ciks` | array of integers or null | No | 1–10 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). |
-| `tickers` | array of strings or null | No | 1–10 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. |
+| `ciks` | array of integers or null | No | 1–10 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). Supply at least one of `ciks` or `tickers`, with at most 10 selectors combined. Results cover the union of resolved issuers. |
+| `tickers` | array of strings or null | No | 1–10 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. Supply at least one of `ciks` or `tickers`, with at most 10 selectors combined. Results cover the union of resolved issuers. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `resolved_tickers` | Requested tickers that found a company on this page which no longer holds them, such as a company's former ticker. Empty when every ticker is its company's own. |
+| `resolved_tickers` | Requested ticker matches to former issuers whose CIKs are on this page. |
 | `resolved_tickers[].cik` | The company's SEC CIK, which the records were read by. |
 | `resolved_tickers[].company_name` | Name of the company associated with the SEC registrant. |
 | `resolved_tickers[].current_ticker` | The company's ticker today, when it has exactly one. |
 | `resolved_tickers[].entity_id` | The company in `entities/lookup`. |
-| `resolved_tickers[].match` | `current`: the company holds this ticker today. `former`: the company held it (on `as_of`, when one did) and does not hold it today. |
+| `resolved_tickers[].match` | Returned entries use `former`, meaning the issuer held the ticker previously. Current matches can select data without appearing here. |
 | `resolved_tickers[].reference` | Public citation link when available. |
 | `resolved_tickers[].requested` | The ticker as requested. |
 | `values` | Reported or calculated fiscal and price-dated financial figures. |
-| `values[].calculated` | True when the value is derived from inputs, such as a price ratio or a standalone quarter computed from year-to-date filings. |
+| `values[].calculated` | True when the value is derived from inputs, such as a price-dated snapshot or a standalone quarter computed from year-to-date filings. |
 | `values[].cik` | SEC Central Index Key. |
 | `values[].data_field` | Financial selector from the account catalog that identifies the reported measure. |
 | `values[].dimension_key` | `""` for the company total. Else sorted `axis=member` pairs. |
@@ -184,7 +184,7 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 | `values[].filings[].filed_date` | Day the disclosure was submitted to the SEC. |
 | `values[].filings[].form_type` | SEC form type as reported by the filing. |
 | `values[].fiscal_period` | Fiscal period associated with the value. Null for a price-dated snapshot. |
-| `values[].fiscal_year` | Null for a price ratio, which is dated by `price_date`. |
+| `values[].fiscal_year` | Fiscal year associated with the figure. Null for a price-dated snapshot. |
 | `values[].footnotes` | Reviewed disclosure nuance for this fiscal result, including a blank value. |
 | `values[].formula_version` | Version of the formula used for the field or measure. |
 | `values[].kind` | Distinguishes a filing-backed metric from a computed ratio. |
@@ -193,9 +193,9 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 | `values[].null_reason_text` | `null_reason` in one plain-English sentence. Null when there is a value. |
 | `values[].period_end` | End date of the reported period. |
 | `values[].period_start` | Start date of the reported period. |
-| `values[].period_type` | An instant is a point-in-time measure and a duration covers a reporting interval. For snapshots, use price_date to locate the value in time. |
-| `values[].price_date` | The close's session date, for a price ratio. |
-| `values[].price_symbols` | For a price ratio, the listings whose closes on `price_date` it used. The closes themselves are not returned. |
+| `values[].period_type` | `instant` covers point-in-time figures and price-dated snapshots. `duration` covers a reporting interval. Use `price_date` to date a snapshot. |
+| `values[].price_date` | Trading session of the closing prices used for the snapshot. |
+| `values[].price_symbols` | Listings whose closes contributed to the price-dated snapshot. The closes themselves are omitted. |
 | `values[].reference` | Public citation link when available. |
 | `values[].source_tag` | The XBRL or narrative source tag for a reported value. Null for calculated or unavailable values. |
 | `values[].unit` | Unit of the reported value. |
@@ -226,22 +226,34 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 | `values` v1 | `values[].null_reason` | `not_reported`, `missing_input`, `mixed_restatement`, `not_additive`, `nonpositive_denominator`, `unit_mismatch`, `no_price`, `currency_mismatch` |
 | `values` v1 | `resolved_tickers[].match` | `current`, `former` |
 
-### Released fields
+`values[].null_reason` explains unavailable values.
 
-After the window ends, omitting `as_of` defaults to the release end (2026-12-14 for this release). The service keeps only in-window values, so pages can contain fewer rows or be empty. Under this release, an explicit `as_of` after 2026-12-14 returns 422 for fiscal figures and price snapshots. Omit it or use an in-window date on or before 2026-12-14. The released set and window can change. Call `catalog` to check the current financial fields and periods for your account.
+- `mixed_restatement` means inputs use incompatible reporting bases.
+- `not_additive` means the value cannot be derived by adding or subtracting reported periods.
+- `nonpositive_denominator` means an input that must be positive is zero or negative.
+- `unit_mismatch` means the calculation cannot combine the input units.
+- `currency_mismatch` means the calculation does not convert the input currencies.
+
+## Released fields
+
+The seven financial fields use [`catalog`](#catalog-v1) and [`values`](#values-v1). Use [`stocks/scan`](stocks.md#scan-v1) for the three classification fields, [`stocks/scan_fields`](stocks.md#scan_fields-v1) to discover available fields, and [`stocks/scan_field_values`](stocks.md#scan_field_values-v1) to list observed labels.
+
+The `values` release window is **2025-12-15 through 2026-12-14 inclusive**. An explicit `as_of` outside it returns 422. After the window ends, an omitted `as_of` defaults to 2026-12-14. The window can leave a page empty even when there is a continuation token. `events` uses its own filing cutoff, and stock scans use the latest completed NYSE session. Call `catalog` for the financial fields and periods available to your account.
+
+For a `snapshot`, `catalog` gives `period_type` as `price` and an empty `fiscal_periods` array. `values` reports `period_type` as `instant` with null fiscal labels. The catalog unit `currency` denotes a monetary amount and `pure` denotes a dimensionless ratio.
 
 | Field | Meaning | Released periods | Unit | Operations |
 | --- | --- | --- | --- | --- |
+| `cash_and_cash_equivalents` | Cash balances and highly liquid short-term investments readily convertible to cash | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` | `catalog`, `values` |
 | `total_assets` | Carrying value of all recognized resources at period end | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` | `catalog`, `values` |
 | `total_current_assets` | Assets expected to turn into cash or be used within a year or the operating cycle | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` | `catalog`, `values` |
 | `total_current_liabilities` | Obligations due within a year or the operating cycle | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` | `catalog`, `values` |
-| `cash_and_cash_equivalents` | Cash balances and highly liquid short-term investments readily convertible to cash | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` | `catalog`, `values` |
 | `stockholders_equity` | Net assets attributable to shareholders of the parent company | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` | `catalog`, `values` |
 | `market_cap` | Market value of the company’s outstanding shares | `snapshot` | `currency` | `catalog`, `values` |
 | `pb_ratio` | Market capitalization divided by parent stockholders’ equity | `snapshot` | `pure` | `catalog`, `values` |
-| `industry_name` | Industry classification within the group | `current` | — | `scan`, [`scan_fields`](stocks.md#scan_fields-v1) |
-| `sector_name` | Broadest industry classification assigned to the company | `current` | — | `scan`, [`scan_fields`](stocks.md#scan_fields-v1) |
-| `industry_group_name` | Group of related industries within the sector | `current` | — | `scan`, [`scan_fields`](stocks.md#scan_fields-v1) |
+| `sector_name` | Broadest industry classification assigned to the company | `current` | — | [`stocks/scan`](stocks.md#scan-v1), [`stocks/scan_fields`](stocks.md#scan_fields-v1), [`stocks/scan_field_values`](stocks.md#scan_field_values-v1) |
+| `industry_group_name` | Group of related industries within the sector | `current` | — | [`stocks/scan`](stocks.md#scan-v1), [`stocks/scan_fields`](stocks.md#scan_fields-v1), [`stocks/scan_field_values`](stocks.md#scan_field_values-v1) |
+| `industry_name` | Industry classification within the group | `current` | — | [`stocks/scan`](stocks.md#scan-v1), [`stocks/scan_fields`](stocks.md#scan_fields-v1), [`stocks/scan_field_values`](stocks.md#scan_field_values-v1) |
 
 ## Worked examples
 
@@ -265,7 +277,11 @@ Illustrative response excerpt.
       "kind": "dividend",
       "event_date": "2022-01-27",
       "value": "0.22",
-      "unit": "USD/shares"
+      "unit": "USD/shares",
+      "dividend": {
+        "dividend_type": "regular",
+        "declaration_date_basis": "stated"
+      }
     }
   ]
 }

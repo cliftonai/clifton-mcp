@@ -46,7 +46,7 @@ To find passages in a specific filing, get its accession number and filing year 
 | `alternate_queries` | array of strings | No | At most 4 items. Each string must be nonblank | Additional queries whose matches join the candidate pool. |
 | `metadata` | object or null | No | — | Filter on indexed filing metadata such as CIK or filing type. |
 | `years` | array of integers or null | No | At least 1 item. From 2000 through the current UTC year by default. Explicit selections may include next year | Limit the search to index namespaces keyed by the calendar year of the SEC filing date. |
-| `top_k` | integer or null | No | 1–1000. Default 20 | Maximum candidates per query text in each searched EDGAR year namespace or in the entity index. |
+| `top_k` | integer or null | No | 1–1000. Default 20 | Maximum candidate filing passages per query text in each searched EDGAR year. |
 | `max_results` | integer or null | No | 1–1000. Default 50 | Maximum chunks returned after merging and ranking candidates. |
 | `apply_score_cutoff` | boolean | No | Default `true` | Set false to retain low-scoring chunks for ranking yourself. |
 | `require_label` | string or null | No | At least 1 character | Hold chunks that lack this label for review. |
@@ -90,7 +90,7 @@ Ranked identity cards with names, kinds, identifiers, and alias information. Eac
 | `metadata.$and` | array of objects | No | At least 1 item | All nested filters must match. |
 | `metadata.$or` | array of objects | No | At least 1 item | At least one nested filter must match. |
 | `years` | null | No | — | EDGAR only. Omit for entities or pass null. |
-| `top_k` | integer or null | No | 1–1000. Default 90 | Maximum candidates per query text in each searched EDGAR year namespace or in the entity index. |
+| `top_k` | integer or null | No | 1–1000. Default 90 | Maximum candidate entity cards per query text across the entity index. |
 | `max_results` | integer or null | No | 1–1000. Default 90 | Maximum chunks returned after merging and ranking candidates. |
 | `apply_score_cutoff` | boolean | No | Default `true` | Set false to retain low-scoring chunks for ranking yourself. |
 | `require_label` | string or null | No | One of the entity metadata labels listed above | Hold chunks that lack this label for review. |

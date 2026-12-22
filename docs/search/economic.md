@@ -92,7 +92,7 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 | `as_known_at` | string or null | No | RFC 3339 date/time | UTC cutoff. Include only revisions Clifton had recorded by then and whose publication time, if known, is at or before the cutoff. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
+| `ticks` | integer | No | 1–2000. Default `500` | Maximum observations per series over the requested interval for a sampled read. |
 
 **Returns**
 
@@ -208,7 +208,7 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 | `as_known_at` | string or null | No | RFC 3339 date/time | UTC cutoff. Include only revisions Clifton had recorded by then and whose publication time, if known, is at or before the cutoff. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
+| `ticks` | integer | No | 1–2000. Default `500` | Maximum observations per series over the requested interval for a sampled read. |
 
 **Returns**
 

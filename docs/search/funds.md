@@ -486,7 +486,7 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `lends_securities` | boolean or null | No | — | Match funds by whether they report a securities lending program. |
 | `has_credit_line` | boolean or null | No | — | Match funds by whether their Form N-CEN reports a line of credit. |
 | `had_nav_error` | boolean or null | No | — | Match funds that did or did not report a net asset value error in Form N-CEN. |
-| `fund_types` | array of strings or null | No | 1–30 items. Each item: 1–64 characters | Any of these N-CEN fund types. |
+| `fund_types` | array of strings or null | No | 1–30 items. Each item: 1–64 characters | Match any of the supplied Form N-CEN fund types, as returned in `profiles[].fund_types`. |
 | `min_avg_net_assets` | number or string or null | No | At least 0.0 | Lower bound in USD for average net assets reported on Form N-CEN. |
 
 **Returns**
@@ -557,6 +557,8 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 [Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
+
+See the request tables for the enumerated filter values. Any fixed response vocabularies appear below.
 
 | Operation | Field | Values |
 | --- | --- | --- |

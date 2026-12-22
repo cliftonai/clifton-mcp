@@ -38,7 +38,7 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 | `instruments` | Securities or listings eligible for the selected asset cohort. |
 | `instruments[].cohort` | Instrument group selected by the query. |
 | `instruments[].currency` | Trading or denomination currency recorded for the instrument. |
-| `instruments[].instrument_id` | Composite FIGI of the listing. May be null in reference records. |
+| `instruments[].instrument_id` | Composite FIGI of the listing. |
 | `instruments[].intraday_supported` | Whether the listed instrument is marked as supporting intraday pricing. |
 | `instruments[].name` | Name supplied for this record. |
 | `instruments[].published_at` | Publication time when known. |
@@ -70,7 +70,7 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 | `instruments[].cik` | SEC Central Index Key. |
 | `instruments[].currency` | Trading or denomination currency recorded for the instrument. |
 | `instruments[].identity_status` | Condition of the mapping between the listed symbol and security identity. |
-| `instruments[].instrument_id` | Composite FIGI of the listing. May be null in reference records. |
+| `instruments[].instrument_id` | Composite FIGI of the listing. May be null when the listing has no composite FIGI. |
 | `instruments[].name` | Name supplied for this record. |
 | `instruments[].primary_exchange` | Venue designated as the principal market for the listing. |
 | `instruments[].reference` | Public citation link when available. |

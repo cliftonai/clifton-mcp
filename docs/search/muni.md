@@ -87,7 +87,7 @@ This scope also accepts the alias `muni-bonds`.
 | `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
+| `ticks` | integer | No | 1–2000. Default `500` | Maximum observations per series over the requested interval for a sampled read. |
 
 **Returns**
 

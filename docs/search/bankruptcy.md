@@ -213,7 +213,7 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 
 ## Vocabularies
 
-No fixed response vocabularies.
+See the request tables for the enumerated filter values. No additional response vocabularies are fixed.
 
 ## Lists that depend on current records
 

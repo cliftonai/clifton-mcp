@@ -6,7 +6,7 @@
 
 ## What it covers
 
-Bond instruments, reference data, and call schedules. Issuers, securities, parties, documents, announcements, and links also cover notes listed on Euronext Dublin, LuxSE, TISE, and the Cayman Islands Stock Exchange.
+Bond instruments, reference data, and call schedules, plus exchange-listed notes with issuers, parties, documents, and announcements. Exchange coverage includes Euronext Dublin, LuxSE, TISE, and the Cayman Islands Stock Exchange.
 
 Use [corporate bonds](corp-bonds.md) for the corporate-only cohort, [municipal bonds](muni.md) for municipal disclosures and spreads, and [Treasury](treasury.md) for Treasury prices and analytics.
 
@@ -321,6 +321,8 @@ For `call_schedule`, send `isins` from your own data. Both bond scopes use the s
 [Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
+
+See the request tables for the enumerated filter values. Any fixed response vocabularies appear below.
 
 | Operation | Field | Values |
 | --- | --- | --- |

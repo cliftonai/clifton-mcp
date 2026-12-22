@@ -92,7 +92,7 @@ Prefer v2 for new requests. It includes the exchange and issuer CIK (a ten-digit
 
 ## Vocabularies
 
-No fixed response vocabularies.
+See the request tables for the enumerated filter values. No additional response vocabularies are fixed.
 
 ## Worked examples
 
