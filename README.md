@@ -12,6 +12,22 @@ Clifton supports two MCP tools for markets and finance data. `clifton_search` re
 
 **Endpoint:** `https://ai.cliftonapi.com/v2/mcp`
 
+## Documentation
+
+- [Search guide](docs/clifton_search.md) for structured records and financial metrics.
+- [Public scope catalog](docs/clifton_search.md#public-scope-catalog) for available datasets and operations.
+- [Retrieve guide](docs/clifton_retrieve.md) for SEC filing passages and entity cards.
+
+As of 2026-12-21, every organization gets the following ten released fields. The fiscal period ends and price snapshots use the window **2025-12-15 through 2026-12-14**, inclusive.
+
+- Fiscal figures in `company-fundamentals/values` are `total_assets`, `total_current_assets`, `total_current_liabilities`, `cash_and_cash_equivalents`, and `stockholders_equity`.
+- Price-dated snapshots in `company-fundamentals/values` are `market_cap` and `pb_ratio`.
+- Current classification names `sector_name`, `industry_group_name`, and `industry_name` are available only in stock scans. They return 422 when requested from fundamentals `catalog` or `values`.
+
+Accounts with full fundamentals access can use the broader catalog of 335 reported measures, plus calculated ratios. The reported measures cover income statements (88), balance sheets (64), cash flow (69), segments (5), debt detail (28), shares, dividends and leases (20), cover page and identity (19), banks (9), insurers (6), REITs (5), and equity changes and comprehensive income (22). The release can change. Call [`catalog`](docs/search/company-fundamentals.md#catalog-v1) to see the financial fields and periods for your account.
+
+A released period can be requested for that field. Filing availability varies by company. Check `values` for the company and period, and read `null_reason` on any null result to see why the figure is missing.
+
 ## Upgrading from v1
 
 MCP v2 is live and `/v1/mcp` is retired. The old endpoint now only returns an upgrade notice; it runs no tools.
@@ -20,7 +36,7 @@ MCP v2 is live and `/v1/mcp` is retired. The old endpoint now only returns an up
 - **Claude Code plugin:** update `clifton-mcp` to 0.3.0 or later, then restart Claude Code or reconnect with `/mcp`.
 - Do not add a second Clifton connection. Agent tools are gone in v2; existing agents and reports remain in the [Clifton console](https://console.cliftonapi.com).
 
-[Release notes](CHANGELOG.md#020---2026-11-19).
+[Release notes](CHANGELOG.md#030---2026-12-17).
 
 ## How answers work
 
@@ -51,7 +67,7 @@ Sign in with your Clifton account. ChatGPT Web requires an eligible account and 
 
 On first use, Claude Code connects to Clifton over OAuth. No Client ID is required. Then ask:
 
-> What was NVDA's most recent reported quarterly revenue?
+> What were Apple’s total assets for its latest reported fiscal quarter within the released window?
 
 The plugin adds a [`clifton-research` skill](plugins/clifton-mcp/skills/clifton-research/SKILL.md) that tells Claude to use `clifton_search` and `clifton_retrieve` and to cite the source links in the results.
 
@@ -79,7 +95,7 @@ Full tool reference, auth, and errors: [API.md](API.md).
 For both tools, discover the contract at runtime: call with
 `{"request_json":"{}"}` for public scopes, then with a returned scope in the
 JSON string for request schemas, and build the query from that response.
-Scopes and schemas come from the endpoint; MCP does not copy their catalog.
+The [public scope catalog](docs/clifton_search.md#public-scope-catalog) helps you choose an operation. Live discovery is authoritative for your account.
 The selected tool's `request_json` instructions explain its request envelope.
 These tools require an eligible organization account. Delivery is bounded at
 45 seconds and 1 MiB for the complete encoded response. Use native pagination

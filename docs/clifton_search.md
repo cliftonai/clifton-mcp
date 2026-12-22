@@ -2,11 +2,236 @@
 
 > Last verified: 2026-12-21. Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
 
-## What search returns
+## Contents
 
-Use `clifton_search` for specific financial figures and structured records. It can return company metrics by fiscal period, SEC filing lists, fund holdings, bond terms, economic observations, earnings dates, and identifiers such as CIKs. The `branding` scope returns company logos and brand colors. The `ownership` scope covers Schedule 13D/13G beneficial ownership, and `insiders` covers insider activity from Forms 4 and 144. It also screens US-listed stocks using the latest available close and other available fields. Search covers published fund performance and daily fund values. Its stock data does not include intraday prices or price and return histories. News, earnings call transcripts, analyst ratings and targets, short interest, and account details are outside its coverage.
+- [Public scope catalog](#public-scope-catalog)
+- [Choosing a scope](#choosing-a-scope)
+- [Company financials](#company-financials)
+- [Metric index](#metric-index)
+- [How to call it](#how-to-call-it)
+- [Worked examples](#worked-examples)
+- [Reading results and errors](#reading-results-and-errors)
+
+## Public scope catalog
+
+| Scope | Data it holds | Typical questions | Operations | Reference |
+| --- | --- | --- | --- | --- |
+| `bankruptcy` | US business Chapter 11 and Chapter 7 cases, docket entries, available documents, case events, court filing listings, and links across cases and to SEC filers. | Which businesses filed Chapter 11? Which docket entries and documents are available? | `case_events` · Find selected milestones in bankruptcy cases.<br>`case_links` · Look up relationships between bankruptcy cases.<br>`cases` · Find bankruptcy cases by `docket_ids`, debtor name, or SEC filer `ciks`. Use `court_ids`, `filed_from`, and `filed_to` to search by court and filing date.<br>`court_filings` · List court filing records and document availability for the supplied `docket_ids`.<br>`docket_entries` · Read the docket descriptions and dates of filings in a case.<br>`documents` · Locate documents and available PDFs for bankruptcy dockets.<br>`issuer_links` · Connect bankruptcy cases to SEC issuers. | [Scope reference](search/bankruptcy.md) |
+| `bonds` | Bond instruments, reference data, and call schedules, plus exchange-listed notes with issuers, parties, documents, and announcements. | What are the terms of a bond? Which notes, notices, or documents does an exchange list? | `announcements` · Find notices and other announcements from a bond exchange.<br>`call_schedule` · Read corporate bond redemption dates, prices, and types for the supplied `isins`.<br>`documents` · Find exchange documents by `document_ids` or by `linked_kind` and `linked_ids`.<br>`instruments` · List tracked instruments in a `cohort` with their instrument IDs.<br>`issuers` · Find issuers listed by a bond exchange.<br>`links` · Follow relationships between exchange documents, announcements, and listings.<br>`parties` · Find parties associated with exchange-listed securities.<br>`reference` · Look up coupon, maturity, and other bond terms using `tickers` or an `issuer` name.<br>`securities` · Find exchange listings using exchange-assigned `security_ids` or the security name. | [Scope reference](search/bonds.md) |
+| `branding` | Company logos and brand colors by Clifton entity ID. | What logo and colors should I use for this entity? | `logos` · Get logo variants and brand colors for Clifton `entity_ids`. | [Scope reference](search/branding.md) |
+| `companies` | Company identities and listings, including tickers by SEC CIK and listed-market reference data. | What tickers and listings belong to this SEC filer? | `companies` · Get company directory records with issuer identifiers, names, and tickers.<br>`listings` · Find listing records and exchange details using `tickers` or `isins`.<br>`tickers` · Map SEC `ciks` to ticker symbols using the selected directory `source`.<br>`universe` · List securities filtered by `types` or `active` status. Returns ticker, name, security type, CIK, primary exchange and active status. | [Scope reference](search/companies.md) |
+| `company-fundamentals` | Released fiscal balance-sheet figures and price-dated snapshots for market capitalization and price-to-book, plus 8-K dividend, split, and debt issuance events. | What were this issuer’s reported assets? When did it announce a dividend? | `catalog` · List financial fields, units, and fiscal periods available to your account.<br>`events` · Find dividends, splits, and debt issuance disclosed in SEC filings.<br>`values` · Read released filing figures or price-dated snapshots using `tickers` or SEC `ciks`. | [Scope reference](search/company-fundamentals.md) |
+| `corp-bonds` | Corporate bond instruments, reference records, and call schedules. | What are the terms and call dates of this company’s bonds? | `call_schedule` · Read corporate bond redemption dates, prices, and types for the supplied `isins`.<br>`instruments` · List tracked instruments in a `cohort` with their instrument IDs.<br>`reference` · Look up coupon, maturity, and other bond terms using `tickers` or an `issuer` name. | [Scope reference](search/corp-bonds.md) |
+| `earnings_metrics` | Issuer-reported adjusted margins from earnings disclosures. | What adjusted operating or gross margin did the issuer report? | `adjusted_margins` · Read issuer-reported adjusted margins, with optional fiscal period date bounds. | [Scope reference](search/earnings_metrics.md) |
+| `economic` | Economic datasets, series, geographies, observations, and revision histories from sources including FRED, BLS, BEA, Census, Treasury, and the World Bank. | What is the latest series observation? How was it revised? | `datasets` · List datasets and their published identifiers.<br>`geographies` · Find the areas covered by the economic datasets.<br>`history_observations` · Sample a date range of reported values for a series and geography.<br>`history_observations_metadata` · Check coverage for observation history before requesting values.<br>`history_revisions` · Trace revisions over time for an exact observation period.<br>`history_revisions_metadata` · Check coverage for revisions to an exact observation period.<br>`observations` · Get current, historical, or revised values using `series_keys` and other filters.<br>`series` · Find economic series by `dataset_ids`, keyword `search`, or `series_keys`. | [Scope reference](search/economic.md) |
+| `entities` | Public identities and identifier bindings for companies, funds, issuers, economic series, and other entities. | Which entity matches this name, ticker, domain, or other identifier? | `lookup` · Resolve name `query` text, `domains`, or `identifiers` to structured Clifton entity records. | [Scope reference](search/entities.md) |
+| `equities` | Equity instruments and reference data, including listing identifiers. | What are the instrument IDs and listing attributes for this equity? | `instruments` · List tracked instruments in a `cohort` with their instrument IDs.<br>`reference` · Look up listing attributes using trading `symbols`, composite FIGIs in `instrument_ids`, or the listing name. | [Scope reference](search/equities.md) |
+| `etf_funds` | ETF profiles, holdings, metrics, and composition from fund sponsor disclosures, plus facts from SEC fund filings and market data. | What are this ETF’s holdings, expenses, or indicated distribution yield? | `composition` · Read portfolio weights by sector, geography, or another available breakdown.<br>`funds` · Find ETF profiles using `tickers`, SEC `series_ids`, or `sponsor`.<br>`holdings` · Read the securities and weights in an ETF portfolio snapshot.<br>`latest_metrics` · Get the latest available observations for selected ETF metrics.<br>`market_facts` · Read calculated distribution facts and beta for `tickers` as of a cutoff.<br>`metric_history` · Get dated metric observations for an ETF over a requested interval.<br>`sec_facts` · Read selected SEC-filed fund attributes for `tickers`. | [Scope reference](search/etf_funds.md) |
+| `etfs` | ETF instrument identifiers and reference data. | What are the instrument IDs and listing attributes for this ETF? | `instruments` · List tracked instruments in a `cohort` with their instrument IDs.<br>`reference` · Look up listing attributes using trading `symbols`, composite FIGIs in `instrument_ids`, or the listing name. | [Scope reference](search/etfs.md) |
+| `events` | Earnings release dates and call times. | When is the issuer’s earnings release or call? | `earnings` · Find earnings release dates and call times. Use v2 for exchange and issuer CIK. | [Scope reference](search/events.md) |
+| `funds` | SEC fund profiles, screening, reports, metrics, holdings, holders, service providers, portfolio exposure, and prospectuses. | What does the fund report about its holdings, providers, or strategy? | `exposure` · Aggregate reported holdings in selected issuers or repo dealers across funds.<br>`holders` · Find funds holding a given security in their SEC reports.<br>`holdings` · Read a fund’s reported portfolio holdings at a reporting date.<br>`metrics` · Read dated figures from SEC fund reports.<br>`profile` · Get each selected fund’s latest Form N-CEN profile.<br>`prospectus` · Get published fund prospectus records and filing details.<br>`providers` · Find firms serving funds and the roles they perform.<br>`reports` · List fund portfolio reports from Forms N-PORT and N-MFP3.<br>`screen` · Find fund profiles using reported `fund_types`, operating characteristics, or `min_avg_net_assets`. | [Scope reference](search/funds.md) |
+| `insiders` | Disclosed insider trades, activity, positions, and planned sales from Forms 4 and 144. | What transactions, positions, or planned sales did insiders disclose? | `activity` · Summarize reported insider buying and selling by issuer.<br>`planned_sales` · Find notices of intended securities sales filed on Form 144.<br>`positions` · Read ownership balances reported by insiders after transactions.<br>`trades` · Read individual transactions disclosed by insiders on Form 4. | [Scope reference](search/insiders.md) |
+| `muni` | Municipal bond documents, securities, prices, and spreads. | What disclosures, terms, prices, or spreads are available for these municipal bonds? | `documents` · Find official statements and other public municipal disclosures.<br>`history_prices` · Read sampled municipal price and spread history for selected bonds.<br>`history_prices_metadata` · Check available history dates for selected municipal bonds.<br>`prices` · Read municipal price, yield, and spread observations.<br>`securities` · Read municipal issuer, coupon, tax, and maturity terms.<br>`spread_changes` · Compare municipal bond spreads between two observation dates. | [Scope reference](search/muni.md) |
+| `mutual_funds` | Money market and ultra-short bond mutual fund share classes, with ratings, composition, net asset value (NAV), yields, and expenses. | What are the yields, NAV, ratings, or holdings breakdown for a fund share class? | `composition` · Read portfolio breakdowns for a share class. Use v2 for filing-based rows as well.<br>`history_composition` · Sample dated portfolio breakdowns. Use v2 to include filing-based series.<br>`history_composition_metadata` · Check portfolio breakdown coverage. Use v2 to check filing-based series.<br>`history_metrics` · Sample dated metric observations. Use v2 for the filing date basis and distribution date types on returned rows.<br>`history_metrics_metadata` · Check metric coverage. Use v2 to include the filing basis in `date_bases`.<br>`history_ratings` · Track how a fund share class’s ratings changed over time.<br>`history_ratings_metadata` · Check coverage for the selected share class ratings.<br>`latest_metrics` · Read the latest fund metrics. V2 rows can use the filing date basis and identify distribution date types.<br>`metric_history` · Read dated fund metric rows directly. V2 rows can use the filing date basis and identify distribution date types.<br>`ratings` · Get current ratings assigned to selected fund share classes.<br>`share_classes` · Find share classes by `tickers` or `sponsor`. Use v2 for update status and its filter. | [Scope reference](search/mutual_funds.md) |
+| `ownership` | Beneficial ownership holders, holdings, and history disclosed in Schedules 13D and 13G. | Who reported a stake in this issuer and how has it changed? | `history` · Follow reported stakes in selected issuers over time using `issuer_ciks`, optionally narrowed by `filer_ciks`.<br>`holders` · Find beneficial owners who report stakes in the selected issuers.<br>`holdings` · Find the most recently reported stakes of selected beneficial-ownership filers. | [Scope reference](search/ownership.md) |
+| `sec` | SEC filing metadata such as accession numbers, filing dates, and primary documents. | When did the issuer file its 10-K, and what is the primary document? | `filings` · Find SEC filings with filing dates, accession numbers, and public document links. | [Scope reference](search/sec.md) |
+| `stocks` | US-listed stock instruments and reference records, plus screens by the latest closing price, company identifiers and tickers, and sector and industry classifications. | Which US-listed companies meet price or classification criteria? | `instruments` · List tracked instruments in a `cohort` with their instrument IDs.<br>`reference` · Look up listing attributes using trading `symbols`, composite FIGIs in `instrument_ids`, or the listing name.<br>`scan` · Screen US-listed companies with `filter_by` or return `data_fields` for specified `tickers`.<br>`scan_field_values` · List observed labels for a released classification `field`.<br>`scan_fields` · List scan field definitions with their output, filter, and sort capabilities. Some listed definitions can be unavailable for the latest session; the stocks reference lists the fields you can use. | [Scope reference](search/stocks.md) |
+| `treasury` | US Treasury prices, pricing dates, analytics, and the inputs used to calculate them. | What was the Treasury’s closing price, yield, or duration? | `analytics` · Read calculated Treasury yields, duration, and related price measures.<br>`analytics_dates` · Find dates for which Treasury calculations are available.<br>`analytics_inputs` · Read the price and security terms used as inputs to Treasury calculations.<br>`history_analytics` · Sample history of calculated Treasury yields, duration, and price measures.<br>`history_analytics_metadata` · Check coverage dates for selected Treasury analytics series.<br>`history_prices` · Sample dated Treasury prices. Use v2 to include analytics alongside prices.<br>`history_prices_metadata` · Check historical price coverage. Choose v2 for price histories that include analytics.<br>`prices` · Read Treasury price observations. Use v2 for calculated measures and analytics filters. | [Scope reference](search/treasury.md) |
+
+**Scope aliases**
+
+- `muni-bonds` is an alias for `muni`.
+- `treasury-bonds` is an alias for `treasury`.
+- `mutual-funds` is an alias for `mutual_funds`.
+
+## Choosing a scope
+
+Use `clifton_search` for specific financial figures and structured records. It can return released fiscal balance-sheet figures, price-dated snapshots, SEC filing lists, fund holdings, bond terms, economic observations, earnings dates, and identifiers such as CIKs. The `branding` scope returns company logos and brand colors. The `ownership` scope covers Schedule 13D/13G beneficial ownership, and `insiders` covers insider activity from Forms 4 and 144. It also screens US-listed stocks using the latest closing price, company identifiers and tickers, and sector and industry classifications. Search covers published fund performance and daily fund values. Its stock data does not include intraday prices or price and return histories. News, earnings call transcripts, analyst ratings and targets, short interest, and account details are outside its coverage.
 
 **If `clifton_search` does not return the data you need and it could appear in SEC filing or other document text, try [`clifton_retrieve`](clifton_retrieve.md) before concluding Clifton lacks it.** Retrieve can find the filing passage that gives a figure context or explains a change.
+
+| I need | Scope |
+| --- | --- |
+| Company directory rows, tickers by CIK, or exchange listings | [Companies](search/companies.md) |
+| To resolve a name or identifier to a Clifton entity | [Entities](search/entities.md) |
+| Equity security records with instrument IDs and exchange attributes | [Equities](search/equities.md) |
+| To screen US-listed companies by closing price or classification name | [Stocks](search/stocks.md) |
+| Bond reference terms across cohorts, or exchange-listed notes with their documents and announcements | [Bonds](search/bonds.md) |
+| Corporate bond instruments, terms, and call schedules | [Corporate bonds](search/corp-bonds.md) |
+| US Treasury prices, yields, and price-derived analytics | [Treasury](search/treasury.md) |
+| Municipal disclosures, security terms, and market spreads | [Municipal bonds](search/muni.md) |
+| ETF instrument identifiers and listing attributes | [ETFs](search/etfs.md) |
+| ETF NAV, expenses, composition, and holdings by ticker | [ETF funds](search/etf_funds.md) |
+| SEC-filed fund reports, holdings, advisers, prospectuses, and exposure | [Funds](search/funds.md) |
+| Money market or ultra-short bond mutual fund share classes, yields, and ratings | [Mutual funds](search/mutual_funds.md) |
+| SEC filing dates, accession numbers, and document links | [SEC filing index](search/sec.md) |
+| Released fiscal balance-sheet figures and price-dated snapshots for market capitalization and price-to-book | [Company fundamentals](search/company-fundamentals.md) |
+| Adjusted margins reported in earnings materials | [Earnings metrics](search/earnings_metrics.md) |
+| Passages from the filing itself | [Retrieve](clifton_retrieve.md#edgar) |
+| Insider trades, positions, or planned sales reported on Forms 4 and 144 | [Insiders](search/insiders.md) |
+| Beneficial ownership stakes from Schedules 13D and 13G | [Ownership](search/ownership.md) |
+| Published economic indicators and revisions | [Economic data](search/economic.md) |
+| Bankruptcy cases, docket entries, and court documents | [Bankruptcy](search/bankruptcy.md) |
+| Company logos and brand colors | [Branding](search/branding.md) |
+| Earnings release dates and related call times | [Earnings events](search/events.md) |
+| Announced dividends, splits, or debt issuance | [Company fundamentals](search/company-fundamentals.md) with the `events` operation |
+
+## Company financials
+
+As of 2026-12-21, every organization gets these 10 released fields. The window for fiscal period ends and snapshot price dates is **2025-12-15 through 2026-12-14, inclusive**.
+
+- Fiscal figures in `company-fundamentals/values`: `total_assets`, `total_current_assets`, `total_current_liabilities`, `cash_and_cash_equivalents`, `stockholders_equity`.
+- Price-dated snapshots in `company-fundamentals/values`: `market_cap`, `pb_ratio`.
+- Current names in stock scans: `industry_group_name`, `industry_name`, `sector_name`. Under this release, both fundamentals `catalog` and `values` return 422 when asked for these names.
+
+Only accounts with full fundamentals access can use the broader catalog of 335 reported measures, plus calculated ratios. The reported measures cover balance sheet (64), banks (9), cash flow (69), cover page and identity (19), debt detail (28), equity changes and comprehensive income (22), income statement (88), insurers (6), REITs (5), segments (5), shares, dividends and leases (20). The release can change. Call [`catalog`](search/company-fundamentals.md#catalog-v1) to see the financial fields and fiscal periods for your account.
+
+A period listed by `catalog` is available to request for that field. Filing availability varies by company and cutoff. Call `values` for the company and period and check `null_reason` on any null result. For example, `not_reported` means the figure could not be found in the filings through the cutoff. For filing dates, use SEC filing search.
+
+Under this release, an explicit `as_of` outside the window returns 422 for fiscal figures and price snapshots. Omit it or use a date from 2025-12-15 through 2026-12-14, inclusive.
+
+## Metric index
+
+This index covers fixed metric and fact keys, including the released stock classification names. The linked scope pages list every returned field. The [company fundamentals reference](search/company-fundamentals.md#what-it-covers) also describes the broader catalog by category.
+
+The fundamentals catalog uses `currency` for currency-denominated fields. `values` reports the unit for the returned figure, such as `USD`.
+
+A fraction or decimal ratio of 0.04 represents 4% for a yield. Percentage-point values use 4 for 4%. For seven-day net yield, `mutual_funds/latest_metrics` reports `sec_yield_7d` in fractions, and `funds/metrics` reports `seven_day_net_yield_pct` in percentage points.
+
+Company fundamentals price-to-book divides company market capitalization by parent stockholders’ equity. ETF price-to-book describes the fund’s underlying holdings.
+
+| Metric or fact key | Scope and operations | Unit | Meaning and availability |
+| --- | --- | --- | --- |
+| `accrued_interest_per_100` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` | Coupon interest accrued through settlement per 100 units of face value. |
+| `avg_yield_to_maturity` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Portfolio average of the yields implied by bond prices and scheduled payments to maturity. |
+| `beta_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` | Sensitivity of fund returns to benchmark returns, estimated over three years. |
+| `brokerage_commissions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Amount the fund paid to brokers to execute trades. |
+| `cash_and_cash_equivalents` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` | Cash balances and highly liquid short-term investments readily convertible to cash. |
+| `close` | [`stocks`](search/stocks.md) · `scan` | `USD` | Closing price per share. Can be null even for the latest completed session. |
+| `closing_price` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd_per_share` | Price of one fund share at the end of the reported trading session. |
+| `convexity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | — | Curvature of the price response to a change in yield. |
+| `coupon` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `annual_percentage_points` | Annual interest rate stated in the security terms. |
+| `current_yield` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` | Annual coupon income relative to the current price. |
+| `daily_avg_net_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Mean of the fund’s daily assets minus liabilities over the reported period. |
+| `daily_dividend_factor` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share_per_day` | Cash income attributable to one share for a single day. |
+| `daily_liquid_assets_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Percentage of assets meeting the money market fund’s daily liquidity criteria. |
+| `daily_liquid_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Dollar amount of assets meeting the money market fund’s daily liquidity criteria. |
+| `days_to_maturity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `days` | Days until the remaining principal is due. |
+| `direct_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Fund-level operating costs relative to net assets, excluding indirect costs of acquired funds. |
+| `dirty_price_per_100` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` | Quoted price plus accrued interest per 100 units of face value. |
+| `distribution_per_share` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd_per_share` | Cash paid to investors for each fund share for the reported distribution. |
+| `distribution_per_share` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share` | Cash paid to investors for each fund share for the reported distribution. |
+| `distribution_yield` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Fund distributions relative to its share price, using the sponsor’s published measure. |
+| `dividend_indicated_yield` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `pure` | Indicated annual distribution divided by the closing price. This is the same calculation and value as `eqy_dvd_yld_ind_net` in ETF market facts. |
+| `dv01_per_100_face` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` | Estimated price change per 100 units of face value for a one-basis-point move in yield. |
+| `effective_duration` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `years` | Estimated price sensitivity to a yield shift that allows cash flows to change, for instance because of prepayment options. |
+| `eqy_dvd_cash_net_next` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `USD/shares` | Declared cash distribution per share for the earliest future ex-date known as of the cutoff. |
+| `eqy_dvd_ind_amt` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `USD/shares` | Indicated annual distribution per share based on the latest regular payment and payment frequency. |
+| `eqy_dvd_yld_ind_net` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `pure` | Indicated annual distribution yield under the net convention. ETF market facts apply no net adjustment, so this equals `dividend_indicated_yield`. |
+| `eqy_raw_beta_6m` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `pure` | Beta against SPY over 126 aligned daily close returns. |
+| `fund_invest_advisor` | [`etf_funds`](search/etf_funds.md) · `sec_facts` | — | Investment adviser names. |
+| `fund_total_assets` | [`etf_funds`](search/etf_funds.md) · `sec_facts` | `USD` | Fund-level total assets in USD. |
+| `fund_typ` | [`etf_funds`](search/etf_funds.md) · `sec_facts` | — | Fund-type labels reported on Form N-CEN. |
+| `g_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` | Difference between the bond’s yield and the government benchmark yield. |
+| `gross_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Operating expenses relative to fund assets before fee waivers and reimbursements. |
+| `gross_expense_ratio` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Operating expenses relative to fund assets before fee waivers and reimbursements. |
+| `gross_margin_adjusted` | [`earnings_metrics`](search/earnings_metrics.md) · `adjusted_margins` | `ratio` | Issuer-reported adjusted gross margin. |
+| `gross_redemptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Gross daily share redemptions reported on Form N-MFP3, in US dollars. |
+| `gross_subscriptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Gross daily share subscriptions reported on Form N-MFP3, in US dollars. |
+| `i_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` | Difference between the bond’s yield and the interpolated swap yield at the same maturity. |
+| `industry_group_name` | [`stocks`](search/stocks.md) · `scan`, `scan_field_values` | — | Group of related industries within the sector. Returned as a text label. |
+| `industry_name` | [`stocks`](search/stocks.md) · `scan`, `scan_field_values` | — | Industry classification within the group. Returned as a text label. |
+| `is_adj_operating_margin` | [`earnings_metrics`](search/earnings_metrics.md) · `adjusted_margins` | `ratio` | Issuer-reported adjusted operating margin. |
+| `leverage_factor` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` | Multiple of the benchmark exposure targeted by a leveraged or inverse fund. |
+| `macaulay_duration` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `years` | Average time to receive payments, weighted by their present value. |
+| `management_fee_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Adviser compensation expressed as a percentage of the fund’s asset base. |
+| `market_cap` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` | Market value of the company’s outstanding shares. |
+| `market_price_per_share` | [`funds`](search/funds.md) · `metrics` | `usd_per_share` | Price of one fund share at the end of the reported trading session. |
+| `market_price_total_return_10y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using traded share price over ten years. |
+| `market_price_total_return_1y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using traded share price over one year. |
+| `market_price_total_return_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using traded share price over three years. |
+| `market_price_total_return_5y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using traded share price over five years. |
+| `market_price_total_return_since_inception` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using traded share price over the period since the fund launched. |
+| `market_price_total_return_ytd` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using traded share price over the year to date. |
+| `median_bid_ask_spread` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Median quoted gap between buying and selling prices, expressed relative to the quote midpoint. |
+| `modified_duration` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `years` | Approximate percentage price sensitivity to a change in yield. |
+| `monthly_avg_net_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Mean of the fund’s net asset observations over the reported month. |
+| `nav_per_share` | [`funds`](search/funds.md) · `metrics` | `usd_per_share` | Net asset value per share, calculated from assets minus liabilities divided by shares outstanding. |
+| `nav_total_return_10y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using net asset value over ten years. |
+| `nav_total_return_1y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using net asset value over one year. |
+| `nav_total_return_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using net asset value over three years. |
+| `nav_total_return_5y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using net asset value over five years. |
+| `nav_total_return_since_inception` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using net asset value over the period since the fund launched. |
+| `nav_total_return_ytd` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using net asset value over the year to date. |
+| `nav` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd_per_share` | Net asset value per share, calculated from assets minus liabilities divided by shares outstanding. |
+| `nav` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share` | Net asset value per share, calculated from assets minus liabilities divided by shares outstanding. |
+| `net_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Fund assets remaining after deducting liabilities. |
+| `net_assets` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd` | Fund assets remaining after deducting liabilities. |
+| `net_assets` | [`funds`](search/funds.md) · `reports` | `USD` | Fund assets remaining after deducting liabilities. |
+| `net_assets` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd` | Fund assets remaining after deducting liabilities. |
+| `net_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Operating expenses relative to fund assets after applicable waivers and reimbursements. |
+| `net_expense_ratio` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Operating expenses relative to fund assets after applicable waivers and reimbursements. |
+| `net_operating_expenses_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Operating expenses relative to fund assets after applicable waivers and reimbursements. |
+| `number_of_holdings` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `count` | Count of positions included in the fund’s portfolio snapshot. |
+| `oas` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` | Option-adjusted spread over a benchmark curve after accounting for embedded options such as calls. |
+| `ounces_in_trust` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `troy_ounces` | Quantity of metal held for the fund or trust, measured in troy ounces. |
+| `pb_ratio` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `pure` | Market capitalization divided by parent stockholders’ equity. |
+| `pb_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` | Portfolio valuation multiple comparing equity market prices with accounting book value. |
+| `pe_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` | Portfolio valuation multiple comparing equity market prices with earnings. |
+| `premium_discount` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Difference between the traded share price and net asset value per share, relative to net asset value. |
+| `price_buy` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `per_100_face` | Treasury buy-side quote per 100 units of face value. |
+| `price_change_pct` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `percent` | Percentage change from an earlier price, by lookback window. |
+| `price_change` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` | Change from an earlier price per 100 units of face value, by lookback window. |
+| `price_close` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `per_100_face` | End-of-day quote per 100 units of face value. |
+| `price_midday` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `per_100_face` | Midday quote per 100 units of face value. |
+| `price` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `per_100_face` | Observed municipal bond quote per 100 units of face value. |
+| `principal_transactions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Amount of trades in which a dealer acted as counterparty for its own account. |
+| `prospectus_total_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Total annual fund operating costs relative to net assets as disclosed in the prospectus fee table. |
+| `realized_gain_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Net gains or losses recognized on positions closed during the reporting period. |
+| `redemptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Monthly share redemptions reported on Form N-PORT, in US dollars. |
+| `reinvestments_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Cash distributions used to acquire additional shares during the period. |
+| `sales_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Monthly share sales reported on Form N-PORT, in US dollars. |
+| `sec_yield_30d_effective` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Compounded annualized yield based on the disclosed 30-day income period. |
+| `sec_yield_30d_unsubsidized` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Standardized 30-day SEC yield calculated before fee waivers and expense reimbursements. |
+| `sec_yield_30d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Standardized 30-day SEC yield calculated before fee waivers and expense reimbursements. |
+| `sec_yield_30d` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Standardized SEC yield that annualizes net investment income over the preceding 30 days. |
+| `sec_yield_30d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Standardized SEC yield that annualizes net investment income over the preceding 30 days. |
+| `sec_yield_7d_effective` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Seven-day net investment income expressed as a compounded annual rate. |
+| `sec_yield_7d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Annualized seven-day yield before applying fee waivers and expense reimbursements. |
+| `sec_yield_7d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Annualized investment income over seven days after expenses, using the disclosed fund yield. |
+| `sector_name` | [`stocks`](search/stocks.md) · `scan`, `scan_field_values` | — | Broadest industry classification assigned to the company. Returned as a text label. |
+| `securities_lending_income_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Amount earned from temporarily lending portfolio securities. |
+| `seven_day_gross_yield_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Annualized income over seven days before fund operating expenses. |
+| `seven_day_net_yield_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Annualized investment income over seven days after expenses, using the disclosed fund yield. |
+| `shadow_nav` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share` | Market-based assets minus liabilities per share, used to compare with a stable dealing price. |
+| `shares_outstanding` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `shares` | Number of fund shares issued and held by investors as of the observation date. |
+| `shares_outstanding` | [`funds`](search/funds.md) · `metrics` | `shares` | Number of fund shares issued and held by investors as of the observation date. |
+| `shares_outstanding` | [`funds`](search/funds.md) · `reports` | `shares` | Number of fund shares issued and held by investors as of the observation date. |
+| `standard_deviation_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Dispersion of fund returns over the trailing three-year period. |
+| `stockholders_equity` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` | Net assets attributable to shareholders of the parent company. |
+| `total_assets` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` | Carrying value of all recognized resources at period end. |
+| `total_assets` | [`funds`](search/funds.md) · `reports` | `USD` | Value of the fund’s reported assets before subtracting liabilities. |
+| `total_current_assets` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` | Assets expected to turn into cash or be used within a year or the operating cycle. |
+| `total_current_liabilities` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` | Obligations due within a year or the operating cycle. |
+| `total_return_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Change in investment value, including distributions, expressed as a percentage. |
+| `trailing_yield_12m` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Distributions over the prior 12 months relative to the applicable share value. |
+| `unrealized_appreciation_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Change in the value of positions still held, before disposal. |
+| `wal_days` | [`funds`](search/funds.md) · `reports` | `days` | Weighted average life, using time until final principal repayment for the portfolio positions. |
+| `wal_days` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `days` | Weighted average life, using time until final principal repayment for the portfolio positions. |
+| `wam_days` | [`funds`](search/funds.md) · `reports` | `days` | Weighted average maturity, using eligible interest-rate reset dates for some floating-rate holdings. |
+| `wam_days` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `days` | Weighted average maturity, using eligible interest-rate reset dates for some floating-rate holdings. |
+| `wam_years` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `years` | Weighted average maturity, using eligible interest-rate reset dates for some floating-rate holdings. |
+| `weekly_liquid_assets_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Percentage of assets meeting the money market fund’s weekly liquidity criteria. |
+| `weekly_liquid_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Dollar amount of assets meeting the money market fund’s weekly liquidity criteria. |
+| `yield_30d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Sponsor-reported 30-day yield before expense reimbursements or fee waivers. |
+| `yield_30d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Sponsor-reported yield based on the preceding 30 days. |
+| `yield_change_bp` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `basis_points` | Change from an earlier yield in basis points, by lookback window. |
+| `yield_to_maturity` | [`etf_funds`](search/etf_funds.md) · `holdings` | `fraction` | Yield assuming scheduled payments continue to maturity. |
+| `yield_to_maturity` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `annual_percentage_points` | Yield assuming scheduled payments continue to maturity. |
+| `yield_to_maturity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` | Yield assuming scheduled payments continue to maturity. |
+| `yield_to_worst` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `annual_percentage_points` | Lowest yield among the modeled redemption outcomes. |
+| `yield_to_worst` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` | Lowest yield among the modeled redemption outcomes. |
+| `z_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` | Constant spread added to the benchmark zero-coupon curve to match the bond’s price. |
 
 ## How to call it
 
@@ -18,1747 +243,124 @@ Pass one argument, `request_json`, containing the serialized JSON body as a stri
 
 Set `scope` and `version` from that entry at the root. Add the fields defined by `entry.request` inside `request`.
 
-Use the exact case of scope names and use the same tool for discovery and data. Send only documented fields for the chosen operation. Data success has a 2xx status and no discovery flag. See [connection and authentication](../API.md#authentication).
-
-## Public scope catalog
-
-Field paths are relative to `request`. `[]` marks fields in array items. A required nested field is required when its containing object is supplied.
-
-For operations that accept `page_size`, the public cap is 100 records per page. A page can contain fewer records. If `pagination.next_cursor` is present and non-null, pass it back as `request.cursor` with the same request settings to continue. Where supported, `max_results` caps the total across pages. History operations can use `start_date`, `end_date`, and `ticks` as shown in the tables. Use live discovery for the exact controls of the operation you choose.
-
-Scope aliases
-
-- `muni-bonds` is an alias for `muni`.
-- `treasury-bonds` is an alias for `treasury`.
-- `mutual-funds` is an alias for `mutual_funds`.
-
-### `bankruptcy`
-
-US business Chapter 11 and Chapter 7 cases, docket entries, available documents, case events, court filing listings, and links across cases and to SEC filers. For `cases`, give at least one of `docket_ids`, `filed_from`, `name`, or `ciks`.
-
-| Type | Versions |
-| --- | --- |
-| `case_events` | v1 |
-| `case_links` | v1 |
-| `cases` | v1 |
-| `court_filings` | v1 |
-| `docket_entries` | v1 |
-| `documents` | v1 |
-| `issuer_links` | v1 |
-
-#### `case_events` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `docket_ids` | array of integers | Yes | 1–50 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
-| `events` | array of strings or null | No | At least 1 item. Each item: `petition_filed`, `dip_motion_filed`, `jointly_administered`, `sale_motion_filed`, `sale_approved`, `plan_filed`, `plan_confirmed`, `converted`, `dismissed` | Events. |
-
-#### `case_links` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `docket_ids` | array of integers | Yes | 1–500 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
-
-#### `cases` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `docket_ids` | array of integers or null | No | 1–500 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
-| `name` | string or null | No | At most 200 characters | Case name or substring. Give at least three characters, excluding spaces and punctuation used to separate words. |
-| `ciks` | array of strings or null | No | 1–500 items. Each item: `^[0-9]{10}$` | SEC Central Index Keys (CIKs). |
-| `filed_from` | string or null | No | YYYY-MM-DD | Earliest filing date to include. |
-| `filed_to` | string or null | No | YYYY-MM-DD | Latest filing date to include. |
-| `court_ids` | array of strings or null | No | 1–100 items. Each item: `^[a-z0-9]{2,20}$` | Court codes to match. |
-| `chapters` | array of strings or null | No | At least 1 item. Each item: `7`, `9`, `11`, `12`, `13`, `15` | Bankruptcy chapters to match. |
-
-#### `court_filings` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `docket_ids` | array of integers | Yes | 1–50 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
-
-#### `docket_entries` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `docket_ids` | array of integers | Yes | 1–50 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
-| `doc_types` | array of strings or null | No | At least 1 item. Each item: `petition`, `schedules`, `first_day_motion`, `dip_financing`, `sale_bid_procedures`, `retention`, `plan`, `disclosure_statement`, `objection`, `order`, `notice`, `monthly_operating_report`, `conversion`, `dismissal`, `other` | Doc types. |
-| `filed_from` | string or null | No | YYYY-MM-DD | Earliest filing date to include. |
-| `filed_to` | string or null | No | YYYY-MM-DD | Latest filing date to include. |
-
-#### `documents` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `docket_ids` | array of integers or null | No | 1–50 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
-| `document_ids` | array of integers or null | No | 1–500 items. Each item: 1–9223372036854775807 | Court document IDs to match. |
-| `recap_available` | boolean or null | No | — | Recap available. |
-
-#### `issuer_links` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `docket_ids` | array of integers or null | No | 1–500 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
-| `ciks` | array of strings or null | No | 1–500 items. Each item: `^[0-9]{10}$` | SEC Central Index Keys (CIKs). |
-
-### `bonds`
-
-Bond instruments, reference data, and call schedules. Issuers, securities, parties, documents, announcements, and links also cover notes listed on Euronext Dublin, LuxSE, TISE, and the Cayman Islands Stock Exchange.
-
-| Type | Versions |
-| --- | --- |
-| `announcements` | v1 |
-| `call_schedule` | v1 |
-| `documents` | v1 |
-| `instruments` | v1 |
-| `issuers` | v1 |
-| `links` | v1 |
-| `parties` | v1 |
-| `reference` | v1 |
-| `securities` | v1 |
-
-#### `announcements` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
-| `announcement_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Announcement ids. |
-| `linked_kind` | string or null | No | `issuer`, `security` | Linked kind. |
-| `linked_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Linked ids. |
-| `categories` | array of strings or null | No | At least 1 item. Each item: `admission`, `delisting`, `redemption`, `amendment`, `payment`, `financial_report`, `notice`, `other` | Categories. |
-| `announced_from` | string or null | No | YYYY-MM-DD | Lower bound for announced. |
-| `announced_to` | string or null | No | YYYY-MM-DD | Upper bound for announced. |
-
-#### `call_schedule` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `isins` | array of strings | Yes | 1–100 items | Filter by ISIN identifiers. |
-| `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
-
-#### `documents` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
-| `document_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange document IDs to match. |
-| `linked_kind` | string or null | No | `issuer`, `programme`, `security`, `announcement` | Linked kind. |
-| `linked_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Linked ids. |
-| `doc_types` | array of strings or null | No | At least 1 item. Each item: `offering_document`, `base_prospectus`, `final_terms`, `supplement`, `periodic_report`, `financial_statements`, `notice`, `indenture`, `other` | Doc types. |
-| `published_from` | string or null | No | YYYY-MM-DD | Lower bound for published. |
-
-#### `instruments` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `max_results` | integer | No | 1–100000. Default `10000` | Total result limit across pages. |
-| `cohort` | string | Yes | `corporate`, `government`, `treasury`, `municipal` | Group of securities to query. |
-
-#### `issuers` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `source` | string or null | No | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
-| `issuer_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Issuer ids. |
-| `name` | string or null | No | At most 200 characters | Name or part of a name to match. |
-| `countries` | array of strings or null | No | 1–100 items. Each item: `^[A-Z]{2}$` | Countries. |
-
-#### `links` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
-| `subject_kind` | string or null | No | `document`, `announcement` | Subject kind. |
-| `subject_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Subject ids. |
-| `target_kind` | string or null | No | `issuer`, `programme`, `security`, `announcement` | Target kind. |
-| `target_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Target ids. |
-
-#### `parties` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
-| `security_ids` | array of strings | Yes | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Security ids. |
-
-#### `reference` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `isins` | array of strings or null | No | 1–100 items | Filter by ISIN identifiers. |
-| `cusips` | array of strings or null | No | 1–100 items | Filter by CUSIP identifiers. |
-| `tickers` | array of strings or null | No | 1–100 items | Filter by ticker symbols. |
-| `issuer` | string or null | No | 2–255 characters | Issuer. |
-| `bond_types` | array of strings | No | Each item: `corporate`, `government`, `treasury`, `municipal`, `agency`, `cd`. Default `["corporate"]` | Bond types. |
-
-#### `securities` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `source` | string or null | No | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
-| `security_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Security ids. |
-| `issuer_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Issuer ids. |
-| `programme_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Programme ids. |
-| `name` | string or null | No | At most 200 characters | Name or part of a name to match. |
-| `maturity_from` | string or null | No | YYYY-MM-DD | Lower bound for maturity. |
-| `maturity_to` | string or null | No | YYYY-MM-DD | Upper bound for maturity. |
-
-### `branding`
-
-Look up Clifton entity IDs with `entities` and type `lookup`, then pass those IDs to `branding` for company logos and brand colors. Active records in `logos[]` contain `variants[]` with `size` (`low`, `medium`, or `high`), `url`, `width`, and `height`, plus nullable `primary_hex` and `accent_hex` colors and an `observed_at` timestamp.
-
-Signed logo URLs expire at the response's `expires_at` (about a day), so fetch fresh URLs when needed.
-
-| Type | Versions |
-| --- | --- |
-| `logos` | v1 |
-
-#### `logos` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `entity_ids` | array of strings | Yes | 1–100 items. Each item: UUID | Clifton entity IDs to match. |
-| `include_withdrawn` | boolean | No | Default `false` | Withdrawals always return as `{entity_id, suppressed:true}`, regardless of this value. |
-
-### `companies`
-
-Company identities and listings, including tickers by SEC CIK and listed-market reference data.
-
-| Type | Versions |
-| --- | --- |
-| `companies` | v1 |
-| `listings` | v1 |
-| `tickers` | v1 |
-| `universe` | v1 |
-
-#### `companies` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `normalized_tickers` | array of strings or null | No | 1–100 items | Normalized tickers. |
-| `ciks` | array of strings or null | No | 1–100 items | SEC Central Index Keys (CIKs). |
-
-#### `listings` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings or null | No | 1–500 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. |
-| `isins` | array of strings or null | No | 1–500 items. Each item: `^[A-Z]{2}[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-
-#### `tickers` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `ciks` | array of integers or null | No | 1–500 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). |
-| `source` | string or null | No | `sec_edgar`, `clifton_company_reference` | Only rows from this source. Required when ciks are omitted. |
-
-#### `universe` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `types` | array of strings or null | No | 1–20 items. Each item: 1–16 characters | Types. |
-| `active` | boolean or null | No | — | Filter by whether the instrument is active. |
-
-### `company-fundamentals`
-
-Reported company figures and ratios by fiscal period, and corporate events from 8-K filings such as dividends, splits, and debt issuance. Metrics, fields, and periods depend on your account.
-
-Call `catalog` to see the fields and periods your account can use, then call `values` with `data_fields` from that list.
-
-| Type | Versions |
-| --- | --- |
-| `catalog` | v1 |
-| `events` | v1 |
-| `values` | v1 |
-
-#### `catalog` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `data_fields` | array of strings or null | No | 1–250 items. Each item: `^[a-z][a-z0-9_]{0,99}$` | Account-available data fields to return or filter by. |
-| `kind` | string or null | No | `metric`, `ratio` | Kind. |
-
-#### `events` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `ciks` | array of integers or null | No | 1–10 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). |
-| `tickers` | array of strings or null | No | 1–10 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. |
-| `kinds` | array of strings or null | No | 1–3 items. Each item: `dividend`, `split`, `debt_issue` | `dividend`, `split`, `debt_issue`. All when left out. |
-| `dated_since` | string or null | No | YYYY-MM-DD | Earliest event date included: the declaration, announcement or issue date. 5 years before `as_of` when left out. |
-| `dated_until` | string or null | No | YYYY-MM-DD | Latest event date included; `as_of` when left out. |
-| `as_of` | string or null | No | YYYY-MM-DD | Include only filings accepted by the end of this date in US Eastern time. Defaults to today. |
-
-#### `values` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–10. Default `10` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `data_fields` | array of strings | Yes | 1–50 items. Each item: `^[a-z][a-z0-9_]{0,99}$` | Account-available data fields to return or filter by. |
-| `dimension_keys` | array of strings or null | No | 1–50 items. Each item: At most 2000 characters | Only these dimensions (`""` is the company total). Every dimension when left out. |
-| `fiscal_years` | array of integers or null | No | 1–10 items. Each item: 1900–2200 | Issuer fiscal years. Defaults to the last five unless a relative window is requested. |
-| `fiscal_periods` | array of strings or null | No | 1–7 items. Each item: `Q1`, `Q2`, `Q3`, `Q4`, `FY`, `TTM`, `transition` | All applicable periods by default unless a relative window is requested. |
-| `last_n_quarters` | integer or null | No | 1–40 | Most recent fiscal quarters per company as of the cutoff, including Q4. May accompany last_n_years. Omit fiscal_years and fiscal_periods. |
-| `last_n_years` | integer or null | No | 1–10 | Most recent completed fiscal years per company as of the cutoff, as FY records. May accompany last_n_quarters. Omit fiscal_years and fiscal_periods. |
-| `as_of` | string or null | No | YYYY-MM-DD | Include only filings accepted by the end of this date in US Eastern time. Defaults to today. |
-| `latest_shares` | boolean | No | Default `false` | Return current common and fully diluted shares under their existing keys, without fiscal labels. Other requested fields retain fiscal periods. |
-| `ciks` | array of integers or null | No | 1–10 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). |
-| `tickers` | array of strings or null | No | 1–10 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. |
-
-### `corp-bonds`
-
-Corporate bond instruments, reference records, and call schedules.
-
-| Type | Versions |
-| --- | --- |
-| `call_schedule` | v1 |
-| `instruments` | v1 |
-| `reference` | v1 |
-
-#### `call_schedule` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `isins` | array of strings | Yes | 1–100 items | Filter by ISIN identifiers. |
-| `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
-
-#### `instruments` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `max_results` | integer | No | 1–100000. Default `10000` | Total result limit across pages. |
-| `cohort` | string | No | `corporate`. Default `corporate` | Group of securities to query. |
-
-#### `reference` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `isins` | array of strings or null | No | 1–100 items | Filter by ISIN identifiers. |
-| `cusips` | array of strings or null | No | 1–100 items | Filter by CUSIP identifiers. |
-| `tickers` | array of strings or null | No | 1–100 items | Filter by ticker symbols. |
-| `issuer` | string or null | No | 2–255 characters | Issuer. |
-| `bond_types` | array of strings | No | At least 1 item. Each item: `corporate`. Default `["corporate"]` | Bond types. |
-
-### `earnings_metrics`
-
-Issuer-reported adjusted margins from earnings disclosures.
-
-| Type | Versions |
-| --- | --- |
-| `adjusted_margins` | v1 |
-
-#### `adjusted_margins` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–100 items. Each item: `^[A-Z0-9][A-Z0-9.\-/]{0,31}$` | Filter by ticker symbols. |
-| `metrics` | array of strings | No | 1–2 items. Allowed values: see live discovery for this operation. | Metric keys to return. |
-| `period_start` | string or null | No | YYYY-MM-DD | Period start. |
-| `period_end` | string or null | No | YYYY-MM-DD | Period end. |
-
-### `economic`
-
-Economic datasets, series, geographies, observations, and revision histories from sources including FRED, BLS, BEA, Census, Treasury, and the World Bank.
-
-| Type | Versions |
-| --- | --- |
-| `datasets` | v1 |
-| `geographies` | v1 |
-| `history_observations` | v1 |
-| `history_observations_metadata` | v1 |
-| `history_revisions` | v1 |
-| `history_revisions_metadata` | v1 |
-| `observations` | v1 |
-| `series` | v1 |
-
-#### `datasets` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `provider` | string or null | No | `bls`, `bea`, `census`, `treasury`, `worldbank`, `frb`, `nyfed`, `fred` | Data provider to match. |
-| `dataset_ids` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Dataset identifiers to match. |
-| `search` | string or null | No | 1–256 characters. No NUL characters | Text to match against the selected records. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-
-#### `geographies` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `provider` | string or null | No | `bls`, `bea`, `census`, `treasury`, `worldbank`, `frb`, `nyfed`, `fred` | Data provider to match. |
-| `dataset_ids` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Dataset identifiers to match. |
-| `search` | string or null | No | 1–256 characters. No NUL characters | Text to match against the selected records. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `geography_keys` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Geography keys. |
-
-#### `history_observations` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `selection` | array of objects | Yes | 1–32 items | Selection. |
-| `selection[].series_key` | string | Yes | 1–512 characters. No NUL characters | Series key. |
-| `selection[].geography_key` | string | Yes | 1–512 characters. No NUL characters | Geography key. |
-| `as_known_at` | string or null | No | RFC 3339 date/time | As known at. |
-| `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
-| `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
-
-#### `history_observations_metadata` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `selection` | array of objects | Yes | 1–32 items | Selection. |
-| `selection[].series_key` | string | Yes | 1–512 characters. No NUL characters | Series key. |
-| `selection[].geography_key` | string | Yes | 1–512 characters. No NUL characters | Geography key. |
-| `as_known_at` | string or null | No | RFC 3339 date/time | As known at. |
-
-#### `history_revisions` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `selection` | array of objects | Yes | 1–32 items | Selection. |
-| `selection[].series_key` | string | Yes | 1–512 characters. No NUL characters | Series key. |
-| `selection[].geography_key` | string | Yes | 1–512 characters. No NUL characters | Geography key. |
-| `selection[].period_start` | string | Yes | YYYY-MM-DD | Period start. |
-| `selection[].period_end` | string | Yes | YYYY-MM-DD | Period end. |
-| `as_known_at` | string or null | No | RFC 3339 date/time | As known at. |
-| `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
-| `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
-
-#### `history_revisions_metadata` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `selection` | array of objects | Yes | 1–32 items | Selection. |
-| `selection[].series_key` | string | Yes | 1–512 characters. No NUL characters | Series key. |
-| `selection[].geography_key` | string | Yes | 1–512 characters. No NUL characters | Geography key. |
-| `selection[].period_start` | string | Yes | YYYY-MM-DD | Period start. |
-| `selection[].period_end` | string | Yes | YYYY-MM-DD | Period end. |
-| `as_known_at` | string or null | No | RFC 3339 date/time | As known at. |
-
-#### `observations` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `provider` | string or null | No | `bls`, `bea`, `census`, `treasury`, `worldbank`, `frb`, `nyfed`, `fred` | Data provider to match. |
-| `dataset_ids` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Dataset identifiers to match. |
-| `search` | string or null | No | 1–256 characters. No NUL characters | Text to match against the selected records. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `series_keys` | array of strings | Yes | 1–100 items. Each item: 1–512 characters. No NUL characters | Series identifiers to match. |
-| `geography_keys` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Geography keys. |
-| `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
-| `mode` | string | No | `latest`, `history`, `revisions`. Default `history` | Mode. |
-| `as_known_at` | string or null | No | RFC 3339 date/time | As known at. |
-| `revision_ids` | array of strings or null | No | 1–100 items. Each item: UUID | Revision ids. |
-
-#### `series` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `provider` | string or null | No | `bls`, `bea`, `census`, `treasury`, `worldbank`, `frb`, `nyfed`, `fred` | Data provider to match. |
-| `dataset_ids` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Dataset identifiers to match. |
-| `search` | string or null | No | 1–256 characters. No NUL characters | Text to match against the selected records. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `series_keys` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Series identifiers to match. |
-
-### `entities`
-
-Public identities and identifier bindings for companies, funds, issuers, economic series, and other entities. Supply a nonempty selector using `query`, `ids`, `identifiers`, or `domains`. A domain-only lookup is supported. Use `domains` and `open_bindings_only` for current data and leave out `as_of` when using either.
-
-| Type | Versions |
-| --- | --- |
-| `lookup` | v1 |
-
-#### `lookup` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `ids` | array of strings or null | No | 1–100 items. Each item: UUID | Clifton entity IDs to match. |
-| `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
-| `include_withdrawn` | boolean | No | Default `false` | Include withdrawn records. |
-| `entity_kinds` | array of strings or null | No | 1–20 items. Each item: `company`, `fund`, `issuer`, `fund_series`, `government`, `agency`, `central_bank`, `municipality`, `index`, `currency`, `commodity`, `economic_series`, `source_issuer`, `security`, `digital_asset` | Entity types to include. |
-| `query` | string or null | No | 1–512 characters. No NUL characters | Text to match. |
-| `identifiers` | array of objects or null | No | 1–100 items | Qualified identifiers to look up. |
-| `identifiers[].kind` | string | Yes | `ticker`, `cik`, `isin`, `cusip`, `series_id`, `class_id`, `registrant_cik`, `lei`, `figi`, `composite_figi`, `share_class_figi`, `sedol`, `economic_series_id`, `currency_code`, `asset_id`, `index_id`, `bond_reference_issuer_key`, `muni_documents_issuer_num`, `fred:series_id`, `FRED:series_id`, `bls:series_id`, `BLS:series_id`, `bea:series_id`, `BEA:series_id`, `census:series_id`, `CENSUS:series_id`, `treasury:series_id`, `TREASURY:series_id`, `worldbank:series_id`, `WORLDBANK:series_id`. 1–512 characters. No NUL characters | Identifier namespace or kind. |
-| `identifiers[].value` | string | Yes | 1–512 characters. No NUL characters | Identifier value in the chosen namespace. |
-| `identifiers[].exchange` | string or null | No | 1–512 characters. No NUL characters | Exchange to qualify a security identifier. |
-| `domains` | array of strings or null | No | 1–100 items. Each item: At most 253 characters | Website hostnames to match to entities. |
-| `mode` | string | No | `exact`, `prefix`, `ranked`. Default `prefix` | Name matching strategy. Use exact, prefix, or ranked matching. |
-| `open_bindings_only` | boolean | No | Default `false` | Limit results to open identifier bindings. |
-
-### `equities`
-
-Equity instruments and reference data, including listing identifiers.
-
-| Type | Versions |
-| --- | --- |
-| `instruments` | v1 |
-| `reference` | v1 |
-
-#### `instruments` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `max_results` | integer | No | 1–100000. Default `10000` | Total result limit across pages. |
-| `cohort` | string | No | `us_equities`. Default `us_equities` | Group of securities to query. |
-
-#### `reference` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `symbols` | array of strings or null | No | 1–100 items | Symbols. |
-| `instrument_ids` | array of strings or null | No | 1–100 items | Instrument identifiers to match. |
-| `name` | string or null | No | 2–200 characters | Name or part of a name to match. |
-| `active` | boolean or null | No | — | Filter by whether the instrument is active. |
-
-### `etf_funds`
-
-ETF profiles, holdings, metrics, composition, and facts from company filings and market data.
-
-| Type | Versions |
-| --- | --- |
-| `composition` | v1 |
-| `funds` | v1 |
-| `holdings` | v1 |
-| `latest_metrics` | v1 |
-| `market_facts` | v1 |
-| `metric_history` | v1 |
-| `sec_facts` | v1 |
-
-#### `composition` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `ticker` | string | Yes | — | Ticker. |
-| `breakdown` | string | No | `sector`, `maturity`, `credit_quality`, `geography`, `asset_class`. Default `sector` | Breakdown. |
-| `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
-
-#### `funds` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings or null | No | 1–500 items | Filter by ticker symbols. |
-| `series_ids` | array of strings or null | No | 1–100 items. Each item: `^S[0-9]{9}$` | Series ids. |
-| `sponsor` | string or null | No | `^[a-z][a-z_]{1,39}$` | Sponsor. |
-| `actively_collected` | boolean or null | No | — | Actively collected. |
-
-#### `holdings` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `ticker` | string | Yes | — | Ticker. |
-| `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
-
-#### `latest_metrics` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `metrics` | array of strings or null | No | 1–37 items. Each item: `nav`, `closing_price`, `net_assets`, `shares_outstanding`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `trailing_yield_12m`, `avg_yield_to_maturity`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `direct_expense_ratio`, `prospectus_total_expense_ratio`, `wam_years`, `nav_total_return_ytd`, `nav_total_return_1y`, `nav_total_return_3y`, `nav_total_return_5y`, `nav_total_return_10y`, `nav_total_return_since_inception`, `premium_discount`, `median_bid_ask_spread`, `distribution_yield`, `number_of_holdings`, `pe_ratio`, `pb_ratio`, `beta_3y`, `standard_deviation_3y`, `effective_duration`, `leverage_factor`, `market_price_total_return_ytd`, `market_price_total_return_1y`, `market_price_total_return_3y`, `market_price_total_return_5y`, `market_price_total_return_10y`, `market_price_total_return_since_inception`, `ounces_in_trust` | Metric keys to return. |
-| `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
-
-#### `market_facts` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–50. Default `50` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `fields` | array of strings or null | No | 1–5 items. Allowed values: see live discovery for this operation. | Fields. |
-| `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
-
-#### `metric_history` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `metrics` | array of strings | Yes | 1–37 items. Each item: `nav`, `closing_price`, `net_assets`, `shares_outstanding`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `trailing_yield_12m`, `avg_yield_to_maturity`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `direct_expense_ratio`, `prospectus_total_expense_ratio`, `wam_years`, `nav_total_return_ytd`, `nav_total_return_1y`, `nav_total_return_3y`, `nav_total_return_5y`, `nav_total_return_10y`, `nav_total_return_since_inception`, `premium_discount`, `median_bid_ask_spread`, `distribution_yield`, `number_of_holdings`, `pe_ratio`, `pb_ratio`, `beta_3y`, `standard_deviation_3y`, `effective_duration`, `leverage_factor`, `market_price_total_return_ytd`, `market_price_total_return_1y`, `market_price_total_return_3y`, `market_price_total_return_5y`, `market_price_total_return_10y`, `market_price_total_return_since_inception`, `ounces_in_trust` | Metric keys to return. |
-| `date_from` | string | Yes | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string | Yes | YYYY-MM-DD | Latest date to include. |
-
-#### `sec_facts` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–30. Default `30` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `fields` | array of strings or null | No | 1–3 items. Allowed values: see live discovery for this operation. | Fields. |
-| `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
-
-### `etfs`
-
-ETF instrument identifiers and reference data.
-
-| Type | Versions |
-| --- | --- |
-| `instruments` | v1 |
-| `reference` | v1 |
-
-#### `instruments` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `max_results` | integer | No | 1–100000. Default `10000` | Total result limit across pages. |
-| `cohort` | string | No | `us_equities`. Default `us_equities` | Group of securities to query. |
-
-#### `reference` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `symbols` | array of strings or null | No | 1–100 items | Symbols. |
-| `instrument_ids` | array of strings or null | No | 1–100 items | Instrument identifiers to match. |
-| `name` | string or null | No | 2–200 characters | Name or part of a name to match. |
-| `active` | boolean or null | No | — | Filter by whether the instrument is active. |
-
-### `events`
-
-Earnings release dates and call times. Version 2 also includes issuer identifiers.
-
-| Type | Versions |
-| --- | --- |
-| `earnings` | v1, v2 |
-
-#### `earnings` (v1, v2)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings or null | No | 1–500 items. Each item: 1–32 characters. `^[^\x00\s]+$` | Filter by ticker symbols. |
-| `keys` | array of objects or null | No | 1–500 items | Keys. |
-| `keys[].ticker` | string | Yes | 1–32 characters. `^[^\x00\s]+$` | Ticker. |
-| `keys[].fiscal_year` | string | Yes | `^\d{4}$` | Fiscal year. |
-| `keys[].fiscal_quarter` | string | Yes | `Q1`, `Q2`, `Q3`, `Q4` | Fiscal quarter. |
-| `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
-
-### `funds`
-
-SEC fund profiles, screening, reports, metrics, holdings, holders, service providers, portfolio exposure, and prospectuses.
-
-| Type | Versions |
-| --- | --- |
-| `exposure` | v1 |
-| `holders` | v1 |
-| `holdings` | v1 |
-| `metrics` | v1 |
-| `profile` | v1 |
-| `prospectus` | v1 |
-| `providers` | v1 |
-| `reports` | v1 |
-| `screen` | v1 |
-
-#### `exposure` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `leis` | array of strings | Yes | 1–50 items. Each item: `^[0-9A-Z]{18}[0-9]{2}$` | Leis. |
-| `period_from` | string | Yes | YYYY-MM-DD | Lower bound for period. |
-| `period_to` | string | Yes | YYYY-MM-DD | Upper bound for period. |
-| `group_by` | string | No | `fund`, `issuer`. Default `fund` | Group by. |
-| `money_funds_only` | boolean | No | Default `false` | Only N-MFP3 reports. |
-
-#### `holders` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–20 items. Each item: `^[0-9A-Z*@#]{9}$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–20 items. Each item: `^[A-Z]{2}[0-9A-Z]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `tickers` | array of strings or null | No | 1–20 items. Each item: `^[A-Z0-9.\-]{1,16}$` | Filter by ticker symbols. |
-| `period_from` | string | Yes | YYYY-MM-DD | Lower bound for period. |
-| `period_to` | string | Yes | YYYY-MM-DD | Upper bound for period. |
-
-#### `holdings` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `fund_key` | string | Yes | `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund key. |
-| `period_end` | string or null | No | YYYY-MM-DD | Period end. |
-| `asset_categories` | array of strings or null | No | 1–50 items. Each item: 1–64 characters | Asset categories. |
-
-#### `metrics` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `metrics` | array of strings | Yes | 1–25 items. Each item: `total_return_pct`, `sales_usd`, `reinvestments_usd`, `redemptions_usd`, `realized_gain_usd`, `unrealized_appreciation_usd`, `net_assets_usd`, `shares_outstanding`, `nav_per_share`, `market_price_per_share`, `seven_day_gross_yield_pct`, `seven_day_net_yield_pct`, `daily_liquid_assets_pct`, `weekly_liquid_assets_pct`, `daily_liquid_assets_usd`, `weekly_liquid_assets_usd`, `gross_subscriptions_usd`, `gross_redemptions_usd`, `monthly_avg_net_assets_usd`, `daily_avg_net_assets_usd`, `securities_lending_income_usd`, `brokerage_commissions_usd`, `principal_transactions_usd`, `management_fee_pct`, `net_operating_expenses_pct` | Metric keys to return. |
-| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund keys. |
-| `class_ids` | array of strings or null | No | 1–100 items. Each item: `^C[0-9]{9}$` | Class ids. |
-| `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
-| `value_min` | number or string or null | No | — | Minimum value. |
-| `value_max` | number or string or null | No | — | Maximum value. |
-
-#### `profile` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund keys. |
-| `registrant_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Registrant ciks. |
-| `tickers` | array of strings or null | No | 1–100 items. Each item: `^[A-Z0-9.\-]{1,16}$` | Filter by ticker symbols. |
-
-#### `prospectus` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `20` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund keys. |
-| `tickers` | array of strings or null | No | 1–100 items. Each item: `^[A-Z0-9.\-]{1,16}$` | Filter by ticker symbols. |
-| `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
-
-#### `providers` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund keys. |
-| `registrant_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Registrant ciks. |
-| `leis` | array of strings or null | No | 1–100 items. Each item: `^[0-9A-Z]{18}[0-9]{2}$` | Leis. |
-| `names` | array of strings or null | No | 1–100 items. Each item: 1–500 characters | Exact provider names, case ignored. |
-| `roles` | array of strings or null | No | At least 1 item. Each item: `adviser`, `sub_adviser`, `administrator`, `custodian`, `sub_custodian`, `transfer_agent`, `shareholder_servicing_agent`, `pricing_service`, `securities_lending_agent`, `liquidity_provider`, `principal_underwriter`, `auditor`, `broker`, `principal_broker`, `authorized_participant`, `collateral_manager`, `other` | Roles. |
-| `latest_only` | boolean | No | Default `true` | Only each fund's latest current filing of the form that covers it, by period (registrant-level providers: the registrant's), as `profile` picks a fund's N-CEN. |
-
-#### `reports` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund keys. |
-| `registrant_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Registrant ciks. |
-| `period_from` | string or null | No | YYYY-MM-DD | Lower bound for period. |
-| `period_to` | string or null | No | YYYY-MM-DD | Upper bound for period. |
-| `form` | string or null | No | `NPORT-P`, `N-MFP3` | Amendments included. |
-| `mmf_categories` | array of strings or null | No | At least 1 item. Each item: `government`, `prime`, `single_state`, `other_tax_exempt` | Mmf categories. |
-| `min_net_assets` | number or string or null | No | — | Min net assets. |
-| `include_superseded` | boolean | No | Default `false` | Include superseded. |
-
-#### `screen` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `is_etf` | boolean or null | No | — | Is etf. |
-| `is_index` | boolean or null | No | — | Is index. |
-| `is_closed_end` | boolean or null | No | — | Is closed end. |
-| `is_non_diversified` | boolean or null | No | — | Is non diversified. |
-| `lends_securities` | boolean or null | No | — | Lends securities. |
-| `has_credit_line` | boolean or null | No | — | Has credit line. |
-| `had_nav_error` | boolean or null | No | — | Had nav error. |
-| `fund_types` | array of strings or null | No | 1–30 items. Each item: 1–64 characters | Any of these N-CEN fund types. |
-| `min_avg_net_assets` | number or string or null | No | At least 0.0 | Min avg net assets. |
-
-### `insiders`
-
-Disclosed insider trades, activity, positions, and planned sales from Forms 4 and 144.
-
-| Type | Versions |
-| --- | --- |
-| `activity` | v1 |
-| `planned_sales` | v1 |
-| `positions` | v1 |
-| `trades` | v1 |
-
-#### `activity` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `issuer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys for the issuers. |
-| `date_from` | string | Yes | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string | Yes | YYYY-MM-DD | Latest date to include. |
-| `min_buyers` | integer or null | No | 1–1000 | Only companies where at least this many insiders bought. |
-| `min_sellers` | integer or null | No | 1–1000 | Min sellers. |
-| `order` | string | No | `net_buying`, `net_selling`. Default `net_buying` | Largest net buying first, or largest net selling first. |
-
-#### `planned_sales` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `issuer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys for the issuers. |
-| `seller_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Seller ciks. |
-| `filed_from` | string or null | No | YYYY-MM-DD | Earliest filing date to include. |
-| `filed_to` | string or null | No | YYYY-MM-DD | Latest filing date to include. |
-| `min_value_usd` | number or string or null | No | At least 0.0 | Min value usd. |
-| `include_superseded` | boolean | No | Default `false` | Include superseded. |
-
-#### `positions` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `owner_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Owner ciks. |
-| `issuer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys for the issuers. |
-| `include_closed` | boolean | No | Default `false` | Also return positions whose last line left 0 shares. |
-
-#### `trades` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `issuer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys for the issuers. |
-| `owner_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Owner ciks. |
-| `accession_numbers` | array of strings or null | No | 1–100 items. Each item: `^[0-9]{10}-[0-9]{2}-[0-9]{6}$` | SEC filing accession numbers to match. |
-| `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
-| `transaction_codes` | array of strings or null | No | 1–26 items. Each item: `^[A-Z]$` | P is an open-market buy, S an open-market sale. |
-| `roles` | array of strings or null | No | At least 1 item. Each item: `ceo`, `cfo`, `coo`, `president`, `chair`, `general_counsel`, `other_officer`, `director`, `ten_percent_owner`, `other` | Only filings with a reporting owner in one of these roles. |
-| `open_market_only` | boolean | No | Default `false` | Open market only. |
-| `min_value_usd` | number or string or null | No | At least 0.0 | Min value usd. |
-| `include_superseded` | boolean | No | Default `false` | Also return trades from replaced versions. |
-
-### `muni`
-
-Municipal bond documents, securities, prices, and spreads. Market requests need bounded selection using CUSIPs, ISINs, states, or issuers as supported by the operation.
-
-| Type | Versions |
-| --- | --- |
-| `documents` | v1 |
-| `history_prices` | v1 |
-| `history_prices_metadata` | v1 |
-| `prices` | v1 |
-| `securities` | v1 |
-| `spread_changes` | v1 |
-
-#### `documents` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `document_ids` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{1,64}$` | Municipal disclosure document IDs to match. |
-| `issuer_nums` | array of integers or null | No | 1–1000 items. Each item: >0 | Issuer nums. |
-| `issuer_name` | string or null | No | 2–200 characters | Issuer name. |
-| `states` | array of strings or null | No | 1–50 items. Each item: `^[A-Z]{2}$` | States. |
-| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^(?:[A-Z0-9]{6}\|[A-Z0-9]{8}[0-9])$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `include_programs` | boolean | No | Default `false` | Include programs. |
-| `doc_types` | array of strings or null | No | 1–3 items. Each item: `official_statement`, `continuing_disclosure`, `event_notice` | Doc types. |
-| `emma_categories` | array of strings or null | No | 1–100 items. Each item: 1–200 characters | Emma categories. |
-| `posted_from` | string or null | No | YYYY-MM-DD | Lower bound for posted. |
-| `posted_to` | string or null | No | YYYY-MM-DD | Upper bound for posted. |
-| `fiscal_year_end_from` | string or null | No | YYYY-MM-DD | Lower bound for fiscal year end. |
-| `fiscal_year_end_to` | string or null | No | YYYY-MM-DD | Upper bound for fiscal year end. |
-| `is_preliminary` | boolean or null | No | — | Is preliminary. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-
-#### `history_prices` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–32 items. Each item: `^[A-Z0-9]{8}[0-9]$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
-| `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
-
-#### `history_prices_metadata` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–32 items. Each item: `^[A-Z0-9]{8}[0-9]$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-
-#### `prices` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{8}[0-9]$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `states` | array of strings or null | No | 1–60 items. Each item: `^[A-Z]{2}$` | States. |
-| `issuer_name` | string or null | No | 2–200 characters | Issuer name. |
-| `municipal_taxable_federal` | boolean or null | No | — | Municipal taxable federal. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `mode` | string | No | `snapshot`, `latest`, `history`. Default `snapshot` | Mode. |
-| `price_date` | string or null | No | YYYY-MM-DD | Price date. |
-| `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
-| `lookback_days` | integer | No | 1–366. Default `31` | Lookback days. |
-| `metric` | string | No | `price`, `yield_to_maturity`, `yield_to_worst`, `g_spread`, `i_spread`, `z_spread`, `oas`. Default `price` | Metric. |
-| `metric_min` | number or string or null | No | — | Minimum metric. |
-| `metric_max` | number or string or null | No | — | Maximum metric. |
-| `sort_by` | string | No | `price`, `yield_to_maturity`, `yield_to_worst`, `g_spread`, `i_spread`, `z_spread`, `oas`, `isin`, `price_timestamp`. Default `isin` | Field used to order results. |
-| `sort_direction` | string | No | `asc`, `desc`. Default `asc` | Sort order. |
-
-#### `securities` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{8}[0-9]$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `states` | array of strings or null | No | 1–60 items. Each item: `^[A-Z]{2}$` | States. |
-| `issuer_name` | string or null | No | 2–200 characters | Issuer name. |
-| `municipal_taxable_federal` | boolean or null | No | — | Municipal taxable federal. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-
-#### `spread_changes` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{8}[0-9]$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `states` | array of strings or null | No | 1–60 items. Each item: `^[A-Z]{2}$` | States. |
-| `issuer_name` | string or null | No | 2–200 characters | Issuer name. |
-| `municipal_taxable_federal` | boolean or null | No | — | Municipal taxable federal. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `metric` | string | Yes | `g_spread`, `i_spread`, `z_spread`, `oas` | Metric. |
-| `price_date` | string or null | No | YYYY-MM-DD | Price date. |
-| `comparison` | string | No | `previous_calendar_day`, `previous_available_day`. Default `previous_calendar_day` | Comparison. |
-| `lookback_days` | integer | No | 1–31. Default `7` | Lookback days. |
-| `minimum_absolute_change_bp` | number or string | No | At least 0.0. Default `1` | Minimum absolute change bp. |
-| `direction` | string | No | `either`, `widening`, `tightening`. Default `either` | Direction. |
-
-### `mutual_funds`
-
-Mutual fund share classes, ratings, composition, and metrics such as NAV, yield, and expenses. Includes money market funds.
-
-| Type | Versions |
-| --- | --- |
-| `composition` | v1, v2 |
-| `history_composition` | v1, v2 |
-| `history_composition_metadata` | v1, v2 |
-| `history_metrics` | v1, v2 |
-| `history_metrics_metadata` | v1, v2 |
-| `history_ratings` | v1 |
-| `history_ratings_metadata` | v1 |
-| `latest_metrics` | v1, v2 |
-| `metric_history` | v1, v2 |
-| `ratings` | v1 |
-| `share_classes` | v1, v2 |
-
-#### `composition` (v1, v2)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–3 items | Filter by ticker symbols. |
-| `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
-
-#### `history_composition` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–3 items | Filter by ticker symbols. |
-| `date_bases` | array of strings or null | No | 1 item. Each item: `sponsor` | Date bases. |
-| `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
-| `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–100. Default `50` | Maximum history observations returned for the requested interval. |
-
-#### `history_composition` (v2)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–3 items | Filter by ticker symbols. |
-| `date_bases` | array of strings or null | No | 1–2 items. Each item: `sponsor`, `filing` | Date bases. |
-| `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
-| `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–100. Default `50` | Maximum history observations returned for the requested interval. |
-
-#### `history_composition_metadata` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `50` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–3 items | Filter by ticker symbols. |
-| `date_bases` | array of strings or null | No | 1 item. Each item: `sponsor` | Date bases. |
-
-#### `history_composition_metadata` (v2)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `50` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–3 items | Filter by ticker symbols. |
-| `date_bases` | array of strings or null | No | 1–2 items. Each item: `sponsor`, `filing` | Date bases. |
-
-#### `history_metrics` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `metrics` | array of strings | Yes | 1–17 items. Each item: `nav`, `shadow_nav`, `net_assets`, `sec_yield_7d`, `sec_yield_7d_unsubsidized`, `sec_yield_7d_effective`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `sec_yield_30d_effective`, `wam_days`, `wal_days`, `daily_dividend_factor`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `yield_30d`, `yield_30d_unsubsidized` | Metric keys to return. |
-| `date_bases` | array of strings or null | No | 1–2 items. Each item: `sponsor`, `observed` | Date bases. |
-| `distribution_date_types` | array of (string or null) or null | No | 1–5 items. Each item: `record`, `ex_distribution`, `payable`, `unknown` | Distribution date types. |
-| `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
-| `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
-
-#### `history_metrics` (v2)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `metrics` | array of strings | Yes | 1–17 items. Each item: `nav`, `shadow_nav`, `net_assets`, `sec_yield_7d`, `sec_yield_7d_unsubsidized`, `sec_yield_7d_effective`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `sec_yield_30d_effective`, `wam_days`, `wal_days`, `daily_dividend_factor`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `yield_30d`, `yield_30d_unsubsidized` | Metric keys to return. |
-| `date_bases` | array of strings or null | No | 1–3 items. Each item: `sponsor`, `observed`, `filing` | Date bases. |
-| `distribution_date_types` | array of (string or null) or null | No | 1–5 items. Each item: `record`, `ex_distribution`, `payable`, `unknown` | Distribution date types. |
-| `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
-| `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
-
-#### `history_metrics_metadata` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `metrics` | array of strings | Yes | 1–17 items. Each item: `nav`, `shadow_nav`, `net_assets`, `sec_yield_7d`, `sec_yield_7d_unsubsidized`, `sec_yield_7d_effective`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `sec_yield_30d_effective`, `wam_days`, `wal_days`, `daily_dividend_factor`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `yield_30d`, `yield_30d_unsubsidized` | Metric keys to return. |
-| `date_bases` | array of strings or null | No | 1–2 items. Each item: `sponsor`, `observed` | Date bases. |
-| `distribution_date_types` | array of (string or null) or null | No | 1–5 items. Each item: `record`, `ex_distribution`, `payable`, `unknown` | Distribution date types. |
-
-#### `history_metrics_metadata` (v2)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `metrics` | array of strings | Yes | 1–17 items. Each item: `nav`, `shadow_nav`, `net_assets`, `sec_yield_7d`, `sec_yield_7d_unsubsidized`, `sec_yield_7d_effective`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `sec_yield_30d_effective`, `wam_days`, `wal_days`, `daily_dividend_factor`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `yield_30d`, `yield_30d_unsubsidized` | Metric keys to return. |
-| `date_bases` | array of strings or null | No | 1–3 items. Each item: `sponsor`, `observed`, `filing` | Date bases. |
-| `distribution_date_types` | array of (string or null) or null | No | 1–5 items. Each item: `record`, `ex_distribution`, `payable`, `unknown` | Distribution date types. |
-
-#### `history_ratings` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `agencies` | array of strings or null | No | 1–3 items. Each item: `sp`, `moody`, `fitch` | Agencies. |
-| `rating_types` | array of strings or null | No | 1–3 items. Each item: `money_market`, `fund_credit_quality`, `market_risk_sensitivity` | Rating types. |
-| `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
-| `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
-
-#### `history_ratings_metadata` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `agencies` | array of strings or null | No | 1–3 items. Each item: `sp`, `moody`, `fitch` | Agencies. |
-| `rating_types` | array of strings or null | No | 1–3 items. Each item: `money_market`, `fund_credit_quality`, `market_risk_sensitivity` | Rating types. |
-
-#### `latest_metrics` (v1, v2)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `metrics` | array of strings or null | No | 1–17 items. Each item: `nav`, `shadow_nav`, `net_assets`, `sec_yield_7d`, `sec_yield_7d_unsubsidized`, `sec_yield_7d_effective`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `sec_yield_30d_effective`, `wam_days`, `wal_days`, `daily_dividend_factor`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `yield_30d`, `yield_30d_unsubsidized` | Metric keys to return. |
-| `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
-
-#### `metric_history` (v1, v2)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `metrics` | array of strings | Yes | 1–17 items. Each item: `nav`, `shadow_nav`, `net_assets`, `sec_yield_7d`, `sec_yield_7d_unsubsidized`, `sec_yield_7d_effective`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `sec_yield_30d_effective`, `wam_days`, `wal_days`, `daily_dividend_factor`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `yield_30d`, `yield_30d_unsubsidized` | Metric keys to return. |
-| `date_from` | string | Yes | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string | Yes | YYYY-MM-DD | Latest date to include. |
-
-#### `ratings` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–50. Default `50` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
-
-#### `share_classes` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings or null | No | 1–500 items | Filter by ticker symbols. |
-| `sponsor` | string or null | No | `^[a-z][a-z_]{1,39}$` | Sponsor. |
-
-#### `share_classes` (v2)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `tickers` | array of strings or null | No | 1–500 items | Filter by ticker symbols. |
-| `sponsor` | string or null | No | `^[a-z][a-z_]{1,39}$` | Sponsor. |
-| `actively_collected` | boolean or null | No | — | Actively collected. |
-
-### `ownership`
-
-Beneficial ownership holders, holdings, and history disclosed in Schedules 13D and 13G.
-
-| Type | Versions |
-| --- | --- |
-| `history` | v1 |
-| `holders` | v1 |
-| `holdings` | v1 |
-
-#### `history` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `issuer_ciks` | array of integers | Yes | 1–20 items. Each item: At most 9999999999. >0 | SEC Central Index Keys for the issuers. |
-| `filer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Filer ciks. |
-| `filed_from` | string or null | No | YYYY-MM-DD | Earliest filing date to include. |
-| `filed_to` | string or null | No | YYYY-MM-DD | Latest filing date to include. |
-
-#### `holders` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `issuer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys for the issuers. |
-| `cusips` | array of strings or null | No | 1–100 items. Each item: `^[0-9A-Z*@#]{9}$` | Filter by CUSIP identifiers. |
-| `include_exited` | boolean | No | Default `false` | Also return persons whose latest filing reports an exit. |
-
-#### `holdings` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `filer_ciks` | array of integers | Yes | 1–100 items. Each item: At most 9999999999. >0 | Filer ciks. |
-| `include_exited` | boolean | No | Default `false` | Include exited. |
-
-### `sec`
-
-SEC filing metadata such as accession numbers, filing dates, and primary documents.
-
-| Type | Versions |
-| --- | --- |
-| `filings` | v1 |
-
-#### `filings` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `filing_ids` | array of strings or null | No | 1–500 items. Each item: 1–256 characters | Filing ids. |
-| `accession_numbers` | array of strings or null | No | 1–100 items. Each item: `^[0-9]{10}-[0-9]{2}-[0-9]{6}$` | SEC filing accession numbers to match. |
-| `ciks` | array of integers or null | No | 1–1000 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). |
-| `tickers` | array of strings or null | No | 1–100 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. |
-| `form_types` | array of strings or null | No | 1–50 items. Each item: 1–40 characters | SEC form types to include. |
-| `filed_since` | string or null | No | YYYY-MM-DD | Earliest filing date. |
-| `filed_until` | string or null | No | YYYY-MM-DD | Latest filing date. |
-| `sort` | string | No | `accession`, `newest`. Default `accession` | `accession` (default) orders by accession number. `newest` orders by filing date, latest first, and requires at least one of `filing_ids`, `accession_numbers`, `ciks`, or `tickers`. |
-
-### `stocks`
-
-US-listed stock instruments and reference data, plus screening by the latest close and other available fields. Metrics, fields, and periods depend on your account.
-
-Call `scan_fields` (and `scan_field_values` for classification values), then call `scan`. Read the `filter_by` grammar from the `scan` entry in live discovery.
-
-| Type | Versions |
-| --- | --- |
-| `instruments` | v1 |
-| `reference` | v1 |
-| `scan` | v1 |
-| `scan_field_values` | v1 |
-| `scan_fields` | v1 |
-
-#### `instruments` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `max_results` | integer | No | 1–100000. Default `10000` | Total result limit across pages. |
-| `cohort` | string | No | `us_equities`. Default `us_equities` | Group of securities to query. |
-
-#### `reference` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `symbols` | array of strings or null | No | 1–100 items | Symbols. |
-| `instrument_ids` | array of strings or null | No | 1–100 items | Instrument identifiers to match. |
-| `name` | string or null | No | 2–200 characters | Name or part of a name to match. |
-| `active` | boolean or null | No | — | Filter by whether the instrument is active. |
-
-#### `scan` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `universe` | object | No | — | Group of stocks to scan. |
-| `universe.kind` | string | No | `us_listed_companies`. Default `us_listed_companies` | Stock universe to screen. |
-| `tickers` | array of strings or null | No | 1–100 items | Filter by ticker symbols. |
-| `filter_by` | object or null | No | — | Filter expression on fields available to your account. |
-| `sort_by` | string | No | Use a sortable field from `scan_fields`. Default `entity_id` | Field used to order results. |
-| `descending` | boolean | No | Default `false` | Sort from highest to lowest when true. |
-| `data_fields` | array of strings | No | 1–20 items | Account-available data fields to return or filter by. |
-| `session_date` | string or null | No | YYYY-MM-DD | Trading session to screen. Defaults to the last completed NYSE session. |
-| `max_results` | integer | No | 1–100000. Default `1000` | Total result limit across pages. |
-
-#### `scan_field_values` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `field` | string | Yes | Use a classification field from `scan_fields` | Classification field from `scan_fields` whose values you want to list. |
-
-#### `scan_fields` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-
-### `treasury`
-
-US Treasury prices, pricing dates, analytics, and the inputs used to calculate them.
-
-| Type | Versions |
-| --- | --- |
-| `analytics` | v1 |
-| `analytics_dates` | v1 |
-| `analytics_inputs` | v1 |
-| `history_analytics` | v1 |
-| `history_analytics_metadata` | v1 |
-| `history_prices` | v1, v2 |
-| `history_prices_metadata` | v1, v2 |
-| `prices` | v1, v2 |
-
-#### `analytics` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `mode` | string | No | `snapshot`, `latest`, `history`. Default `snapshot` | Mode. |
-| `price_date` | string or null | No | YYYY-MM-DD | Price date. |
-| `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
-| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{9}$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `security_types` | array of strings or null | No | 1–5 items. Each item: `MARKET BASED BILL`, `MARKET BASED NOTE`, `MARKET BASED BOND`, `TIPS`, `MARKET BASED FRN` | Security types. |
-| `coupon_min` | number or string or null | No | At least 0.0 | Minimum coupon. |
-| `coupon_max` | number or string or null | No | At least 0.0 | Maximum coupon. |
-| `price_basis` | string | Yes | `buy`, `midday`, `close` | Price observation used for pricing or calculations. |
-| `price_min` | number or string or null | No | At least 0.0 | Minimum price. |
-| `price_max` | number or string or null | No | At least 0.0 | Maximum price. |
-| `maturity_from` | string or null | No | YYYY-MM-DD | Lower bound for maturity. |
-| `maturity_to` | string or null | No | YYYY-MM-DD | Upper bound for maturity. |
-| `call_from` | string or null | No | YYYY-MM-DD | Lower bound for call. |
-| `call_to` | string or null | No | YYYY-MM-DD | Upper bound for call. |
-| `has_call_date` | boolean or null | No | — | Has call date. |
-| `has_close` | boolean or null | No | — | Has close. |
-| `selection` | string | No | `observations`, `latest`, `max_price`, `min_price`. Default `observations` | Selection. |
-| `sort_by` | string | No | `cusip`, `price_date`, `price`, `coupon`, `maturity_date`, `call_date`, `yield_to_maturity`, `yield_to_worst`, `current_yield`, `modified_duration`, `macaulay_duration`, `convexity`, `dv01_per_100_face`, `days_to_maturity`. Default `cusip` | Field used to order results. |
-| `sort_direction` | string | No | `asc`, `desc`. Default `asc` | Sort order. |
-| `max_results` | integer | No | 1–100000. Default `1000` | Total result limit across pages. |
-| `calculation_version` | string | No | `ust-v1`. Default `ust-v1` | Calculation version. |
-| `yield_min` | number or string or null | No | — | Minimum yield. |
-| `yield_max` | number or string or null | No | — | Maximum yield. |
-| `duration_min` | number or string or null | No | — | Minimum duration. |
-| `duration_max` | number or string or null | No | — | Maximum duration. |
-
-#### `analytics_dates` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `date_from` | string | Yes | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string | Yes | YYYY-MM-DD | Latest date to include. |
-| `after` | string or null | No | YYYY-MM-DD | After. |
-
-#### `analytics_inputs` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings | Yes | 1–50 items. Each item: `^[A-Z0-9]{9}$` | Filter by CUSIP identifiers. |
-| `date_to` | string | Yes | YYYY-MM-DD | Latest date to include. |
-
-#### `history_analytics` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–32 items. Each item: `^[A-Z0-9]{9}$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `price_basis` | string | Yes | `buy`, `midday`, `close` | Price observation used for pricing or calculations. |
-| `calculation_version` | string | No | `ust-v1`. Default `ust-v1` | Calculation version. |
-| `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
-| `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
-
-#### `history_analytics_metadata` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–32 items. Each item: `^[A-Z0-9]{9}$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `price_basis` | string | Yes | `buy`, `midday`, `close` | Price observation used for pricing or calculations. |
-| `calculation_version` | string | No | `ust-v1`. Default `ust-v1` | Calculation version. |
-
-#### `history_prices` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–32 items. Each item: `^[A-Z0-9]{9}$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `price_basis` | string | No | `midday`, `close`. Default `midday` | Price observation used for pricing or calculations. |
-| `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
-| `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
-
-#### `history_prices` (v2)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–32 items. Each item: `^[A-Z0-9]{9}$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `price_basis` | string | Yes | `buy`, `midday`, `close` | Price observation used for pricing or calculations. |
-| `calculation_version` | string | No | `ust-v1`. Default `ust-v1` | Calculation version. |
-| `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
-| `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
-| `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
-
-#### `history_prices_metadata` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–32 items. Each item: `^[A-Z0-9]{9}$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `price_basis` | string | No | `midday`, `close`. Default `midday` | Price observation used for pricing or calculations. |
-
-#### `history_prices_metadata` (v2)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–32 items. Each item: `^[A-Z0-9]{9}$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `price_basis` | string | Yes | `buy`, `midday`, `close` | Price observation used for pricing or calculations. |
-| `calculation_version` | string | No | `ust-v1`. Default `ust-v1` | Calculation version. |
-
-#### `prices` (v1)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `mode` | string | No | `snapshot`, `latest`, `history`. Default `snapshot` | Mode. |
-| `price_date` | string or null | No | YYYY-MM-DD | Price date. |
-| `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
-| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{9}$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `security_types` | array of strings or null | No | 1–5 items. Each item: `MARKET BASED BILL`, `MARKET BASED NOTE`, `MARKET BASED BOND`, `TIPS`, `MARKET BASED FRN` | Security types. |
-| `coupon_min` | number or string or null | No | At least 0.0 | Minimum coupon. |
-| `coupon_max` | number or string or null | No | At least 0.0 | Maximum coupon. |
-| `price_basis` | string | No | `midday`, `close`. Default `midday` | Price observation used for pricing or calculations. |
-| `price_min` | number or string or null | No | At least 0.0 | Minimum price. |
-| `price_max` | number or string or null | No | At least 0.0 | Maximum price. |
-| `maturity_from` | string or null | No | YYYY-MM-DD | Lower bound for maturity. |
-| `maturity_to` | string or null | No | YYYY-MM-DD | Upper bound for maturity. |
-| `call_from` | string or null | No | YYYY-MM-DD | Lower bound for call. |
-| `call_to` | string or null | No | YYYY-MM-DD | Upper bound for call. |
-| `has_call_date` | boolean or null | No | — | Has call date. |
-| `has_close` | boolean or null | No | — | Has close. |
-| `selection` | string | No | `observations`, `latest`, `max_price`, `min_price`. Default `observations` | Selection. |
-| `sort_by` | string | No | `cusip`, `price_date`, `price`, `coupon`, `maturity_date`, `call_date`. Default `cusip` | Field used to order results. |
-| `sort_direction` | string | No | `asc`, `desc`. Default `asc` | Sort order. |
-| `max_results` | integer | No | 1–100000. Default `1000` | Total result limit across pages. |
-
-#### `prices` (v2)
-
-| Field | Type | Required | Allowed values or limits | Meaning |
-| --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `mode` | string | No | `snapshot`, `latest`, `history`. Default `snapshot` | Mode. |
-| `price_date` | string or null | No | YYYY-MM-DD | Price date. |
-| `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
-| `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
-| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{9}$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
-| `security_types` | array of strings or null | No | 1–5 items. Each item: `MARKET BASED BILL`, `MARKET BASED NOTE`, `MARKET BASED BOND`, `TIPS`, `MARKET BASED FRN` | Security types. |
-| `coupon_min` | number or string or null | No | At least 0.0 | Minimum coupon. |
-| `coupon_max` | number or string or null | No | At least 0.0 | Maximum coupon. |
-| `price_basis` | string | Yes | `buy`, `midday`, `close` | Price observation used for pricing or calculations. |
-| `price_min` | number or string or null | No | At least 0.0 | Minimum price. |
-| `price_max` | number or string or null | No | At least 0.0 | Maximum price. |
-| `maturity_from` | string or null | No | YYYY-MM-DD | Lower bound for maturity. |
-| `maturity_to` | string or null | No | YYYY-MM-DD | Upper bound for maturity. |
-| `call_from` | string or null | No | YYYY-MM-DD | Lower bound for call. |
-| `call_to` | string or null | No | YYYY-MM-DD | Upper bound for call. |
-| `has_call_date` | boolean or null | No | — | Has call date. |
-| `has_close` | boolean or null | No | — | Has close. |
-| `selection` | string | No | `observations`, `latest`, `max_price`, `min_price`. Default `observations` | Selection. |
-| `sort_by` | string | No | `cusip`, `price_date`, `price`, `coupon`, `maturity_date`, `call_date`, `yield_to_maturity`, `yield_to_worst`, `current_yield`, `modified_duration`, `macaulay_duration`, `convexity`, `dv01_per_100_face`, `days_to_maturity`. Default `cusip` | Field used to order results. |
-| `sort_direction` | string | No | `asc`, `desc`. Default `asc` | Sort order. |
-| `max_results` | integer | No | 1–100000. Default `1000` | Total result limit across pages. |
-| `calculation_version` | string | No | `ust-v1`. Default `ust-v1` | Calculation version. |
-| `yield_min` | number or string or null | No | — | Minimum yield. |
-| `yield_max` | number or string or null | No | — | Maximum yield. |
-| `duration_min` | number or string or null | No | — | Minimum duration. |
-| `duration_max` | number or string or null | No | — | Maximum duration. |
+Use the exact case of scope names and use the same tool for discovery and data. Send only documented fields for the chosen operation. A successful data call has `isError: false`, a 2xx status, and no discovery flag. See [connection and authentication](../API.md#authentication).
 
 ## Worked examples
 
-For discovery, the following are complete tool arguments. Both are expected to return 422 with `discovery: true` and `isError: false`.
-
-```json
-{"request_json": "{}"}
-```
-
-```json
-{"request_json": "{\"scope\":\"sec\"}"}
-```
-
-For the data examples below, serialize each body and pass the resulting string as `request_json`.
-
-### Find recent business Chapter 11 cases
-
-```json
-{"scope":"bankruptcy","version":1,"request":{"type":"cases","chapters":["11"],"filed_from":"2026-11-01","page_size":3}}
-```
-
-### Find reference data for Microsoft corporate bonds
-
-```json
-{"scope":"bonds","version":1,"request":{"type":"reference","tickers":["MSFT"],"bond_types":["corporate"],"page_size":2}}
-```
-
-### Find Apple's Clifton entity ID by ticker
-
-```json
-{"scope":"entities","version":1,"request":{"type":"lookup","identifiers":[{"kind":"ticker","value":"AAPL"}],"open_bindings_only":true,"page_size":1}}
-```
-
-The lookup returns `entity_id` `3d7817a3-cbe2-5809-ab0d-17bfe440d374` in `records`. Use it in the next request.
-
-### Fetch Apple's logo and brand colors
-
-```json
-{"scope":"branding","version":1,"request":{"type":"logos","entity_ids":["3d7817a3-cbe2-5809-ab0d-17bfe440d374"]}}
-```
-
-Both requests were verified live on 2026-12-21.
-
-### Find tickers by CIK
-
-```json
-{"scope":"companies","version":1,"request":{"type":"tickers","ciks":[320193]}}
-```
-
-### Find reported Apple dividend events
-
-```json
-{"scope":"company-fundamentals","version":1,"request":{"type":"events","tickers":["AAPL"],"kinds":["dividend"]}}
-```
-
-### List ratio definitions available to your account
-
-```json
-{"scope":"company-fundamentals","version":1,"request":{"type":"catalog","kind":"ratio"}}
-```
-
-### Find reference data for Apple corporate bonds
-
-```json
-{"scope":"corp-bonds","version":1,"request":{"type":"reference","tickers":["AAPL"],"page_size":2}}
-```
-
-### Find adjusted margins from Nvidia earnings
-
-```json
-{"scope":"earnings_metrics","version":1,"request":{"type":"adjusted_margins","tickers":["NVDA"],"period_start":"2026-09-01","period_end":"2026-12-01","page_size":5}}
-```
-
-### Discover BLS economic datasets
-
-```json
-{"scope":"economic","version":1,"request":{"type":"datasets","provider":"bls","page_size":5}}
-```
-
-### Find companies and issuers whose names start with Apple
-
-```json
-{"scope":"entities","version":1,"request":{"type":"lookup","query":"Apple","mode":"prefix","page_size":3}}
-```
-
-### Look up an entity by CIK
-
-```json
-{"scope":"entities","version":1,"request":{"type":"lookup","identifiers":[{"kind":"cik","value":"320193"}]}}
-```
-
-### List US equity instruments
-
-```json
-{"scope":"equities","version":1,"request":{"type":"instruments","cohort":"us_equities","page_size":3}}
-```
-
-### Find the SGOV fund
-
-```json
-{"scope":"etf_funds","version":1,"request":{"type":"funds","tickers":["SGOV"],"page_size":5}}
-```
-
-### List ETF instruments
-
-```json
-{"scope":"etfs","version":1,"request":{"type":"instruments","cohort":"us_equities","page_size":3}}
-```
-
-### Find upcoming and reported Apple earnings dates
-
-```json
-{"scope":"events","version":1,"request":{"type":"earnings","tickers":["AAPL"],"page_size":10}}
-```
-
-### Screen for ETFs
-
-```json
-{"scope":"funds","version":1,"request":{"type":"screen","is_etf":true,"page_size":2}}
-```
-
-### Find reported Nvidia insider trades
-
-```json
-{"scope":"insiders","version":1,"request":{"type":"trades","issuer_ciks":[1045810],"date_from":"2026-01-01","date_to":"2026-12-31"}}
-```
-
-### Find a municipal security by CUSIP
-
-```json
-{"scope":"muni","version":1,"request":{"type":"securities","cusips":["82650PCU7"],"page_size":5}}
-```
-
-### Find recent VUSXX metrics
-
-```json
-{"scope":"mutual_funds","version":1,"request":{"type":"latest_metrics","tickers":["VUSXX"],"metrics":["nav","sec_yield_7d"]}}
-```
-
-### Find Tesla holders disclosed in Schedules 13D and 13G
-
-```json
-{"scope":"ownership","version":1,"request":{"type":"holders","issuer_ciks":[1318605],"page_size":3}}
-```
-
-### Find Apple 10-K filings
-
-```json
-{"scope":"sec","version":1,"request":{"type":"filings","ciks":[320193],"form_types":["10-K"],"filed_since":"2024-01-01","page_size":50}}
-```
-
-### Discover stock scan fields available to your account
-
-```json
-{"scope":"stocks","version":1,"request":{"type":"scan_fields","page_size":10}}
-```
-
-### Find the latest Treasury closing price
-
-```json
-{"scope":"treasury","version":2,"request":{"type":"prices","mode":"latest","cusips":["91282CJC6"],"price_basis":"close","max_results":10}}
-```
-
-This illustrative SEC filing response shows the MCP source link fields.
+These complete tool arguments list your scopes and then the operations for `sec`. Both return 422 with `discovery: true` and `isError: false`.
 
 ```json
 {
-  "filings": [
+  "request_json": "{}"
+}
+```
+
+```json
+{
+  "request_json": "{\"scope\":\"sec\"}"
+}
+```
+
+For a data call, serialize this request body as the `request_json` string.
+
+### Get Apple total assets within the released window
+
+```json
+{"scope":"company-fundamentals","version":1,"request":{"type":"values","tickers":["AAPL"],"data_fields":["total_assets"],"fiscal_periods":["FY"],"as_of":"2026-12-14"}}
+```
+
+Illustrative response excerpt.
+
+```json
+{
+  "values": [
     {
-      "cik": 320193,
-      "accession_number": "0000320193-26-000101",
-      "form_type": "10-k",
-      "reference": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000101/aapl-20260926.htm"
+      "data_field": "total_assets",
+      "kind": "metric",
+      "fiscal_period": "FY",
+      "value": "345000000000",
+      "unit": "USD"
     }
-  ],
-  "reference": [
-    "https://www.sec.gov/Archives/edgar/data/320193/000032019326000101/aapl-20260926.htm"
   ]
 }
 ```
 
+See the [scope references](#public-scope-catalog) for more examples.
+
 ## Reading results and errors
 
-MCP adds a `reference` link to a record with a source, or null if the link cannot be published. The root `reference` array lists unique public URLs for the page and is empty when there are none. Use those links to cite the records. CUSIP and ISIN values are stripped from the response. You can still filter by them where the request schema supports it. Search is not billed and is subject to rate limits.
+A record with a publishable source usually carries a citation URL in `reference`.
+
+- **Municipal prices and price history.** In `muni/prices` and `muni/history_prices`, each price row holds security terms at `reference` and a citation URL at `reference.reference` when available.
+- **Municipal spread changes.** Each spread-change row holds its own citation URL at `reference` when available. The current and previous security terms are at `current.reference` and `previous.reference`, with their own citation URLs at `current.reference.reference` and `previous.reference.reference` when available.
+
+The root `reference` array lists unique public URLs for the page and is empty when there are none. Use those links to cite the records.
+
+Responses omit dedicated CUSIP and ISIN fields. Supply identifiers from your own data when filtering by them. Both `bonds/call_schedule` and `corp-bonds/call_schedule` require `isins`.
+
+Search is free of usage charges and subject to rate limits.
+
+### Pagination
+
+The public cap on `page_size` is 100, with lower limits on some operations. See the request table for what the operation counts. Read `pagination.next_cursor` when the `pagination` object is present. If the object is absent or null, read top-level `next_cursor` if supplied. The standard page envelope provides both forms with the same value. Pass a non-null token unchanged as `request.cursor` with the same request settings. For cursor-based continuation, a null or absent token marks the end. [`treasury/analytics_dates`](search/treasury.md#analytics_dates-v1) also supports date-based continuation via `next_after`. Where supported, `max_results` caps the total across pages. History operations can use `start_date`, `end_date`, and `ticks` as shown in each scope reference. Use live discovery for the exact controls of your operation.
+
+- **Entity lookup.** Pass its continuation token unchanged in `request.cursor`. Keep the query or identifiers, matching mode, and date and binding filters the same.
+- **Company fundamentals.** `values` keeps only records inside the release window, so a page may contain few or zero rows even when there is a continuation token. A changed release can invalidate a `catalog` cursor. If it returns 422 with `error.kind` set to `invalid_input` and `error.field` set to `request.cursor`, restart without a cursor.
+- **Stock scans.** Keep the request settings fixed. The cursor carries the original session. If the underlying scan data changes, the service returns 409 with `error.kind` set to `conflict`. If the cursor no longer matches the request, the service returns 422 with `error.kind` set to `invalid_input`. In either case, start again without a cursor.
+
+### Shared response fields
+
+| Field | Meaning |
+| --- | --- |
+| `as_of` | Effective time of the read. |
+| `reference` | Unique public citation URLs for the page. An empty array means there are no citations. |
+| `pagination` | Page information. This can be null when the operation has no page information to report. |
+| `pagination.next_cursor` | Continuation token for the same query. Null marks the end. |
+| `pagination.returned_count` | Number of records counted on this page. |
+| `pagination.max_results` | Maximum total records across pages, when the operation supports a cap. |
+| `pagination.result_limit_reached` | Whether the total result cap stopped pagination. |
+| `next_cursor` | Top-level continuation token supplied by some operations. |
+| `returned_count` | Top-level page record count supplied by some operations. |
+| `max_results` | Top-level total result cap supplied by some operations. |
+| `result_limit_reached` | Top-level result-cap indicator supplied by some operations. |
+
+### History series metadata
+
+`series[].coverage` has two values, `unknown` and `no_data`.
+
+| Field | Value | Meaning |
+| --- | --- | --- |
+| `series[].time_axis` | `date` | Calendar dates. |
+| `series[].time_axis` | `timestamp` | Precise times, such as revision timestamps. |
+| `series[].coverage` | `unknown` | Some observations exist. Coverage may have gaps. |
+| `series[].coverage` | `no_data` | No observations are available for this series selection. |
+| `series[].coordinate_order` | `native_coordinate` | Observations are ordered by date or timestamp. |
+| `series[].coordinate_order` | `unordered_ties` | Observations at the same date or timestamp have no guaranteed order. |
+| `series[].consistency` | `capture_cutoff` | Pages only include observations recorded by the first page’s cutoff. |
+| `series[].consistency` | `single_page` | Read this result as one page without assuming a consistent view across multiple requests. |
+| `series[].consistency` | `verified_closed_selection_without_capture_clock` | For a completed historical interval, the service checks for changes on continuation. A change returns 409 with `error.kind` set to `conflict`. Restart without the cursor. |
+
+### Status and errors
 
 Use `structuredContent.http_status` and parse `structuredContent.response_json`. If your host only shows content blocks, the first contains the body and the second gives status metadata.
 
 - **Discovery.** A successful probe has `isError: false` and reports `http_status: 422` and `discovery: true` in the tool result's `structuredContent`. In the parsed `response_json`, read `error.scopes` for scopes or choose an operation from `error.schemas` entries. Rely on those entries even when `error.operations` is absent.
-- **Data.** A successful data call has a 2xx status, a complete response body, and no discovery flag. An actual validation error is still an error when it includes discovery help.
+- **Data.** A successful data call has `isError: false`, a 2xx status, a complete response body, and no discovery flag. A validation error has `isError: true` and omits `discovery`, even if its body includes discovery help.
 
-Public errors have an `error` object with `kind` and `message`, and usually a `request_id` at the root. Errors may include `error.field` or up to 50 entries in `error.errors`. If there are more, `error.errors_truncated` is true. MCP delivery errors use `error.code` and `error.message` in a content block.
+Public errors have an `error` object with `kind` and `message`, and usually a `request_id` at the root. Errors may include `error.field` or up to 50 entries in `error.errors`. If there are more, `error.errors_truncated` is true. MCP delivery errors have `isError: true`. Parse the first content block for `error.code` and `error.message`.
 
-| Status | Kind | What to do |
+| Status | Service kind or MCP code | What to do |
 | --- | --- | --- |
 | 401 | `unauthorized` | Check the credentials used to connect. |
 | 403 | `not_allowed` | Check organization eligibility and operation access. |
+| 409 | `conflict` | The data behind a stock scan or history cursor changed. Start again without a cursor. |
 | 413 | `invalid_input` | Reduce the request size or narrow the query to fit the service limits. |
 | 415 | `invalid_input` | When calling the underlying HTTP API, use `Content-Type: application/json`. |
-| 422 | `invalid_input` | For a data call, check the indicated fields and the live schema. Account-specific selectors can also cause this error. |
-| 429 | `rate_limited` | Wait for `Retry-After`. MCP exposes the delay in seconds as `retry_after` when supplied. |
-| 502, 503, 504 | `unavailable` | Back off before retrying a confirmed service-unavailable error. Apply the unknown-outcome rule below. |
+| 422 | `invalid_input` | For a data call, check the indicated fields and the live schema. Unsupported selectors, including fields outside the current release, can cause this error. |
+| 429 | `rate_limited` | Wait for `Retry-After`. When supplied, the delay in seconds appears in `structuredContent.retry_after` and in the second content block. |
+| 502, 503, 504 | `unavailable` | Back off before retrying only a confirmed service error with `error.kind` set to `unavailable`. |
+| 504 (MCP) | `data_read_outcome_unknown` | Never automatically retry. Keep the request ID for support. |
+| Original service status (MCP) | `data_response_too_large` | Narrow the query or request a smaller page where supported. |
 | Other 5xx | `internal` | Keep the request ID for support. |
 
-The limit for `request_json` is 256 KiB in UTF-8. The complete encoded MCP response, including framing and both body copies, must fit in 1 MiB. If it would exceed that limit, narrow the query or request a smaller page where supported. Delivery ends within 45 seconds. **Never automatically retry `data_read_outcome_unknown`**, even if it carries status 504. Dispatched work may still finish. Keep the request ID for support.
+The limit for `request_json` is 256 KiB in UTF-8. The complete encoded MCP response, including framing and the body in both `content` and `structuredContent`, must fit in 1 MiB. Overflow returns `data_response_too_large` in the first content block with the original `http_status` when available. Reaching the 45-second delivery deadline during data access returns `data_read_outcome_unknown` with `http_status: 504`. **Never automatically retry `data_read_outcome_unknown`**, even if it carries status 504. Dispatched work may still finish. Keep the request ID for support.
