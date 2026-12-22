@@ -26,9 +26,9 @@ Retrieve has no pagination. Use `top_k` for the number of candidates per query t
 
 ### `EDGAR`
 
-SEC filing passages, including earnings releases filed with the SEC. Filter the search with published metadata, for example by `cik` with `$eq` or by `filing_type` with `$in`. The default similarity cutoff is 0.3.
+SEC filing passages, including earnings releases filed with the SEC. The default query searches year namespaces from 2000 through the current UTC year. An explicit `years` selection can also include the next year. Filing coverage varies within that queryable range. The default similarity cutoff is 0.3.
 
-`cik` and `filing_type` are the documented EDGAR filters; other labels are not guaranteed. Use lowercase `filing_type` values such as `10-k` and `10-q`. To match either form, set `metadata` to `{"filing_type":{"$in":["10-k","10-q"]}}`.
+Filter by `cik` with `$eq` or by `filing_type` with `$in`. Filing types are lowercase. Values observed on 2026-12-21 include `10-k` (annual reports) and `8-k` (current reports). An earnings release can appear as an exhibit to an `8-k`. To select either type, set `metadata` to `{"filing_type":{"$in":["10-k","8-k"]}}`. The available values depend on the indexed filings. Check `chunks[].labels.filing_type` in your results.
 
 | Type | Versions |
 | --- | --- |
@@ -107,17 +107,21 @@ Ranked identity cards with names, kinds, identifiers, and alias information. Eac
 
 ## Worked examples
 
-For discovery, the following are complete tool arguments. Both are expected to return 422 with `discovery: true` and `isError: false`.
+The discovery probes return 422 with `discovery: true` and `isError: false`.
 
 ```json
-{"request_json": "{}"}
+{
+  "request_json": "{}"
+}
 ```
 
 ```json
-{"request_json": "{\"scope\":\"EDGAR\"}"}
+{
+  "request_json": "{\"scope\":\"EDGAR\"}"
+}
 ```
 
-For the data examples below, serialize each body and pass the resulting string as `request_json`.
+Serialize each data request as the `request_json` string for `clifton_retrieve`.
 
 ### Find Apple guidance in filing passages
 
@@ -125,29 +129,23 @@ For the data examples below, serialize each body and pass the resulting string a
 {"version":1,"scope":"EDGAR","query":"Apple revenue guidance","metadata":{"cik":{"$eq":"320193"}},"years":[2025,2026],"max_results":20}
 ```
 
-#### Response to the EDGAR example
-
-This illustrative response is abridged. `chunks` is ordered by vector similarity score.
+Illustrative response excerpt.
 
 ```json
 {
-  "version": 1,
-  "scope": "EDGAR",
   "chunks": [
     {
-      "text": "[Excerpt from the best-matching passage]",
-      "score": 0.81,
-      "labels": {"cik": "320193", "filing_type": "10-k"},
-      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000101/aapl-20260926.htm"
-    },
-    {
-      "text": "[Excerpt from the next passage]",
-      "score": 0.73,
-      "labels": {"cik": "320193", "filing_type": "10-k"},
-      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000101/aapl-20260926.htm"
+      "id": "example",
+      "namespace": "2026",
+      "score": 1,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000101/example.htm",
+      "text": "[Matching passage]",
+      "labels": {
+        "cik": "320193",
+        "filing_type": "10-k"
+      }
     }
-  ],
-  "held": []
+  ]
 }
 ```
 
@@ -156,6 +154,149 @@ This illustrative response is abridged. `chunks` is ordered by vector similarity
 ```json
 {"scope":"entities","version":1,"query":"Ford","max_results":5,"metadata":{"entity_kind":{"$in":["company"]}}}
 ```
+
+Illustrative response excerpt.
+
+```json
+{
+  "chunks": [
+    {
+      "id": "example-card",
+      "namespace": "entities",
+      "text": "[Identity card for Ford Motor Company]",
+      "labels": {
+        "entity_id": "b692a0bc-ee66-4d87-a80c-430b84c829ad",
+        "entity_kind": "company"
+      }
+    }
+  ]
+}
+```
+
+## Returns
+
+### EDGAR passages
+
+Retrieve returns passages and SEC citations when available. Use `cik` and `filing_type` as filters. Additional indexing labels in `chunks` and `held` vary by document.
+
+| Field | Meaning |
+| --- | --- |
+| `candidates` | Number of distinct candidates considered for ranking. |
+| `chunks` | Matching results in rank order. |
+| `chunks[].id` | Chunk ID. Use it with the namespace to identify a result. |
+| `chunks[].labels` | Labels attached to the matched record. |
+| `chunks[].labels.*` | Additional indexing labels. Keys and values depend on the indexed document. |
+| `chunks[].labels.cik` | SEC Central Index Key. |
+| `chunks[].labels.filing_type` | Lowercase SEC form type. |
+| `chunks[].namespace` | Index namespace containing the match. |
+| `chunks[].provenance` | Public source attribution. |
+| `chunks[].provenance.ingested_at` | Ingestion timestamp, when known. |
+| `chunks[].provenance.published_at` | Publication timestamp, when known. |
+| `chunks[].provenance.source` | Published attribution source. |
+| `chunks[].provenance.source_id` | Source record identifier. |
+| `chunks[].provenance.source_url` | Public SEC source document URL when available. |
+| `chunks[].provenance.updated_at` | Update timestamp, when known. |
+| `chunks[].score` | Vector similarity score. |
+| `chunks[].source_url` | Public SEC source document URL when available. |
+| `chunks[].text` | Matched passage text. |
+| `discarded_membership` | Candidates excluded by the document membership check. |
+| `held` | Matches held back because the required label was missing and the match was not explicitly accepted. |
+| `held[].id` | Held chunk ID for a subsequent `accept` request. |
+| `held[].labels` | Labels attached to the matched record. |
+| `held[].labels.*` | Additional indexing labels. Keys and values depend on the indexed document. |
+| `held[].labels.cik` | SEC Central Index Key. |
+| `held[].labels.filing_type` | Lowercase SEC form type. |
+| `held[].namespace` | Index namespace containing the match. |
+| `held[].provenance` | Public source attribution. |
+| `held[].provenance.ingested_at` | Ingestion timestamp, when known. |
+| `held[].provenance.published_at` | Publication timestamp, when known. |
+| `held[].provenance.source` | Published attribution source. |
+| `held[].provenance.source_id` | Source record identifier. |
+| `held[].provenance.source_url` | Public SEC source document URL when available. |
+| `held[].provenance.updated_at` | Update timestamp, when known. |
+| `held[].source_url` | Public SEC source document URL when available. |
+| `membership_recall_incomplete` | Whether the membership check may have limited recall. |
+| `provenance` | Public source attribution. |
+| `provenance.as_of` | Time used for this retrieval. |
+| `provenance.missing_provenance_count` | Number of records without attribution. |
+| `provenance.sources` | Attribution grouped by source and record path. |
+| `provenance.sources[].ingested_at` | Range of known ingestion timestamps for this group. |
+| `provenance.sources[].ingested_at.earliest` | Earliest known timestamp in the group. |
+| `provenance.sources[].ingested_at.latest` | Latest known timestamp in the group. |
+| `provenance.sources[].ingested_at.unknown_count` | Number of records with no timestamp of this kind. |
+| `provenance.sources[].missing_source_url_count` | Number of records with no source URL. |
+| `provenance.sources[].published_at` | Range of known publication timestamps for this group. |
+| `provenance.sources[].published_at.earliest` | Earliest known timestamp in the group. |
+| `provenance.sources[].published_at.latest` | Latest known timestamp in the group. |
+| `provenance.sources[].published_at.unknown_count` | Number of records with no timestamp of this kind. |
+| `provenance.sources[].record_count` | Number of records in the attribution group. |
+| `provenance.sources[].record_path` | Path of the records included in the summary. |
+| `provenance.sources[].source` | Published attribution source. |
+| `provenance.sources[].source_url_count` | Number of distinct URLs in the group. |
+| `provenance.sources[].source_urls` | Up to three example URLs for the record group. |
+| `provenance.sources[].updated_at` | Range of known update timestamps for this group. |
+| `provenance.sources[].updated_at.earliest` | Earliest known timestamp in the group. |
+| `provenance.sources[].updated_at.latest` | Latest known timestamp in the group. |
+| `provenance.sources[].updated_at.unknown_count` | Number of records with no timestamp of this kind. |
+| `ranked` | Whether the results were ranked by similarity. |
+| `scope` | Index queried. |
+| `version` | Response contract version. |
+
+### Entity cards
+
+Retrieve returns the entity card and its identity labels. Use the entity ID to look up structured records in [entity search](search/entities.md).
+
+| Field | Meaning |
+| --- | --- |
+| `candidates` | Number of distinct candidates considered for ranking. |
+| `chunks` | Matching results in rank order. |
+| `chunks[].id` | Chunk ID. Use it with the namespace to identify a result. |
+| `chunks[].labels` | Labels attached to the matched record. |
+| `chunks[].labels.alias_effective_from` | Start of the alias validity period, when known. |
+| `chunks[].labels.alias_effective_to` | Exclusive end of the alias validity period, when known. |
+| `chunks[].labels.alias_id` | Clifton alias identifier. |
+| `chunks[].labels.as_of` | Effective date or timestamp. |
+| `chunks[].labels.discoverable` | Whether the indexed alias is discoverable. |
+| `chunks[].labels.entity_country` | Country attached to the entity, when known. |
+| `chunks[].labels.entity_id` | Clifton entity identifier. |
+| `chunks[].labels.entity_kind` | Type of entity. |
+| `chunks[].labels.event_at` | Timestamp for the associated event. |
+| `chunks[].labels.ingested_at` | Ingestion timestamp, when known. |
+| `chunks[].labels.published_at` | Publication timestamp, when known. |
+| `chunks[].labels.published_date` | Publication date. |
+| `chunks[].labels.scrape_time` | Time when the source was collected. |
+| `chunks[].labels.scraped_at` | Timestamp when the source was collected. |
+| `chunks[].labels.scraped_date` | Date when the source was collected. |
+| `chunks[].labels.updated_at` | Update timestamp, when known. |
+| `chunks[].namespace` | Index namespace containing the match. |
+| `chunks[].score` | Vector similarity score. |
+| `chunks[].source_url` | Always null for entity cards. |
+| `chunks[].text` | Entity card text with alias, kinds, validity dates, display or legal name, and any published identifier examples. The text also indicates whether the examples are complete. |
+| `discarded_membership` | Candidates excluded by the document membership check. |
+| `held` | Matches held back because the required label was missing and the match was not explicitly accepted. |
+| `held[].id` | Held chunk ID for a subsequent `accept` request. |
+| `held[].labels` | Labels attached to the matched record. |
+| `held[].labels.alias_effective_from` | Start of the alias validity period, when known. |
+| `held[].labels.alias_effective_to` | Exclusive end of the alias validity period, when known. |
+| `held[].labels.alias_id` | Clifton alias identifier. |
+| `held[].labels.as_of` | Effective date or timestamp. |
+| `held[].labels.discoverable` | Whether the indexed alias is discoverable. |
+| `held[].labels.entity_country` | Country attached to the entity, when known. |
+| `held[].labels.entity_id` | Clifton entity identifier. |
+| `held[].labels.entity_kind` | Type of entity. |
+| `held[].labels.event_at` | Timestamp for the associated event. |
+| `held[].labels.ingested_at` | Ingestion timestamp, when known. |
+| `held[].labels.published_at` | Publication timestamp, when known. |
+| `held[].labels.published_date` | Publication date. |
+| `held[].labels.scrape_time` | Time when the source was collected. |
+| `held[].labels.scraped_at` | Timestamp when the source was collected. |
+| `held[].labels.scraped_date` | Date when the source was collected. |
+| `held[].labels.updated_at` | Update timestamp, when known. |
+| `held[].namespace` | Index namespace containing the match. |
+| `held[].source_url` | Always null for entity cards. |
+| `membership_recall_incomplete` | Whether the membership check may have limited recall. |
+| `scope` | Index queried. |
+| `version` | Response contract version. |
 
 ## Reading results and errors
 

@@ -12,6 +12,12 @@ Clifton supports two MCP tools for markets and finance data. `clifton_search` re
 
 **Endpoint:** `https://ai.cliftonapi.com/v2/mcp`
 
+## Documentation
+
+- [Search guide](docs/clifton_search.md) for structured records and financial metrics.
+- [Public scope catalog](docs/clifton_search.md#public-scope-catalog) for available datasets and operations.
+- [Retrieve guide](docs/clifton_retrieve.md) for SEC filing passages and entity cards.
+
 ## Upgrading from v1
 
 MCP v2 is live and `/v1/mcp` is retired. The old endpoint now only returns an upgrade notice; it runs no tools.
