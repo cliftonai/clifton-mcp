@@ -17,7 +17,7 @@ Use [entities](entities.md) for cross-domain identity matching and [equities](eq
 | `companies` | [v1](#companies-v1) | Get company directory records with issuer identifiers, names, and tickers. |
 | `listings` | [v1](#listings-v1) | Find listing records and exchange details using `tickers` or `isins`. |
 | `tickers` | [v1](#tickers-v1) | Map SEC `ciks` to ticker symbols using the selected directory `source`. |
-| `universe` | [v1](#universe-v1) | List securities filtered by `types` or `active` status. Returns CIK, market, and exchange among other listing attributes. |
+| `universe` | [v1](#universe-v1) | List securities filtered by `types` or `active` status. Returns ticker, name, security type, CIK, primary exchange and active status. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
 
