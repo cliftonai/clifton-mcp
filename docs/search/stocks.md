@@ -8,7 +8,7 @@
 
 US-listed stock instruments and reference records, plus screens by the latest closing price, company identifiers and tickers, and sector and industry classifications.
 
-Call [`scan_fields`](#scan_fields-v1) for available fields and their capabilities. Use `scan_field_values` with a classification `field` to list its observed labels. See [Released scan fields](#released-scan-fields) for the `filter_by` grammar and check live discovery for current capabilities.
+Call [`scan_fields`](#scan_fields-v1) for field definitions and capabilities. The list can include date-restricted fields whose outputs are unavailable for the latest completed session. Use `scan_field_values` with a classification `field` to list its observed labels. See [Released scan fields](#released-scan-fields) for the available outputs and the `filter_by` grammar.
 
 Use [companies](companies.md) for company directory rows or [entities](entities.md) for identifier matching. [`equities`](equities.md) lists the broader US equity cohort. The `stocks` versions of `instruments` and `reference` limit listings to stocks.
 
@@ -20,7 +20,7 @@ Use [companies](companies.md) for company directory rows or [entities](entities.
 | `reference` | [v1](#reference-v1) | Look up listing attributes using trading `symbols`, composite FIGIs in `instrument_ids`, or the listing name. |
 | `scan` | [v1](#scan-v1) | Screen US-listed companies with `filter_by` or return `data_fields` for specified `tickers`. |
 | `scan_field_values` | [v1](#scan_field_values-v1) | List observed labels for a released classification `field`. |
-| `scan_fields` | [v1](#scan_fields-v1) | List fields your account can output, filter on, or sort by in a scan. |
+| `scan_fields` | [v1](#scan_fields-v1) | List field definitions and their output, filter, and sort capabilities, including date-restricted definitions. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
 
@@ -200,7 +200,7 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 
 ### Released scan fields
 
-Capabilities as of 2026-12-21. Price-dated snapshot fields are unavailable in new scans under this release. Call [`scan_fields`](#scan_fields-v1) for your account’s current set.
+Capabilities as of 2026-12-21. New scans can return `close`. The price-dated snapshots `market_cap` and `pb_ratio` are unavailable in new scans under this release. [`scan_fields`](#scan_fields-v1) can list date-restricted definitions whose outputs are unavailable for the latest completed session.
 
 | Field | Meaning | Unit | Output | Filter operators | Sort | Values listable |
 | --- | --- | --- | --- | --- | --- | --- |

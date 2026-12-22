@@ -302,8 +302,8 @@ Applies to `latest_metrics` and `metric_history` v1.
 | `pe_ratio` | Portfolio valuation multiple comparing equity market prices with earnings. | `multiple` |
 | `premium_discount` | Difference between the traded share price and net asset value per share, relative to net asset value. | `fraction` |
 | `prospectus_total_expense_ratio` | Total annual fund operating costs relative to net assets as disclosed in the prospectus fee table. | `fraction` |
-| `sec_yield_30d` | Standardized annualized yield from net investment income over the preceding 30 days. | `fraction` |
-| `sec_yield_30d_unsubsidized` | Standardized annualized yield over 30 days before applying fee waivers and expense reimbursements. | `fraction` |
+| `sec_yield_30d` | Standardized SEC yield that annualizes net investment income over the preceding 30 days. | `fraction` |
+| `sec_yield_30d_unsubsidized` | Standardized 30-day SEC yield calculated before fee waivers and expense reimbursements. | `fraction` |
 | `shares_outstanding` | Number of fund shares issued and held by investors as of the observation date. | `shares` |
 | `standard_deviation_3y` | Dispersion of fund returns over the trailing three-year period. | `fraction` |
 | `trailing_yield_12m` | Distributions over the prior 12 months relative to the applicable share value. | `fraction` |

@@ -156,7 +156,7 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 | `last_n_quarters` | integer or null | No | 1–40 | Most recent fiscal quarters per company as of the cutoff, including Q4. May accompany last_n_years. Omit fiscal_years and fiscal_periods. |
 | `last_n_years` | integer or null | No | 1–10 | Most recent completed fiscal years per company as of the cutoff, as FY records. May accompany last_n_quarters. Omit fiscal_years and fiscal_periods. |
 | `as_of` | string or null | No | YYYY-MM-DD | Cut off filings and prices at this date. Defaults to the earlier of today in US Eastern time and the release end. An explicit cutoff outside 2025-12-15 through 2026-12-14 inclusive returns 422. |
-| `latest_shares` | boolean | No | Default `false` | For supported share-count fields, return current counts without fiscal labels. Other requested fields retain their usual periods. Keep `false` for the fields available to every organization. |
+| `latest_shares` | boolean | No | Default `false` | Has no effect on the fields available to every organization. Leave `false`. |
 | `ciks` | array of integers or null | No | 1–10 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). Supply at least one of `ciks` or `tickers`, with at most 10 selectors combined. Results cover the union of resolved issuers. |
 | `tickers` | array of strings or null | No | 1–10 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. Supply at least one of `ciks` or `tickers`, with at most 10 selectors combined. Results cover the union of resolved issuers. |
 
@@ -225,6 +225,8 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 | `values` v1 | `values[].period_type` | `instant`, `duration` |
 | `values` v1 | `values[].null_reason` | `not_reported`, `missing_input`, `mixed_restatement`, `not_additive`, `nonpositive_denominator`, `unit_mismatch`, `no_price`, `currency_mismatch` |
 | `values` v1 | `resolved_tickers[].match` | `current`, `former` |
+
+For `events` and `values`, the schema enum for `resolved_tickers[].match` includes `current` and `former`. Both operations currently return only `former` entries in `resolved_tickers`.
 
 `values[].null_reason` explains unavailable values.
 

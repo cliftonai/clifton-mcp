@@ -126,7 +126,7 @@ This scope also accepts the alias `treasury-bonds`.
 | `date_records[].price_date` | Trading or valuation day of the underlying quote. |
 | `date_records[].reference` | Public citation link when available. |
 | `dates` | Session dates on which a quote matching the selection is available. |
-| `next_after` | Pass this date as `request.after` in the next `analytics_dates` call. |
+| `next_after` | For date-based continuation, pass this date as `request.after` with the same date range. Null marks the end. |
 
 [Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 

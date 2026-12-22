@@ -35,7 +35,7 @@
 | `mutual_funds` | Money market and ultra-short bond mutual fund share classes, with ratings, composition, net asset value (NAV), yields, and expenses. | What are the yields, NAV, ratings, or holdings breakdown for a fund share class? | `composition` · Read portfolio breakdowns for a share class. Use v2 for filing-based rows as well.<br>`history_composition` · Sample dated portfolio breakdowns. Use v2 to include filing-based series.<br>`history_composition_metadata` · Check portfolio breakdown coverage. Use v2 to check filing-based series.<br>`history_metrics` · Sample dated metric observations. Use v2 for the filing date basis and distribution date types on returned rows.<br>`history_metrics_metadata` · Check metric coverage. Use v2 to include the filing basis in `date_bases`.<br>`history_ratings` · Track how a fund share class’s ratings changed over time.<br>`history_ratings_metadata` · Check coverage for the selected share class ratings.<br>`latest_metrics` · Read the latest fund metrics. V2 rows can use the filing date basis and identify distribution date types.<br>`metric_history` · Read dated fund metric rows directly. V2 rows can use the filing date basis and identify distribution date types.<br>`ratings` · Get current ratings assigned to selected fund share classes.<br>`share_classes` · Find share classes by `tickers` or `sponsor`. Use v2 for update status and its filter. | [Scope reference](search/mutual_funds.md) |
 | `ownership` | Beneficial ownership holders, holdings, and history disclosed in Schedules 13D and 13G. | Who reported a stake in this issuer and how has it changed? | `history` · Follow reported stakes in selected issuers over time using `issuer_ciks`, optionally narrowed by `filer_ciks`.<br>`holders` · Find beneficial owners who report stakes in the selected issuers.<br>`holdings` · Find the most recently reported stakes of selected beneficial-ownership filers. | [Scope reference](search/ownership.md) |
 | `sec` | SEC filing metadata such as accession numbers, filing dates, and primary documents. | When did the issuer file its 10-K, and what is the primary document? | `filings` · Find SEC filings with filing dates, accession numbers, and public document links. | [Scope reference](search/sec.md) |
-| `stocks` | US-listed stock instruments and reference records, plus screens by the latest closing price, company identifiers and tickers, and sector and industry classifications. | Which US-listed companies meet price or classification criteria? | `instruments` · List tracked instruments in a `cohort` with their instrument IDs.<br>`reference` · Look up listing attributes using trading `symbols`, composite FIGIs in `instrument_ids`, or the listing name.<br>`scan` · Screen US-listed companies with `filter_by` or return `data_fields` for specified `tickers`.<br>`scan_field_values` · List observed labels for a released classification `field`.<br>`scan_fields` · List fields your account can output, filter on, or sort by in a scan. | [Scope reference](search/stocks.md) |
+| `stocks` | US-listed stock instruments and reference records, plus screens by the latest closing price, company identifiers and tickers, and sector and industry classifications. | Which US-listed companies meet price or classification criteria? | `instruments` · List tracked instruments in a `cohort` with their instrument IDs.<br>`reference` · Look up listing attributes using trading `symbols`, composite FIGIs in `instrument_ids`, or the listing name.<br>`scan` · Screen US-listed companies with `filter_by` or return `data_fields` for specified `tickers`.<br>`scan_field_values` · List observed labels for a released classification `field`.<br>`scan_fields` · List field definitions and their output, filter, and sort capabilities, including date-restricted definitions. | [Scope reference](search/stocks.md) |
 | `treasury` | US Treasury prices, pricing dates, analytics, and the inputs used to calculate them. | What was the Treasury’s closing price, yield, or duration? | `analytics` · Read calculated Treasury yields, duration, and related price measures.<br>`analytics_dates` · Find dates for which Treasury calculations are available.<br>`analytics_inputs` · Read the price and security terms used as inputs to Treasury calculations.<br>`history_analytics` · Sample history of calculated Treasury yields, duration, and price measures.<br>`history_analytics_metadata` · Check coverage dates for selected Treasury analytics series.<br>`history_prices` · Sample dated Treasury prices. Use v2 to include analytics alongside prices.<br>`history_prices_metadata` · Check historical price coverage. Choose v2 for price histories that include analytics.<br>`prices` · Read Treasury price observations. Use v2 for calculated measures and analytics filters. | [Scope reference](search/treasury.md) |
 
 **Scope aliases**
@@ -46,7 +46,7 @@
 
 ## Choosing a scope
 
-Use `clifton_search` for specific financial figures and structured records. It can return released company financials by fiscal period, SEC filing lists, fund holdings, bond terms, economic observations, earnings dates, and identifiers such as CIKs. The `branding` scope returns company logos and brand colors. The `ownership` scope covers Schedule 13D/13G beneficial ownership, and `insiders` covers insider activity from Forms 4 and 144. It also screens US-listed stocks using the latest available close and other available fields. Search covers published fund performance and daily fund values. Its stock data does not include intraday prices or price and return histories. News, earnings call transcripts, analyst ratings and targets, short interest, and account details are outside its coverage.
+Use `clifton_search` for specific financial figures and structured records. It can return released fiscal balance-sheet figures, price-dated snapshots, SEC filing lists, fund holdings, bond terms, economic observations, earnings dates, and identifiers such as CIKs. The `branding` scope returns company logos and brand colors. The `ownership` scope covers Schedule 13D/13G beneficial ownership, and `insiders` covers insider activity from Forms 4 and 144. It also screens US-listed stocks using the latest closing price, company identifiers and tickers, and sector and industry classifications. Search covers published fund performance and daily fund values. Its stock data does not include intraday prices or price and return histories. News, earnings call transcripts, analyst ratings and targets, short interest, and account details are outside its coverage.
 
 **If `clifton_search` does not return the data you need and it could appear in SEC filing or other document text, try [`clifton_retrieve`](clifton_retrieve.md) before concluding Clifton lacks it.** Retrieve can find the filing passage that gives a figure context or explains a change.
 
@@ -65,7 +65,7 @@ Use `clifton_search` for specific financial figures and structured records. It c
 | SEC-filed fund reports, holdings, advisers, prospectuses, and exposure | [Funds](search/funds.md) |
 | Money market or ultra-short bond mutual fund share classes, yields, and ratings | [Mutual funds](search/mutual_funds.md) |
 | SEC filing dates, accession numbers, and document links | [SEC filing index](search/sec.md) |
-| Released fiscal balance-sheet figures and date-limited market capitalization or price-to-book snapshots | [Company fundamentals](search/company-fundamentals.md) |
+| Released fiscal balance-sheet figures and price-dated snapshots for market capitalization and price-to-book | [Company fundamentals](search/company-fundamentals.md) |
 | Adjusted margins reported in earnings materials | [Earnings metrics](search/earnings_metrics.md) |
 | Passages from the filing itself | [Retrieve](clifton_retrieve.md#edgar) |
 | Insider trades, positions, or planned sales reported on Forms 4 and 144 | [Insiders](search/insiders.md) |
@@ -92,7 +92,7 @@ Under this release, an explicit `as_of` outside the window returns 422 for fisca
 
 ## Metric index
 
-Selected metrics, fact codes, and released classification names. See the linked scope pages for all returned fields and for definitions where the last column is blank. The [company fundamentals reference](search/company-fundamentals.md#what-it-covers) also describes the broader catalog by category.
+This index covers fixed metric and fact keys, including the released stock classification names. The linked scope pages list every returned field. The [company fundamentals reference](search/company-fundamentals.md#what-it-covers) also describes the broader catalog by category.
 
 The fundamentals catalog uses `currency` for currency-denominated fields. `values` reports the unit for the returned figure, such as `USD`.
 
@@ -102,29 +102,29 @@ Company fundamentals price-to-book divides company market capitalization by pare
 
 | Metric or fact key | Scope and operations | Unit | Meaning and availability |
 | --- | --- | --- | --- |
-| `accrued_interest_per_100` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` |  |
-| `avg_yield_to_maturity` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `beta_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` |  |
-| `brokerage_commissions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `accrued_interest_per_100` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` | Coupon interest accrued through settlement per 100 units of face value. |
+| `avg_yield_to_maturity` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Portfolio average of the yields implied by bond prices and scheduled payments to maturity. |
+| `beta_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` | Sensitivity of fund returns to benchmark returns, estimated over three years. |
+| `brokerage_commissions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Amount the fund paid to brokers to execute trades. |
 | `cash_and_cash_equivalents` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` | Cash balances and highly liquid short-term investments readily convertible to cash. |
 | `close` | [`stocks`](search/stocks.md) · `scan` | `USD` | Closing price per share. Can be null even for the latest completed session. |
-| `closing_price` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd_per_share` |  |
-| `convexity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | — |  |
-| `coupon` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `annual_percentage_points` |  |
-| `current_yield` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` |  |
-| `daily_avg_net_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `daily_dividend_factor` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share_per_day` |  |
-| `daily_liquid_assets_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
-| `daily_liquid_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `days_to_maturity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `days` |  |
-| `direct_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `dirty_price_per_100` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` |  |
-| `distribution_per_share` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd_per_share` |  |
-| `distribution_per_share` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share` |  |
-| `distribution_yield` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `closing_price` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd_per_share` | Price of one fund share at the end of the reported trading session. |
+| `convexity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | — | Curvature of the price response to a change in yield. |
+| `coupon` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `annual_percentage_points` | Annual interest rate stated in the security terms. |
+| `current_yield` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` | Annual coupon income relative to the current price. |
+| `daily_avg_net_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Mean of the fund’s daily assets minus liabilities over the reported period. |
+| `daily_dividend_factor` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share_per_day` | Cash income attributable to one share for a single day. |
+| `daily_liquid_assets_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Percentage of assets meeting the money market fund’s daily liquidity criteria. |
+| `daily_liquid_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Dollar amount of assets meeting the money market fund’s daily liquidity criteria. |
+| `days_to_maturity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `days` | Days until the remaining principal is due. |
+| `direct_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Fund-level operating costs relative to net assets, excluding indirect costs of acquired funds. |
+| `dirty_price_per_100` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` | Quoted price plus accrued interest per 100 units of face value. |
+| `distribution_per_share` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd_per_share` | Cash paid to investors for each fund share for the reported distribution. |
+| `distribution_per_share` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share` | Cash paid to investors for each fund share for the reported distribution. |
+| `distribution_yield` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Fund distributions relative to its share price, using the sponsor’s published measure. |
 | `dividend_indicated_yield` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `pure` | Indicated annual distribution divided by the closing price. This is the same calculation and value as `eqy_dvd_yld_ind_net` in ETF market facts. |
-| `dv01_per_100_face` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` |  |
-| `effective_duration` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `years` |  |
+| `dv01_per_100_face` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` | Estimated price change per 100 units of face value for a one-basis-point move in yield. |
+| `effective_duration` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `years` | Estimated price sensitivity to a yield shift that allows cash flows to change, for instance because of prepayment options. |
 | `eqy_dvd_cash_net_next` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `USD/shares` | Declared cash distribution per share for the earliest future ex-date known as of the cutoff. |
 | `eqy_dvd_ind_amt` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `USD/shares` | Indicated annual distribution per share based on the latest regular payment and payment frequency. |
 | `eqy_dvd_yld_ind_net` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `pure` | Indicated annual distribution yield under the net convention. ETF market facts apply no net adjustment, so this equals `dividend_indicated_yield`. |
@@ -132,106 +132,106 @@ Company fundamentals price-to-book divides company market capitalization by pare
 | `fund_invest_advisor` | [`etf_funds`](search/etf_funds.md) · `sec_facts` | — | Investment adviser names. |
 | `fund_total_assets` | [`etf_funds`](search/etf_funds.md) · `sec_facts` | `USD` | Fund-level total assets in USD. |
 | `fund_typ` | [`etf_funds`](search/etf_funds.md) · `sec_facts` | — | Fund-type labels reported on Form N-CEN. |
-| `g_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` |  |
-| `gross_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `gross_expense_ratio` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
+| `g_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` | Difference between the bond’s yield and the government benchmark yield. |
+| `gross_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Operating expenses relative to fund assets before fee waivers and reimbursements. |
+| `gross_expense_ratio` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Operating expenses relative to fund assets before fee waivers and reimbursements. |
 | `gross_margin_adjusted` | [`earnings_metrics`](search/earnings_metrics.md) · `adjusted_margins` | `ratio` | Issuer-reported adjusted gross margin. |
-| `gross_redemptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `gross_subscriptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `i_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` |  |
-| `industry_group_name` | [`stocks`](search/stocks.md) · `scan`, `scan_field_values` | — | Group of related industries within the sector. |
-| `industry_name` | [`stocks`](search/stocks.md) · `scan`, `scan_field_values` | — | Industry classification within the group. |
+| `gross_redemptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Gross daily share redemptions reported on Form N-MFP3, in US dollars. |
+| `gross_subscriptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Gross daily share subscriptions reported on Form N-MFP3, in US dollars. |
+| `i_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` | Difference between the bond’s yield and the interpolated swap yield at the same maturity. |
+| `industry_group_name` | [`stocks`](search/stocks.md) · `scan`, `scan_field_values` | — | Group of related industries within the sector. Returned as a text label. |
+| `industry_name` | [`stocks`](search/stocks.md) · `scan`, `scan_field_values` | — | Industry classification within the group. Returned as a text label. |
 | `is_adj_operating_margin` | [`earnings_metrics`](search/earnings_metrics.md) · `adjusted_margins` | `ratio` | Issuer-reported adjusted operating margin. |
-| `leverage_factor` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` |  |
-| `macaulay_duration` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `years` |  |
-| `management_fee_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
+| `leverage_factor` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` | Multiple of the benchmark exposure targeted by a leveraged or inverse fund. |
+| `macaulay_duration` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `years` | Average time to receive payments, weighted by their present value. |
+| `management_fee_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Adviser compensation expressed as a percentage of the fund’s asset base. |
 | `market_cap` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` | Market value of the company’s outstanding shares. |
-| `market_price_per_share` | [`funds`](search/funds.md) · `metrics` | `usd_per_share` |  |
-| `market_price_total_return_10y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `market_price_total_return_1y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `market_price_total_return_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `market_price_total_return_5y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `market_price_total_return_since_inception` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `market_price_total_return_ytd` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `median_bid_ask_spread` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `modified_duration` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `years` |  |
-| `monthly_avg_net_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `nav_per_share` | [`funds`](search/funds.md) · `metrics` | `usd_per_share` |  |
-| `nav_total_return_10y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `nav_total_return_1y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `nav_total_return_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `nav_total_return_5y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `nav_total_return_since_inception` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `nav_total_return_ytd` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `nav` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd_per_share` |  |
-| `nav` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share` |  |
-| `net_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `net_assets` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd` |  |
-| `net_assets` | [`funds`](search/funds.md) · `reports` | `USD` |  |
-| `net_assets` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd` |  |
-| `net_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `net_expense_ratio` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
-| `net_operating_expenses_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
-| `number_of_holdings` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `count` |  |
-| `oas` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` |  |
-| `ounces_in_trust` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `troy_ounces` |  |
+| `market_price_per_share` | [`funds`](search/funds.md) · `metrics` | `usd_per_share` | Price of one fund share at the end of the reported trading session. |
+| `market_price_total_return_10y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using traded share price over ten years. |
+| `market_price_total_return_1y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using traded share price over one year. |
+| `market_price_total_return_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using traded share price over three years. |
+| `market_price_total_return_5y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using traded share price over five years. |
+| `market_price_total_return_since_inception` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using traded share price over the period since the fund launched. |
+| `market_price_total_return_ytd` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using traded share price over the year to date. |
+| `median_bid_ask_spread` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Median quoted gap between buying and selling prices, expressed relative to the quote midpoint. |
+| `modified_duration` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `years` | Approximate percentage price sensitivity to a change in yield. |
+| `monthly_avg_net_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Mean of the fund’s net asset observations over the reported month. |
+| `nav_per_share` | [`funds`](search/funds.md) · `metrics` | `usd_per_share` | Net asset value per share, calculated from assets minus liabilities divided by shares outstanding. |
+| `nav_total_return_10y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using net asset value over ten years. |
+| `nav_total_return_1y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using net asset value over one year. |
+| `nav_total_return_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using net asset value over three years. |
+| `nav_total_return_5y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using net asset value over five years. |
+| `nav_total_return_since_inception` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using net asset value over the period since the fund launched. |
+| `nav_total_return_ytd` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Return including distributions, measured using net asset value over the year to date. |
+| `nav` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd_per_share` | Net asset value per share, calculated from assets minus liabilities divided by shares outstanding. |
+| `nav` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share` | Net asset value per share, calculated from assets minus liabilities divided by shares outstanding. |
+| `net_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Fund assets remaining after deducting liabilities. |
+| `net_assets` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd` | Fund assets remaining after deducting liabilities. |
+| `net_assets` | [`funds`](search/funds.md) · `reports` | `USD` | Fund assets remaining after deducting liabilities. |
+| `net_assets` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd` | Fund assets remaining after deducting liabilities. |
+| `net_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Operating expenses relative to fund assets after applicable waivers and reimbursements. |
+| `net_expense_ratio` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Operating expenses relative to fund assets after applicable waivers and reimbursements. |
+| `net_operating_expenses_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Operating expenses relative to fund assets after applicable waivers and reimbursements. |
+| `number_of_holdings` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `count` | Count of positions included in the fund’s portfolio snapshot. |
+| `oas` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` | Option-adjusted spread over a benchmark curve after accounting for embedded options such as calls. |
+| `ounces_in_trust` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `troy_ounces` | Quantity of metal held for the fund or trust, measured in troy ounces. |
 | `pb_ratio` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `pure` | Market capitalization divided by parent stockholders’ equity. |
-| `pb_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` |  |
-| `pe_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` |  |
-| `premium_discount` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `price_buy` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `per_100_face` |  |
-| `price_change_pct` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `percent` |  |
-| `price_change` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` |  |
-| `price_close` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `per_100_face` |  |
-| `price_midday` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `per_100_face` |  |
-| `price` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `per_100_face` |  |
-| `principal_transactions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `prospectus_total_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `realized_gain_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `redemptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `reinvestments_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `sales_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `sec_yield_30d_effective` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
-| `sec_yield_30d_unsubsidized` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `sec_yield_30d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
-| `sec_yield_30d` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `sec_yield_30d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
-| `sec_yield_7d_effective` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
-| `sec_yield_7d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
-| `sec_yield_7d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
-| `sector_name` | [`stocks`](search/stocks.md) · `scan`, `scan_field_values` | — | Broadest industry classification assigned to the company. |
-| `securities_lending_income_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `seven_day_gross_yield_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
-| `seven_day_net_yield_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
-| `shadow_nav` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share` |  |
-| `shares_outstanding` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `shares` |  |
-| `shares_outstanding` | [`funds`](search/funds.md) · `metrics` | `shares` |  |
-| `shares_outstanding` | [`funds`](search/funds.md) · `reports` | `shares` |  |
-| `standard_deviation_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `pb_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` | Portfolio valuation multiple comparing equity market prices with accounting book value. |
+| `pe_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` | Portfolio valuation multiple comparing equity market prices with earnings. |
+| `premium_discount` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Difference between the traded share price and net asset value per share, relative to net asset value. |
+| `price_buy` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `per_100_face` | Treasury buy-side quote per 100 units of face value. |
+| `price_change_pct` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `percent` | Percentage change from an earlier price, by lookback window. |
+| `price_change` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` | Change from an earlier price per 100 units of face value, by lookback window. |
+| `price_close` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `per_100_face` | End-of-day quote per 100 units of face value. |
+| `price_midday` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `per_100_face` | Midday quote per 100 units of face value. |
+| `price` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `per_100_face` | Observed municipal bond quote per 100 units of face value. |
+| `principal_transactions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Amount of trades in which a dealer acted as counterparty for its own account. |
+| `prospectus_total_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Total annual fund operating costs relative to net assets as disclosed in the prospectus fee table. |
+| `realized_gain_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Net gains or losses recognized on positions closed during the reporting period. |
+| `redemptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Monthly share redemptions reported on Form N-PORT, in US dollars. |
+| `reinvestments_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Cash distributions used to acquire additional shares during the period. |
+| `sales_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Monthly share sales reported on Form N-PORT, in US dollars. |
+| `sec_yield_30d_effective` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Compounded annualized yield based on the disclosed 30-day income period. |
+| `sec_yield_30d_unsubsidized` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Standardized 30-day SEC yield calculated before fee waivers and expense reimbursements. |
+| `sec_yield_30d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Standardized 30-day SEC yield calculated before fee waivers and expense reimbursements. |
+| `sec_yield_30d` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Standardized SEC yield that annualizes net investment income over the preceding 30 days. |
+| `sec_yield_30d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Standardized SEC yield that annualizes net investment income over the preceding 30 days. |
+| `sec_yield_7d_effective` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Seven-day net investment income expressed as a compounded annual rate. |
+| `sec_yield_7d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Annualized seven-day yield before applying fee waivers and expense reimbursements. |
+| `sec_yield_7d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Annualized investment income over seven days after expenses, using the disclosed fund yield. |
+| `sector_name` | [`stocks`](search/stocks.md) · `scan`, `scan_field_values` | — | Broadest industry classification assigned to the company. Returned as a text label. |
+| `securities_lending_income_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Amount earned from temporarily lending portfolio securities. |
+| `seven_day_gross_yield_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Annualized income over seven days before fund operating expenses. |
+| `seven_day_net_yield_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Annualized investment income over seven days after expenses, using the disclosed fund yield. |
+| `shadow_nav` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share` | Market-based assets minus liabilities per share, used to compare with a stable dealing price. |
+| `shares_outstanding` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `shares` | Number of fund shares issued and held by investors as of the observation date. |
+| `shares_outstanding` | [`funds`](search/funds.md) · `metrics` | `shares` | Number of fund shares issued and held by investors as of the observation date. |
+| `shares_outstanding` | [`funds`](search/funds.md) · `reports` | `shares` | Number of fund shares issued and held by investors as of the observation date. |
+| `standard_deviation_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Dispersion of fund returns over the trailing three-year period. |
 | `stockholders_equity` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` | Net assets attributable to shareholders of the parent company. |
 | `total_assets` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` | Carrying value of all recognized resources at period end. |
-| `total_assets` | [`funds`](search/funds.md) · `reports` | `USD` |  |
+| `total_assets` | [`funds`](search/funds.md) · `reports` | `USD` | Value of the fund’s reported assets before subtracting liabilities. |
 | `total_current_assets` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` | Assets expected to turn into cash or be used within a year or the operating cycle. |
 | `total_current_liabilities` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` | Obligations due within a year or the operating cycle. |
-| `total_return_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
-| `trailing_yield_12m` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
-| `unrealized_appreciation_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `wal_days` | [`funds`](search/funds.md) · `reports` | `days` |  |
-| `wal_days` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `days` |  |
-| `wam_days` | [`funds`](search/funds.md) · `reports` | `days` |  |
-| `wam_days` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `days` |  |
-| `wam_years` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `years` |  |
-| `weekly_liquid_assets_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
-| `weekly_liquid_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
-| `yield_30d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
-| `yield_30d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
-| `yield_change_bp` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `basis_points` |  |
-| `yield_to_maturity` | [`etf_funds`](search/etf_funds.md) · `holdings` | `fraction` |  |
-| `yield_to_maturity` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `annual_percentage_points` |  |
-| `yield_to_maturity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` |  |
-| `yield_to_worst` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `annual_percentage_points` |  |
-| `yield_to_worst` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` |  |
-| `z_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` |  |
+| `total_return_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Change in investment value, including distributions, expressed as a percentage. |
+| `trailing_yield_12m` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Distributions over the prior 12 months relative to the applicable share value. |
+| `unrealized_appreciation_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Change in the value of positions still held, before disposal. |
+| `wal_days` | [`funds`](search/funds.md) · `reports` | `days` | Weighted average life, using time until final principal repayment for the portfolio positions. |
+| `wal_days` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `days` | Weighted average life, using time until final principal repayment for the portfolio positions. |
+| `wam_days` | [`funds`](search/funds.md) · `reports` | `days` | Weighted average maturity, using eligible interest-rate reset dates for some floating-rate holdings. |
+| `wam_days` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `days` | Weighted average maturity, using eligible interest-rate reset dates for some floating-rate holdings. |
+| `wam_years` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `years` | Weighted average maturity, using eligible interest-rate reset dates for some floating-rate holdings. |
+| `weekly_liquid_assets_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Percentage of assets meeting the money market fund’s weekly liquidity criteria. |
+| `weekly_liquid_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Dollar amount of assets meeting the money market fund’s weekly liquidity criteria. |
+| `yield_30d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Sponsor-reported 30-day yield before expense reimbursements or fee waivers. |
+| `yield_30d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Sponsor-reported yield based on the preceding 30 days. |
+| `yield_change_bp` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `basis_points` | Change from an earlier yield in basis points, by lookback window. |
+| `yield_to_maturity` | [`etf_funds`](search/etf_funds.md) · `holdings` | `fraction` | Yield assuming scheduled payments continue to maturity. |
+| `yield_to_maturity` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `annual_percentage_points` | Yield assuming scheduled payments continue to maturity. |
+| `yield_to_maturity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` | Yield assuming scheduled payments continue to maturity. |
+| `yield_to_worst` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `annual_percentage_points` | Lowest yield among the modeled redemption outcomes. |
+| `yield_to_worst` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` | Lowest yield among the modeled redemption outcomes. |
+| `z_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` | Constant spread added to the benchmark zero-coupon curve to match the bond’s price. |
 
 ## How to call it
 
@@ -243,7 +243,7 @@ Pass one argument, `request_json`, containing the serialized JSON body as a stri
 
 Set `scope` and `version` from that entry at the root. Add the fields defined by `entry.request` inside `request`.
 
-Use the exact case of scope names and use the same tool for discovery and data. Send only documented fields for the chosen operation. Data success has a 2xx status and no discovery flag. See [connection and authentication](../API.md#authentication).
+Use the exact case of scope names and use the same tool for discovery and data. Send only documented fields for the chosen operation. A successful data call has `isError: false`, a 2xx status, and no discovery flag. See [connection and authentication](../API.md#authentication).
 
 ## Worked examples
 
@@ -302,7 +302,7 @@ Search is free of usage charges and subject to rate limits.
 
 ### Pagination
 
-The public cap on `page_size` is 100, with lower limits on some operations. See the request table for what the operation counts. Read `pagination.next_cursor` when the `pagination` object is present. If the object is absent or null, read top-level `next_cursor` if supplied. The standard page envelope provides both forms with the same value. Pass a non-null token unchanged as `request.cursor` with the same request settings. A null or absent token marks the end. Where supported, `max_results` caps the total across pages. History operations can use `start_date`, `end_date`, and `ticks` as shown in each scope reference. Use live discovery for the exact controls of your operation.
+The public cap on `page_size` is 100, with lower limits on some operations. See the request table for what the operation counts. Read `pagination.next_cursor` when the `pagination` object is present. If the object is absent or null, read top-level `next_cursor` if supplied. The standard page envelope provides both forms with the same value. Pass a non-null token unchanged as `request.cursor` with the same request settings. For cursor-based continuation, a null or absent token marks the end. [`treasury/analytics_dates`](search/treasury.md#analytics_dates-v1) also supports date-based continuation via `next_after`. Where supported, `max_results` caps the total across pages. History operations can use `start_date`, `end_date`, and `ticks` as shown in each scope reference. Use live discovery for the exact controls of your operation.
 
 - **Entity lookup.** Pass its continuation token unchanged in `request.cursor`. Keep the query or identifiers, matching mode, and date and binding filters the same.
 - **Company fundamentals.** `values` keeps only records inside the release window, so a page may contain few or zero rows even when there is a continuation token. A changed release can invalidate a `catalog` cursor. If it returns 422 with `error.kind` set to `invalid_input` and `error.field` set to `request.cursor`, restart without a cursor.
@@ -345,7 +345,7 @@ The public cap on `page_size` is 100, with lower limits on some operations. See 
 Use `structuredContent.http_status` and parse `structuredContent.response_json`. If your host only shows content blocks, the first contains the body and the second gives status metadata.
 
 - **Discovery.** A successful probe has `isError: false` and reports `http_status: 422` and `discovery: true` in the tool result's `structuredContent`. In the parsed `response_json`, read `error.scopes` for scopes or choose an operation from `error.schemas` entries. Rely on those entries even when `error.operations` is absent.
-- **Data.** A successful data call has a 2xx status, a complete response body, and no discovery flag. A validation error has `isError: true` and omits `discovery`, even if its body includes discovery help.
+- **Data.** A successful data call has `isError: false`, a 2xx status, a complete response body, and no discovery flag. A validation error has `isError: true` and omits `discovery`, even if its body includes discovery help.
 
 Public errors have an `error` object with `kind` and `message`, and usually a `request_id` at the root. Errors may include `error.field` or up to 50 entries in `error.errors`. If there are more, `error.errors_truncated` is true. MCP delivery errors have `isError: true`. Parse the first content block for `error.code` and `error.message`.
 
@@ -353,7 +353,7 @@ Public errors have an `error` object with `kind` and `message`, and usually a `r
 | --- | --- | --- |
 | 401 | `unauthorized` | Check the credentials used to connect. |
 | 403 | `not_allowed` | Check organization eligibility and operation access. |
-| 409 | `conflict` | For a stock scan with a stale data snapshot, start again without a cursor. |
+| 409 | `conflict` | The data behind a stock scan or history cursor changed. Start again without a cursor. |
 | 413 | `invalid_input` | Reduce the request size or narrow the query to fit the service limits. |
 | 415 | `invalid_input` | When calling the underlying HTTP API, use `Content-Type: application/json`. |
 | 422 | `invalid_input` | For a data call, check the indicated fields and the live schema. Unsupported selectors, including fields outside the current release, can cause this error. |

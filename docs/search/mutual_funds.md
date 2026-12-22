@@ -834,9 +834,9 @@ Applies to `latest_metrics`, `metric_history`, and `history_metrics` v1 and v2.
 | `nav` | Net asset value per share, calculated from assets minus liabilities divided by shares outstanding. | `usd_per_share` |
 | `net_assets` | Fund assets remaining after deducting liabilities. | `usd` |
 | `net_expense_ratio` | Operating expenses relative to fund assets after applicable waivers and reimbursements. | `fraction` |
-| `sec_yield_30d` | Standardized annualized yield from net investment income over the preceding 30 days. | `fraction` |
+| `sec_yield_30d` | Standardized SEC yield that annualizes net investment income over the preceding 30 days. | `fraction` |
 | `sec_yield_30d_effective` | Compounded annualized yield based on the disclosed 30-day income period. | `fraction` |
-| `sec_yield_30d_unsubsidized` | Standardized annualized yield over 30 days before applying fee waivers and expense reimbursements. | `fraction` |
+| `sec_yield_30d_unsubsidized` | Standardized 30-day SEC yield calculated before fee waivers and expense reimbursements. | `fraction` |
 | `sec_yield_7d` | Annualized investment income over seven days after expenses, using the disclosed fund yield. | `fraction` |
 | `sec_yield_7d_effective` | Seven-day net investment income expressed as a compounded annual rate. | `fraction` |
 | `sec_yield_7d_unsubsidized` | Annualized seven-day yield before applying fee waivers and expense reimbursements. | `fraction` |
