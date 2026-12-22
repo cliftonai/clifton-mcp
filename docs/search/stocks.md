@@ -20,7 +20,7 @@ Use [companies](companies.md) for company directory rows or [entities](entities.
 | `reference` | [v1](#reference-v1) | Look up listing attributes using trading `symbols`, composite FIGIs in `instrument_ids`, or the listing name. |
 | `scan` | [v1](#scan-v1) | Screen US-listed companies with `filter_by` or return `data_fields` for specified `tickers`. |
 | `scan_field_values` | [v1](#scan_field_values-v1) | List observed labels for a released classification `field`. |
-| `scan_fields` | [v1](#scan_fields-v1) | List field definitions and their output, filter, and sort capabilities, including date-restricted definitions. |
+| `scan_fields` | [v1](#scan_fields-v1) | List scan field definitions with their output, filter, and sort capabilities. Some listed definitions can be unavailable for the latest session; the stocks reference lists the fields you can use. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
 
