@@ -16,7 +16,7 @@ As of 2026-12-21, every organization gets these 10 released fields. The window f
 
 - Fiscal figures in `company-fundamentals/values`: `total_assets`, `total_current_assets`, `total_current_liabilities`, `cash_and_cash_equivalents`, `stockholders_equity`.
 - Price-dated snapshots in `company-fundamentals/values`: `market_cap`, `pb_ratio`.
-- Current names in stock scans: `industry_group_name`, `industry_name`, `sector_name`. A fundamentals `values` request for these names returns 422.
+- Current names in stock scans: `industry_group_name`, `industry_name`, `sector_name`. Under this release, both fundamentals `catalog` and `values` return 422 when asked for these names.
 
 Only accounts with full fundamentals access can use the broader catalog of 335 reported measures, plus calculated ratios. The reported measures cover balance sheet (64), banks (9), cash flow (69), cover page and identity (19), debt detail (28), equity changes and comprehensive income (22), income statement (88), insurers (6), REITs (5), segments (5), shares, dividends and leases (20). The release can change. Call [`catalog`](#catalog-v1) to see the financial fields and fiscal periods for your account.
 
@@ -156,7 +156,7 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 | `last_n_quarters` | integer or null | No | 1–40 | Most recent fiscal quarters per company as of the cutoff, including Q4. May accompany last_n_years. Omit fiscal_years and fiscal_periods. |
 | `last_n_years` | integer or null | No | 1–10 | Most recent completed fiscal years per company as of the cutoff, as FY records. May accompany last_n_quarters. Omit fiscal_years and fiscal_periods. |
 | `as_of` | string or null | No | YYYY-MM-DD | Cut off filings and prices at this date. Defaults to the earlier of today in US Eastern time and the release end. An explicit cutoff after 2026-12-14 returns 422 for fiscal figures and snapshots. Omit the cutoff or use an in-window date on or before 2026-12-14. |
-| `latest_shares` | boolean | No | Default `false` | Use the latest available share count for calculations that support it. Keep false for the fields available to every organization. |
+| `latest_shares` | boolean | No | Default `false` | For supported share-count fields, return current counts without fiscal labels. Other requested fields retain their usual periods. Keep `false` for the fields available to every organization. |
 | `ciks` | array of integers or null | No | 1–10 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). |
 | `tickers` | array of strings or null | No | 1–10 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. |
 
@@ -230,18 +230,18 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 
 After the window ends, omitting `as_of` defaults to the release end (2026-12-14 for this release). The service keeps only in-window values, so pages can contain fewer rows or be empty. Under this release, an explicit `as_of` after 2026-12-14 returns 422 for fiscal figures and price snapshots. Omit it or use an in-window date on or before 2026-12-14. The released set and window can change. Call `catalog` to check the current financial fields and periods for your account.
 
-| Field | Meaning | Released periods | Unit |
-| --- | --- | --- | --- |
-| `total_assets` | Carrying value of all recognized resources at period end | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` |
-| `total_current_assets` | Assets expected to turn into cash or be used within a year or the operating cycle | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` |
-| `total_current_liabilities` | Obligations due within a year or the operating cycle | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` |
-| `cash_and_cash_equivalents` | Cash balances and highly liquid short-term investments readily convertible to cash | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` |
-| `stockholders_equity` | Net assets attributable to shareholders of the parent company | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` |
-| `market_cap` | Market value of the company’s outstanding shares | `snapshot` | `currency` |
-| `pb_ratio` | Market capitalization divided by parent stockholders’ equity | `snapshot` | `pure` |
-| `industry_name` | Industry classification within the group | `current` | — |
-| `sector_name` | Broadest industry classification assigned to the company | `current` | — |
-| `industry_group_name` | Group of related industries within the sector | `current` | — |
+| Field | Meaning | Released periods | Unit | Operations |
+| --- | --- | --- | --- | --- |
+| `total_assets` | Carrying value of all recognized resources at period end | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` | `catalog`, `values` |
+| `total_current_assets` | Assets expected to turn into cash or be used within a year or the operating cycle | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` | `catalog`, `values` |
+| `total_current_liabilities` | Obligations due within a year or the operating cycle | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` | `catalog`, `values` |
+| `cash_and_cash_equivalents` | Cash balances and highly liquid short-term investments readily convertible to cash | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` | `catalog`, `values` |
+| `stockholders_equity` | Net assets attributable to shareholders of the parent company | `FY`, `Q1`, `Q2`, `Q3`, `Q4` | `currency` | `catalog`, `values` |
+| `market_cap` | Market value of the company’s outstanding shares | `snapshot` | `currency` | `catalog`, `values` |
+| `pb_ratio` | Market capitalization divided by parent stockholders’ equity | `snapshot` | `pure` | `catalog`, `values` |
+| `industry_name` | Industry classification within the group | `current` | — | `scan`, [`scan_fields`](stocks.md#scan_fields-v1) |
+| `sector_name` | Broadest industry classification assigned to the company | `current` | — | `scan`, [`scan_fields`](stocks.md#scan_fields-v1) |
+| `industry_group_name` | Group of related industries within the sector | `current` | — | `scan`, [`scan_fields`](stocks.md#scan_fields-v1) |
 
 ## Worked examples
 

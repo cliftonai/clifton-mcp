@@ -82,7 +82,7 @@ As of 2026-12-21, every organization gets these 10 released fields. The window f
 
 - Fiscal figures in `company-fundamentals/values`: `total_assets`, `total_current_assets`, `total_current_liabilities`, `cash_and_cash_equivalents`, `stockholders_equity`.
 - Price-dated snapshots in `company-fundamentals/values`: `market_cap`, `pb_ratio`.
-- Current names in stock scans: `industry_group_name`, `industry_name`, `sector_name`. A fundamentals `values` request for these names returns 422.
+- Current names in stock scans: `industry_group_name`, `industry_name`, `sector_name`. Under this release, both fundamentals `catalog` and `values` return 422 when asked for these names.
 
 Only accounts with full fundamentals access can use the broader catalog of 335 reported measures, plus calculated ratios. The reported measures cover balance sheet (64), banks (9), cash flow (69), cover page and identity (19), debt detail (28), equity changes and comprehensive income (22), income statement (88), insurers (6), REITs (5), segments (5), shares, dividends and leases (20). The release can change. Call [`catalog`](search/company-fundamentals.md#catalog-v1) to see the financial fields and fiscal periods for your account.
 
@@ -208,12 +208,15 @@ Company fundamentals price-to-book divides company market capitalization by pare
 | `standard_deviation_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
 | `stockholders_equity` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` |  |
 | `total_assets` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` |  |
+| `total_assets` | [`funds`](search/funds.md) · `reports` | `USD` |  |
 | `total_current_assets` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` |  |
 | `total_current_liabilities` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` |  |
 | `total_return_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
 | `trailing_yield_12m` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
 | `unrealized_appreciation_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `wal_days` | [`funds`](search/funds.md) · `reports` | `days` |  |
 | `wal_days` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `days` |  |
+| `wam_days` | [`funds`](search/funds.md) · `reports` | `days` |  |
 | `wam_days` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `days` |  |
 | `wam_years` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `years` |  |
 | `weekly_liquid_assets_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
@@ -221,6 +224,7 @@ Company fundamentals price-to-book divides company market capitalization by pare
 | `yield_30d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
 | `yield_30d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
 | `yield_change_bp` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `basis_points` |  |
+| `yield_to_maturity` | [`etf_funds`](search/etf_funds.md) · `holdings` | `fraction` |  |
 | `yield_to_maturity` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `annual_percentage_points` |  |
 | `yield_to_maturity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` |  |
 | `yield_to_worst` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `annual_percentage_points` |  |

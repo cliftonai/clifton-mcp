@@ -175,7 +175,7 @@ Send issuer, reporting-owner, and seller CIKs as JSON integers.
 | `trades[].line_no` | Line number of the item in its filing or report. |
 | `trades[].nature_of_ownership` | Filer’s description of how the security is held. |
 | `trades[].price` | Reported transaction amount per share, when supplied. |
-| `trades[].price_flag` | Set when the price is not trusted. Value_usd is then empty. |
+| `trades[].price_flag` | Set when the price is unreliable. `value_usd` is then null. |
 | `trades[].reference` | Public citation link when available. |
 | `trades[].reporters` | Reporting persons associated with the Form 4 transaction. |
 | `trades[].reporters[].cik` | SEC Central Index Key. |

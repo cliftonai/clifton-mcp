@@ -127,7 +127,7 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `lines[].ticker` | Trading symbol of the company or fund share class to which the row applies. |
 | `lines[].weight` | Share of the stated weight basis, as a fraction. Derivative holdings use their market value for market-value weights. |
 | `lines[].weight_basis` | Denominator used for the allocation, such as market value or net assets. The basis may be unstated. |
-| `lines[].yield_to_maturity` | Yield assuming scheduled payments continue to maturity. |
+| `lines[].yield_to_maturity` | Yield assuming scheduled payments continue to maturity, expressed as a fraction. |
 
 [Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
@@ -237,11 +237,11 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | --- | --- |
 | `facts` | Reported or derived ETF observations for the requested codes. |
 | `facts[].accession_number` | SEC accession number for the filing. |
-| `facts[].amount` | Fund-level total assets in USD, distinct from net assets. |
+| `facts[].amount` | USD total assets for `fund_total_assets`, distinct from net assets. Null for name-based facts. |
 | `facts[].as_of_date` | Date to which the reported fund observation applies. |
-| `facts[].field` | Field key selected by the request or represented by the record. |
-| `facts[].names` | Display names keyed by the requested fact codes. |
-| `facts[].not_applicable_reason` | Explanation of why the calculation does not apply to the fund or observation. |
+| `facts[].field` | Fact code for this row. Match it to the code you requested. |
+| `facts[].names` | Array of strings or null. Read this for `fund_invest_advisor` (adviser names) or `fund_typ` (fund-type labels). |
+| `facts[].not_applicable_reason` | Explanation supplied when an adviser fact does not apply. |
 | `facts[].reference` | Public citation link when available. |
 | `facts[].reg_cik` | SEC Central Index Key for the fund’s registrant. |
 | `facts[].series_id` | SEC identifier for the investment series to which the share class belongs. |

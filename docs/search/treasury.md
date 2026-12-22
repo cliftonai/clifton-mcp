@@ -27,6 +27,8 @@ Request paths are relative to `request`. Returns paths are relative to the respo
 
 Prefer v2 for prices paired with analytics. It requires an explicit price basis. Use v1 for price-only data.
 
+In an analytics record, `comparison_dates["1m"]` gives the comparison date for `price_change["1m"]`, `price_change_pct["1m"]`, and `yield_change_bp["1m"]`.
+
 This scope also accepts the alias `treasury-bonds`.
 
 #### `analytics` (v1)
@@ -72,7 +74,7 @@ This scope also accepts the alias `treasury-bonds`.
 | `analytics[].buy_sell_price_difference` | Difference between the buy and sell price observations. |
 | `analytics[].calculation_version` | Method version used to produce the analytics. |
 | `analytics[].comparison_dates` | Price dates used for the different lookback windows. |
-| `analytics[].comparison_dates.*` | Entry keyed by the corresponding field or dimension name. |
+| `analytics[].comparison_dates.*` | Date of the comparison price for this lookback window, or null when no price comparison is available. |
 | `analytics[].convexity` | Curvature of the price response to a change in yield. |
 | `analytics[].coupon_payment_per_100` | Scheduled coupon amount per 100 units of face value. |
 | `analytics[].current_yield` | Annual coupon income relative to the current price. |
@@ -88,16 +90,16 @@ This scope also accepts the alias `treasury-bonds`.
 | `analytics[].previous_coupon_date` | Scheduled interest payment immediately before or on the pricing settlement date. |
 | `analytics[].price_basis` | Observation basis selected for the price. |
 | `analytics[].price_change` | Price change by lookback window. |
-| `analytics[].price_change.*` | Entry keyed by the corresponding field or dimension name. |
+| `analytics[].price_change.*` | Change from the comparison price per 100 of face value for this lookback window. |
 | `analytics[].price_change_pct` | Percentage price change by lookback window. |
-| `analytics[].price_change_pct.*` | Entry keyed by the corresponding field or dimension name. |
+| `analytics[].price_change_pct.*` | Percentage change from the comparison price for this lookback window. |
 | `analytics[].price_date` | Trading or valuation day of the underlying quote. |
 | `analytics[].principal_factor` | Fraction of original principal still outstanding. |
 | `analytics[].reference` | Public citation link when available. |
 | `analytics[].remaining_coupon_count` | Number of scheduled coupon payments left. |
 | `analytics[].settlement_date` | Settlement day used to compute accrued interest and remaining cash flows. |
 | `analytics[].yield_change_bp` | Change in yield in basis points by lookback window. |
-| `analytics[].yield_change_bp.*` | Entry keyed by the corresponding field or dimension name. |
+| `analytics[].yield_change_bp.*` | Change from the comparison yield in basis points for this lookback window. |
 | `analytics[].yield_to_maturity` | Yield assuming scheduled payments continue to maturity. |
 | `analytics[].yield_to_worst` | Lowest yield among the modeled redemption outcomes. |
 | `calculation_version` | Method version used to produce the analytics. |
@@ -177,7 +179,7 @@ This scope also accepts the alias `treasury-bonds`.
 | `records[].buy_sell_price_difference` | Difference between the buy and sell price observations. |
 | `records[].calculation_version` | Method version used to produce the analytics. |
 | `records[].comparison_dates` | Price dates used for the different lookback windows. |
-| `records[].comparison_dates.*` | Entry keyed by the corresponding field or dimension name. |
+| `records[].comparison_dates.*` | Date of the comparison price for this lookback window, or null when no price comparison is available. |
 | `records[].convexity` | Curvature of the price response to a change in yield. |
 | `records[].coupon_payment_per_100` | Scheduled coupon amount per 100 units of face value. |
 | `records[].current_yield` | Annual coupon income relative to the current price. |
@@ -193,16 +195,16 @@ This scope also accepts the alias `treasury-bonds`.
 | `records[].previous_coupon_date` | Scheduled interest payment immediately before or on the pricing settlement date. |
 | `records[].price_basis` | Observation basis selected for the price. |
 | `records[].price_change` | Price change by lookback window. |
-| `records[].price_change.*` | Entry keyed by the corresponding field or dimension name. |
+| `records[].price_change.*` | Change from the comparison price per 100 of face value for this lookback window. |
 | `records[].price_change_pct` | Percentage price change by lookback window. |
-| `records[].price_change_pct.*` | Entry keyed by the corresponding field or dimension name. |
+| `records[].price_change_pct.*` | Percentage change from the comparison price for this lookback window. |
 | `records[].price_date` | Trading or valuation day of the underlying quote. |
 | `records[].principal_factor` | Fraction of original principal still outstanding. |
 | `records[].reference` | Public citation link when available. |
 | `records[].remaining_coupon_count` | Number of scheduled coupon payments left. |
 | `records[].settlement_date` | Settlement day used to compute accrued interest and remaining cash flows. |
 | `records[].yield_change_bp` | Change in yield in basis points by lookback window. |
-| `records[].yield_change_bp.*` | Entry keyed by the corresponding field or dimension name. |
+| `records[].yield_change_bp.*` | Change from the comparison yield in basis points for this lookback window. |
 | `records[].yield_to_maturity` | Yield assuming scheduled payments continue to maturity. |
 | `records[].yield_to_worst` | Lowest yield among the modeled redemption outcomes. |
 | `series` | Observation series and their coverage or selection metadata. |
@@ -370,7 +372,7 @@ This scope also accepts the alias `treasury-bonds`.
 | `records[].analytics.buy_sell_price_difference` | Difference between the buy and sell price observations. |
 | `records[].analytics.calculation_version` | Method version used to produce the analytics. |
 | `records[].analytics.comparison_dates` | Price dates used for the different lookback windows. |
-| `records[].analytics.comparison_dates.*` | Entry keyed by the corresponding field or dimension name. |
+| `records[].analytics.comparison_dates.*` | Date of the comparison price for this lookback window, or null when no price comparison is available. |
 | `records[].analytics.convexity` | Curvature of the price response to a change in yield. |
 | `records[].analytics.coupon_payment_per_100` | Scheduled coupon amount per 100 units of face value. |
 | `records[].analytics.current_yield` | Annual coupon income relative to the current price. |
@@ -386,16 +388,16 @@ This scope also accepts the alias `treasury-bonds`.
 | `records[].analytics.previous_coupon_date` | Scheduled interest payment immediately before or on the pricing settlement date. |
 | `records[].analytics.price_basis` | Observation basis selected for the price. |
 | `records[].analytics.price_change` | Price change by lookback window. |
-| `records[].analytics.price_change.*` | Entry keyed by the corresponding field or dimension name. |
+| `records[].analytics.price_change.*` | Change from the comparison price per 100 of face value for this lookback window. |
 | `records[].analytics.price_change_pct` | Percentage price change by lookback window. |
-| `records[].analytics.price_change_pct.*` | Entry keyed by the corresponding field or dimension name. |
+| `records[].analytics.price_change_pct.*` | Percentage change from the comparison price for this lookback window. |
 | `records[].analytics.price_date` | Trading or valuation day of the underlying quote. |
 | `records[].analytics.principal_factor` | Fraction of original principal still outstanding. |
 | `records[].analytics.reference` | Public citation link when available. |
 | `records[].analytics.remaining_coupon_count` | Number of scheduled coupon payments left. |
 | `records[].analytics.settlement_date` | Settlement day used to compute accrued interest and remaining cash flows. |
 | `records[].analytics.yield_change_bp` | Change in yield in basis points by lookback window. |
-| `records[].analytics.yield_change_bp.*` | Entry keyed by the corresponding field or dimension name. |
+| `records[].analytics.yield_change_bp.*` | Change from the comparison yield in basis points for this lookback window. |
 | `records[].analytics.yield_to_maturity` | Yield assuming scheduled payments continue to maturity. |
 | `records[].analytics.yield_to_worst` | Lowest yield among the modeled redemption outcomes. |
 | `records[].call_date` | Day on which the issuer can redeem the debt before maturity. |
@@ -628,7 +630,7 @@ This scope also accepts the alias `treasury-bonds`.
 | `prices[].analytics.buy_sell_price_difference` | Difference between the buy and sell price observations. |
 | `prices[].analytics.calculation_version` | Method version used to produce the analytics. |
 | `prices[].analytics.comparison_dates` | Price dates used for the different lookback windows. |
-| `prices[].analytics.comparison_dates.*` | Entry keyed by the corresponding field or dimension name. |
+| `prices[].analytics.comparison_dates.*` | Date of the comparison price for this lookback window, or null when no price comparison is available. |
 | `prices[].analytics.convexity` | Curvature of the price response to a change in yield. |
 | `prices[].analytics.coupon_payment_per_100` | Scheduled coupon amount per 100 units of face value. |
 | `prices[].analytics.current_yield` | Annual coupon income relative to the current price. |
@@ -644,16 +646,16 @@ This scope also accepts the alias `treasury-bonds`.
 | `prices[].analytics.previous_coupon_date` | Scheduled interest payment immediately before or on the pricing settlement date. |
 | `prices[].analytics.price_basis` | Observation basis selected for the price. |
 | `prices[].analytics.price_change` | Price change by lookback window. |
-| `prices[].analytics.price_change.*` | Entry keyed by the corresponding field or dimension name. |
+| `prices[].analytics.price_change.*` | Change from the comparison price per 100 of face value for this lookback window. |
 | `prices[].analytics.price_change_pct` | Percentage price change by lookback window. |
-| `prices[].analytics.price_change_pct.*` | Entry keyed by the corresponding field or dimension name. |
+| `prices[].analytics.price_change_pct.*` | Percentage change from the comparison price for this lookback window. |
 | `prices[].analytics.price_date` | Trading or valuation day of the underlying quote. |
 | `prices[].analytics.principal_factor` | Fraction of original principal still outstanding. |
 | `prices[].analytics.reference` | Public citation link when available. |
 | `prices[].analytics.remaining_coupon_count` | Number of scheduled coupon payments left. |
 | `prices[].analytics.settlement_date` | Settlement day used to compute accrued interest and remaining cash flows. |
 | `prices[].analytics.yield_change_bp` | Change in yield in basis points by lookback window. |
-| `prices[].analytics.yield_change_bp.*` | Entry keyed by the corresponding field or dimension name. |
+| `prices[].analytics.yield_change_bp.*` | Change from the comparison yield in basis points for this lookback window. |
 | `prices[].analytics.yield_to_maturity` | Yield assuming scheduled payments continue to maturity. |
 | `prices[].analytics.yield_to_worst` | Lowest yield among the modeled redemption outcomes. |
 | `prices[].call_date` | Day on which the issuer can redeem the debt before maturity. |

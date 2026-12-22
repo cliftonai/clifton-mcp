@@ -416,7 +416,7 @@ See [History series metadata](../clifton_search.md#history-series-metadata) for 
 
 ## Lists that depend on current records
 
-Observe issuers and state abbreviations in `securities`. Disclosure categories and document names appear in `documents`.
+Observe issuers and state abbreviations in `securities`. Use `documents[].emma_description` and `documents[].emma_category` for disclosure descriptions and categories. `documents[].issuers[].name` gives the issuer’s name.
 
 ## Worked examples
 
