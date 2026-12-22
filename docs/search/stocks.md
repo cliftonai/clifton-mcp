@@ -200,7 +200,7 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 
 ### Released scan fields
 
-Capabilities as of 2026-12-21. New scans can return `close`. The price-dated snapshots `market_cap` and `pb_ratio` are unavailable in new scans under this release. [`scan_fields`](#scan_fields-v1) can list date-restricted definitions whose outputs are unavailable for the latest completed session.
+Capabilities as of 2026-12-21. A scan of the latest completed trading session supports the seven fields below, including `close`. [`scan_fields`](#scan_fields-v1) can also list date-restricted definitions whose outputs are unavailable for that session; use only the fields in this table. Company valuation snapshots are documented under [company fundamentals](company-fundamentals.md).
 
 | Field | Meaning | Unit | Output | Filter operators | Sort | Values listable |
 | --- | --- | --- | --- | --- | --- | --- |
