@@ -12,21 +12,19 @@ Use [ETF funds](etf_funds.md) for ETF metrics and [mutual funds](mutual_funds.md
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `exposure` | [v1](#exposure-v1) |
-| `holders` | [v1](#holders-v1) |
-| `holdings` | [v1](#holdings-v1) |
-| `metrics` | [v1](#metrics-v1) |
-| `profile` | [v1](#profile-v1) |
-| `prospectus` | [v1](#prospectus-v1) |
-| `providers` | [v1](#providers-v1) |
-| `reports` | [v1](#reports-v1) |
-| `screen` | [v1](#screen-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `exposure` | [v1](#exposure-v1) | Aggregate reported holdings in selected issuers or repo dealers across funds. |
+| `holders` | [v1](#holders-v1) | Find funds holding a given security in their SEC reports. |
+| `holdings` | [v1](#holdings-v1) | Read a fund’s reported portfolio holdings at a reporting date. |
+| `metrics` | [v1](#metrics-v1) | Read dated figures from SEC fund reports. |
+| `profile` | [v1](#profile-v1) | Get each selected fund’s latest Form N-CEN profile. |
+| `prospectus` | [v1](#prospectus-v1) | Get published fund prospectus records and filing details. |
+| `providers` | [v1](#providers-v1) | Find firms serving funds and the roles they perform. |
+| `reports` | [v1](#reports-v1) | List fund portfolio reports from Forms N-PORT and N-MFP3. |
+| `screen` | [v1](#screen-v1) | Find fund profiles using reported `fund_types`, operating characteristics, or `min_avg_net_assets`. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
-
-The filings policy removes licensed security identifiers from the structured filing records and their nested detail.
 
 See [Metrics and units](#metrics-and-units) for definitions.
 
@@ -38,19 +36,18 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `leis` | array of strings | Yes | 1–50 items. Each item: `^[0-9A-Z]{18}[0-9]{2}$` | Leis. |
-| `period_from` | string | Yes | YYYY-MM-DD | Lower bound for period. |
-| `period_to` | string | Yes | YYYY-MM-DD | Upper bound for period. |
-| `group_by` | string | No | `fund`, `issuer`. Default `fund` | Group by. |
+| `leis` | array of strings | Yes | 1–50 items. Each item: `^[0-9A-Z]{18}[0-9]{2}$` | Legal Entity Identifiers of portfolio issuers or repo dealers whose exposures to aggregate. |
+| `period_from` | string | Yes | YYYY-MM-DD | Include reports with portfolio periods ending on or after this date. |
+| `period_to` | string | Yes | YYYY-MM-DD | Include reports with portfolio periods ending on or before this date. |
+| `group_by` | string | No | `fund`, `issuer`. Default `fund` | Group holding amounts by fund and reporting period or by security issuer and reporting period. |
 | `money_funds_only` | boolean | No | Default `false` | Only N-MFP3 reports. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `exposure` | Aggregate positions grouped by fund or by the underlying issuer. |
 | `exposure[].accession_number` | The fund's report, when grouped by fund. |
 | `exposure[].fund_key` | Set when grouped by fund. |
@@ -62,34 +59,25 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `exposure[].period_end` | End date of the reported period. |
 | `exposure[].reference` | Public citation link when available. |
 | `exposure[].value_usd` | Value in US dollars. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `holders` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `cusips` | array of strings or null | No | 1–20 items. Each item: `^[0-9A-Z*@#]{9}$` | Filter by CUSIP identifiers. |
 | `isins` | array of strings or null | No | 1–20 items. Each item: `^[A-Z]{2}[0-9A-Z]{9}[0-9]$` | Filter by ISIN identifiers. |
 | `tickers` | array of strings or null | No | 1–20 items. Each item: `^[A-Z0-9.\-]{1,16}$` | Filter by ticker symbols. |
-| `period_from` | string | Yes | YYYY-MM-DD | Lower bound for period. |
-| `period_to` | string | Yes | YYYY-MM-DD | Upper bound for period. |
+| `period_from` | string | Yes | YYYY-MM-DD | Include reports with portfolio periods ending on or after this date. |
+| `period_to` | string | Yes | YYYY-MM-DD | Include reports with portfolio periods ending on or before this date. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `holders` | Funds with a disclosed position in the selected security. |
 | `holders[].accession_number` | SEC accession number for the filing. |
 | `holders[].balance` | Quantity of the position reported by the fund. Interpret it in the filing’s quantity units. |
@@ -105,33 +93,24 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `holders[].registrant_cik` | SEC Central Index Key of the registrant. |
 | `holders[].ticker` | Requested symbol matched to the security held by the fund. |
 | `holders[].value_usd` | Value in US dollars. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `unmatched_tickers` | Requested tickers that could not be matched to a security. Holder coverage for them is unknown. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `holdings` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `fund_key` | string | Yes | `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund key. |
-| `period_end` | string or null | No | YYYY-MM-DD | Period end. |
-| `asset_categories` | array of strings or null | No | 1–50 items. Each item: 1–64 characters | Asset categories. |
+| `fund_key` | string | Yes | `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | SEC series ID or the fund-level key from profile or screen. |
+| `period_end` | string or null | No | YYYY-MM-DD | Match the exact portfolio reporting date in the filing. |
+| `asset_categories` | array of strings or null | No | 1–50 items. Each item: 1–64 characters | Match the investment categories reported in portfolio holding rows. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `holdings` | Individual positions reported by the fund. |
 | `holdings[].accession_number` | SEC accession number for the filing. |
 | `holdings[].asset_category` | Filing category for the asset held, such as debt or equity. |
@@ -171,37 +150,27 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `holdings[].units` | Reported quantity code, such as shares or principal amount. It determines how to interpret balance. |
 | `holdings[].value_usd` | Value in US dollars. |
 | `holdings[].yield_pct` | Security yield expressed in percentage points as reported by the fund. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `metrics` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `metrics` | array of strings | Yes | 1–25 items. Each item: `total_return_pct`, `sales_usd`, `reinvestments_usd`, `redemptions_usd`, `realized_gain_usd`, `unrealized_appreciation_usd`, `net_assets_usd`, `shares_outstanding`, `nav_per_share`, `market_price_per_share`, `seven_day_gross_yield_pct`, `seven_day_net_yield_pct`, `daily_liquid_assets_pct`, `weekly_liquid_assets_pct`, `daily_liquid_assets_usd`, `weekly_liquid_assets_usd`, `gross_subscriptions_usd`, `gross_redemptions_usd`, `monthly_avg_net_assets_usd`, `daily_avg_net_assets_usd`, `securities_lending_income_usd`, `brokerage_commissions_usd`, `principal_transactions_usd`, `management_fee_pct`, `net_operating_expenses_pct` | Metric keys to return. |
-| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund keys. |
-| `class_ids` | array of strings or null | No | 1–100 items. Each item: `^C[0-9]{9}$` | Class ids. |
+| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund-level identifiers from profile or screen, usually SEC series IDs. |
+| `class_ids` | array of strings or null | No | 1–100 items. Each item: `^C[0-9]{9}$` | SEC class or contract identifiers for share-class-level metric records. |
 | `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
 | `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
-| `value_min` | number or string or null | No | — | Minimum value. |
-| `value_max` | number or string or null | No | — | Maximum value. |
+| `value_min` | number or string or null | No | — | Keep metric observations at or above this threshold, in the selected metric’s reported unit. |
+| `value_max` | number or string or null | No | — | Keep metric observations at or below this threshold, in the selected metric’s reported unit. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
 | `metrics` | Dated measures for the requested fund and metric selectors. |
 | `metrics[].accession_number` | SEC accession number for the filing. |
 | `metrics[].as_of` | Date that the reported fund measure represents. |
@@ -213,38 +182,23 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `metrics[].reference` | Public citation link when available. |
 | `metrics[].unit` | Unit of the reported value. |
 | `metrics[].value` | Value for the associated field in the reported unit. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `profile` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund keys. |
-| `registrant_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Registrant ciks. |
+| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund-level identifiers from profile or screen, usually SEC series IDs. |
+| `registrant_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys of the registered investment companies, supplied as integers. |
 | `tickers` | array of strings or null | No | 1–100 items. Each item: `^[A-Z0-9.\-]{1,16}$` | Filter by ticker symbols. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
 | `profiles` | Fund identification, classification, and operating attributes as disclosed. |
 | `profiles[].accession_number` | SEC accession number for the filing. |
 | `profiles[].avg_net_assets` | Mean fund assets less liabilities over the reported interval. |
@@ -305,17 +259,16 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `profiles[].registrant_cik` | SEC Central Index Key of the registrant. |
 | `profiles[].registrant_name` | Legal name of the entity that submitted the fund filing. |
 | `profiles[].tickers` | Trading symbols for share classes associated with the fund. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `prospectus` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `20` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `20` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund keys. |
+| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund-level identifiers from profile or screen, usually SEC series IDs. |
 | `tickers` | array of strings or null | No | 1–100 items. Each item: `^[A-Z0-9.\-]{1,16}$` | Filter by ticker symbols. |
 | `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
 
@@ -323,7 +276,6 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `as_of_date` | The day answered for. |
 | `funds` | Prospectus disclosures for the requested investment funds. |
 | `funds[].accession_number` | The fund's newest prospectus filing filed by as_of. |
@@ -354,42 +306,26 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `funds[].strategy` | Prospectus disclosure explaining how the fund pursues its investment objective. |
 | `funds[].strategy.value` | Null when no filing states it. |
 | `funds[].tickers` | Trading symbols for share classes associated with the fund. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `providers` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund keys. |
-| `registrant_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Registrant ciks. |
-| `leis` | array of strings or null | No | 1–100 items. Each item: `^[0-9A-Z]{18}[0-9]{2}$` | Leis. |
+| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund-level identifiers from profile or screen, usually SEC series IDs. |
+| `registrant_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys of the registered investment companies, supplied as integers. |
+| `leis` | array of strings or null | No | 1–100 items. Each item: `^[0-9A-Z]{18}[0-9]{2}$` | Legal Entity Identifiers of the service providers to look up. |
 | `names` | array of strings or null | No | 1–100 items. Each item: 1–500 characters | Exact provider names, case ignored. |
-| `roles` | array of strings or null | No | At least 1 item. Each item: `adviser`, `sub_adviser`, `administrator`, `custodian`, `sub_custodian`, `transfer_agent`, `shareholder_servicing_agent`, `pricing_service`, `securities_lending_agent`, `liquidity_provider`, `principal_underwriter`, `auditor`, `broker`, `principal_broker`, `authorized_participant`, `collateral_manager`, `other` | Roles. |
+| `roles` | array of strings or null | No | At least 1 item. Each item: `adviser`, `sub_adviser`, `administrator`, `custodian`, `sub_custodian`, `transfer_agent`, `shareholder_servicing_agent`, `pricing_service`, `securities_lending_agent`, `liquidity_provider`, `principal_underwriter`, `auditor`, `broker`, `principal_broker`, `authorized_participant`, `collateral_manager`, `other` | Match the services a firm provides to a fund, such as investment adviser or custodian. |
 | `latest_only` | boolean | No | Default `true` | Only each fund's latest current filing of the form that covers it, by period (registrant-level providers: the registrant's), as `profile` picks a fund's N-CEN. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
 | `providers` | Organizations that the fund reports as providing services. |
 | `providers[].accession_number` | SEC accession number for the filing. |
 | `providers[].commission_usd` | Commission in US dollars. |
@@ -421,38 +357,28 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `providers[].rssd_id` | Federal Reserve identifier for the institution. |
 | `providers[].started_on` | Date the provider’s service relationship began. |
 | `providers[].state` | Jurisdiction of the provider’s address in the filing. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `reports` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund keys. |
-| `registrant_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Registrant ciks. |
-| `period_from` | string or null | No | YYYY-MM-DD | Lower bound for period. |
-| `period_to` | string or null | No | YYYY-MM-DD | Upper bound for period. |
+| `fund_keys` | array of strings or null | No | 1–100 items. Each item: `^(S[0-9]{9}\|[1-9][0-9]{0,9})$` | Fund-level identifiers from profile or screen, usually SEC series IDs. |
+| `registrant_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys of the registered investment companies, supplied as integers. |
+| `period_from` | string or null | No | YYYY-MM-DD | Include reports with portfolio periods ending on or after this date. |
+| `period_to` | string or null | No | YYYY-MM-DD | Include reports with portfolio periods ending on or before this date. |
 | `form` | string or null | No | `NPORT-P`, `N-MFP3` | Amendments included. |
-| `mmf_categories` | array of strings or null | No | At least 1 item. Each item: `government`, `prime`, `single_state`, `other_tax_exempt` | Mmf categories. |
-| `min_net_assets` | number or string or null | No | — | Min net assets. |
-| `include_superseded` | boolean | No | Default `false` | Include superseded. |
+| `mmf_categories` | array of strings or null | No | At least 1 item. Each item: `government`, `prime`, `single_state`, `other_tax_exempt` | Money market fund categories reported in Form N-MFP3. |
+| `min_net_assets` | number or string or null | No | — | Lower bound in USD for net assets in the portfolio report. |
+| `include_superseded` | boolean | No | Default `false` | Also return report versions replaced by a later amendment. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
 | `reports` | Disclosed fund filing summaries with report-specific detail when available. |
 | `reports[].accession_number` | SEC accession number for the filing. |
 | `reports[].current` | Whether this is the effective filing for the fund and reporting period. |
@@ -544,37 +470,29 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `reports[].total_liabilities` | Reported obligations and amounts payable by the fund. |
 | `reports[].wal_days` | Weighted average life, money funds only. |
 | `reports[].wam_days` | Weighted average maturity, money funds only. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `screen` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `is_etf` | boolean or null | No | — | Is etf. |
-| `is_index` | boolean or null | No | — | Is index. |
-| `is_closed_end` | boolean or null | No | — | Is closed end. |
-| `is_non_diversified` | boolean or null | No | — | Is non diversified. |
-| `lends_securities` | boolean or null | No | — | Lends securities. |
-| `has_credit_line` | boolean or null | No | — | Has credit line. |
-| `had_nav_error` | boolean or null | No | — | Had nav error. |
+| `is_etf` | boolean or null | No | — | Match the Form N-CEN flag for exchange-traded funds. |
+| `is_index` | boolean or null | No | — | Match funds by whether their Form N-CEN identifies them as index funds. |
+| `is_closed_end` | boolean or null | No | — | Match the Form N-CEN flag for closed-end investment companies. |
+| `is_non_diversified` | boolean or null | No | — | Match funds by their reported non-diversified status under the Investment Company Act. |
+| `lends_securities` | boolean or null | No | — | Match funds by whether they report a securities lending program. |
+| `has_credit_line` | boolean or null | No | — | Match funds by whether their Form N-CEN reports a line of credit. |
+| `had_nav_error` | boolean or null | No | — | Match funds that did or did not report a net asset value error in Form N-CEN. |
 | `fund_types` | array of strings or null | No | 1–30 items. Each item: 1–64 characters | Any of these N-CEN fund types. |
-| `min_avg_net_assets` | number or string or null | No | At least 0.0 | Min avg net assets. |
+| `min_avg_net_assets` | number or string or null | No | At least 0.0 | Lower bound in USD for average net assets reported on Form N-CEN. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
 | `profiles` | Fund identification, classification, and operating attributes as disclosed. |
 | `profiles[].accession_number` | SEC accession number for the filing. |
 | `profiles[].avg_net_assets` | Mean fund assets less liabilities over the reported interval. |
@@ -635,9 +553,8 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `profiles[].registrant_cik` | SEC Central Index Key of the registrant. |
 | `profiles[].registrant_name` | Legal name of the entity that submitted the fund filing. |
 | `profiles[].tickers` | Trading symbols for share classes associated with the fund. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
 

@@ -12,32 +12,39 @@ Call `catalog` to see the fields and periods your account can use, then call `va
 
 Use [earnings metrics](earnings_metrics.md) for reported adjusted margins, [events](events.md) for earnings schedules, and [retrieve](../clifton_retrieve.md#edgar) for the filing passage.
 
+As of 2026-12-21, every organization gets these 10 released fields. The window for fiscal period ends and snapshot price dates is **2025-12-15 through 2026-12-14, inclusive**.
+
+- Fiscal figures in `company-fundamentals/values`: `total_assets`, `total_current_assets`, `total_current_liabilities`, `cash_and_cash_equivalents`, `stockholders_equity`.
+- Price-dated snapshots in `company-fundamentals/values`: `market_cap`, `pb_ratio`.
+- Current names in stock scans: `industry_group_name`, `industry_name`, `sector_name`. A fundamentals `values` request for these names returns 422.
+
+Only accounts with full fundamentals access can use the broader catalog of 335 reported measures, plus calculated ratios. The reported measures cover balance sheet (64), banks (9), cash flow (69), cover page and identity (19), debt detail (28), equity changes and comprehensive income (22), income statement (88), insurers (6), REITs (5), segments (5), shares, dividends and leases (20). The release can change. Call [`catalog`](#catalog-v1) to see the financial fields and fiscal periods for your account.
+
+A period listed by `catalog` is available to request for that field. Filing availability varies by company and cutoff. Call `values` for the company and period and check `null_reason` on any null result. For example, `not_reported` means the figure could not be found in the filings through the cutoff. For filing dates, use SEC filing search.
+
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `catalog` | [v1](#catalog-v1) |
-| `events` | [v1](#events-v1) |
-| `values` | [v1](#values-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `catalog` | [v1](#catalog-v1) | List financial fields, units, and fiscal periods available to your account. |
+| `events` | [v1](#events-v1) | Find dividends, splits, and debt issuance disclosed in SEC filings. |
+| `values` | [v1](#values-v1) | Read released filing figures or price-dated snapshots using `tickers` or SEC `ciks`. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
-
-The public release policy limits metric definitions and values to the released fields and periods. The release window also limits dated value records and filing references.
 
 #### `catalog` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `data_fields` | array of strings or null | No | 1–250 items. Each item: `^[a-z][a-z0-9_]{0,99}$` | Account-available data fields to return or filter by. |
-| `kind` | string or null | No | `metric`, `ratio` | Kind. |
+| `kind` | string or null | No | `metric`, `ratio` | Filter to reported measures or calculated measures. Omit to list both. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `data_fields` | Catalog definitions for financial selectors available to the caller. |
 | `data_fields[].additive` | Whether reported intervals can be added or subtracted to derive standalone quarters. |
 | `data_fields[].basis` | For a ratio: its definition in one line. |
@@ -53,22 +60,14 @@ The public release policy limits metric definitions and values to the released f
 | `data_fields[].reference` | Public citation link when available. |
 | `data_fields[].source_tags` | For a metric: candidate XBRL tags in mapping order. Filing-level fallback rules can leave a period unavailable even when one of these tags reports it. |
 | `data_fields[].unit` | `currency`, `currency/shares`, `shares`, `pure` (a decimal), `count`, `days`, or `""` for text and dates. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `events` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `ciks` | array of integers or null | No | 1–10 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). |
 | `tickers` | array of strings or null | No | 1–10 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. |
@@ -81,7 +80,6 @@ The public release policy limits metric definitions and values to the released f
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `events` | Corporate actions disclosed in filings, with details by event kind. |
 | `events[].accepted_at` | Timestamp when the filing was accepted. |
 | `events[].accession_number` | SEC accession number for the filing. |
@@ -117,8 +115,8 @@ The public release policy limits metric definitions and values to the released f
 | `events[].source_locator` | Location of the passage within its document. The locator can be null and its format depends on the extractor. |
 | `events[].source_locator.document_sha256` | SHA-256 digest of the document used by the extractor. |
 | `events[].source_locator.end` | Exclusive end offset in the normalized document text. |
-| `events[].source_locator.normalizer` | Name and version of the document text normalizer. |
-| `events[].source_locator.read_by` | Identifier of the process used to read the passage, when recorded. |
+| `events[].source_locator.normalizer` | Text preparation label. Use it to interpret the character offsets against the same prepared text. |
+| `events[].source_locator.read_by` | Label for how the service found the passage, when available. |
 | `events[].source_locator.start` | Zero-based start offset in the normalized document text. |
 | `events[].source_quote` | The exact passage the value was read from. |
 | `events[].source_tag` | `narrative:<Name>` for a sentence, `html:<metric>` for a table cell. |
@@ -134,14 +132,6 @@ The public release policy limits metric definitions and values to the released f
 | `events[].split.split_to` | Number of new shares received in the stated conversion ratio. |
 | `events[].unit` | Unit of the reported value. |
 | `events[].value` | Dividend per share, split ratio (new shares per old) or principal. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
 | `resolved_tickers` | On the first page: requested tickers that found a company which no longer holds them, such as a former ticker. |
 | `resolved_tickers[].cik` | The company's SEC CIK, which the records were read by. |
 | `resolved_tickers[].company_name` | Name of the company associated with the SEC registrant. |
@@ -150,14 +140,14 @@ The public release policy limits metric definitions and values to the released f
 | `resolved_tickers[].match` | `current`: the company holds this ticker today. `former`: the company held it (on `as_of`, when one did) and does not hold it today. |
 | `resolved_tickers[].reference` | Public citation link when available. |
 | `resolved_tickers[].requested` | The ticker as requested. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `values` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–10. Default `10` | Requested page size. |
+| `page_size` | integer | No | 1–10. Default `10` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `data_fields` | array of strings | Yes | 1–50 items. Each item: `^[a-z][a-z0-9_]{0,99}$` | Account-available data fields to return or filter by. |
 | `dimension_keys` | array of strings or null | No | 1–50 items. Each item: At most 2000 characters | Only these dimensions (`""` is the company total). Every dimension when left out. |
@@ -165,8 +155,8 @@ The public release policy limits metric definitions and values to the released f
 | `fiscal_periods` | array of strings or null | No | See the dated release and the account catalog. | Use the periods released for every selected field. Omit for snapshots. |
 | `last_n_quarters` | integer or null | No | 1–40 | Most recent fiscal quarters per company as of the cutoff, including Q4. May accompany last_n_years. Omit fiscal_years and fiscal_periods. |
 | `last_n_years` | integer or null | No | 1–10 | Most recent completed fiscal years per company as of the cutoff, as FY records. May accompany last_n_quarters. Omit fiscal_years and fiscal_periods. |
-| `as_of` | string or null | No | YYYY-MM-DD | Cut off filings and prices at this date. Defaults to the earlier of today in US Eastern time and the release end. Specify an in-window date for reproducible price snapshots. |
-| `latest_shares` | boolean | No | Default `false` | Leave false under the dated public release. |
+| `as_of` | string or null | No | YYYY-MM-DD | Cut off filings and prices at this date. Defaults to the earlier of today in US Eastern time and the release end. An explicit cutoff after 2026-12-14 returns 422 for fiscal figures and snapshots. Omit the cutoff or use an in-window date on or before 2026-12-14. |
+| `latest_shares` | boolean | No | Default `false` | Use the latest available share count for calculations that support it. Keep false for the fields available to every organization. |
 | `ciks` | array of integers or null | No | 1–10 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). |
 | `tickers` | array of strings or null | No | 1–10 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. |
 
@@ -174,15 +164,6 @@ The public release policy limits metric definitions and values to the released f
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
 | `resolved_tickers` | Requested tickers that found a company on this page which no longer holds them, such as a company's former ticker. Empty when every ticker is its company's own. |
 | `resolved_tickers[].cik` | The company's SEC CIK, which the records were read by. |
 | `resolved_tickers[].company_name` | Name of the company associated with the SEC registrant. |
@@ -191,8 +172,6 @@ The public release policy limits metric definitions and values to the released f
 | `resolved_tickers[].match` | `current`: the company holds this ticker today. `former`: the company held it (on `as_of`, when one did) and does not hold it today. |
 | `resolved_tickers[].reference` | Public citation link when available. |
 | `resolved_tickers[].requested` | The ticker as requested. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `values` | Reported or calculated fiscal and price-dated financial figures. |
 | `values[].calculated` | True when the value is derived from inputs, such as a price ratio or a standalone quarter computed from year-to-date filings. |
 | `values[].cik` | SEC Central Index Key. |
@@ -222,6 +201,8 @@ The public release policy limits metric definitions and values to the released f
 | `values[].unit` | Unit of the reported value. |
 | `values[].value` | In base units (dollars, shares). Ratios as decimals. |
 
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
+
 ## Vocabularies
 
 | Operation | Field | Values |
@@ -247,7 +228,7 @@ The public release policy limits metric definitions and values to the released f
 
 ### Released fields
 
-The release as of 2026-12-21 uses 2025-12-15 through 2026-12-14 inclusive. The window applies to fiscal period ends and snapshot price dates. After the window ends, omitting `as_of` defaults to the release end (2026-12-14 for this release). The service keeps only in-window values, so pages can contain fewer rows or be empty. For a reproducible price-snapshot query, specify an in-window `as_of` such as 2026-12-14. The released set and window can change. Call `catalog` to check the current financial fields and periods for your account.
+After the window ends, omitting `as_of` defaults to the release end (2026-12-14 for this release). The service keeps only in-window values, so pages can contain fewer rows or be empty. Under this release, an explicit `as_of` after 2026-12-14 returns 422 for fiscal figures and price snapshots. Omit it or use an in-window date on or before 2026-12-14. The released set and window can change. Call `catalog` to check the current financial fields and periods for your account.
 
 | Field | Meaning | Released periods | Unit |
 | --- | --- | --- | --- |
@@ -262,13 +243,11 @@ The release as of 2026-12-21 uses 2025-12-15 through 2026-12-14 inclusive. The w
 | `sector_name` | Broadest industry classification assigned to the company | `current` | — |
 | `industry_group_name` | Group of related industries within the sector | `current` | — |
 
-The three current classification names are available through [stock scans](stocks.md). For financial values, use the fiscal fields or the price-dated snapshot fields.
-
-The full catalog groups 335 reported measures by topic: balance sheet (64), banks (9), cash flow (69), cover page and identity (19), debt detail (28), equity changes and comprehensive income (22), income statement (88), insurers (6), REITs (5), segments (5), shares, dividends and leases (20). Calculated ratios supplement the reported measures.
-
 ## Worked examples
 
 Serialize each example body as the `request_json` string for `clifton_search`.
+
+See [Get Apple total assets within the released window](../clifton_search.md#get-apple-total-assets-within-the-released-window) for a `values` example.
 
 ### Find reported Apple dividend events
 
@@ -310,28 +289,6 @@ Illustrative response excerpt.
       "period_type": "price",
       "fiscal_periods": [],
       "unit": "pure"
-    }
-  ]
-}
-```
-
-### Get Apple total assets within the released window
-
-```json
-{"scope":"company-fundamentals","version":1,"request":{"type":"values","tickers":["AAPL"],"data_fields":["total_assets"],"fiscal_periods":["FY"],"as_of":"2026-12-14"}}
-```
-
-Illustrative response excerpt.
-
-```json
-{
-  "values": [
-    {
-      "data_field": "total_assets",
-      "kind": "metric",
-      "fiscal_period": "FY",
-      "value": "345000000000",
-      "unit": "USD"
     }
   ]
 }

@@ -6,6 +6,8 @@
 
 - [Public scope catalog](#public-scope-catalog)
 - [Choosing a scope](#choosing-a-scope)
+- [Company financials](#company-financials)
+- [Metric index](#metric-index)
 - [How to call it](#how-to-call-it)
 - [Worked examples](#worked-examples)
 - [Reading results and errors](#reading-results-and-errors)
@@ -14,27 +16,27 @@
 
 | Scope | Data it holds | Typical questions | Operations | Reference |
 | --- | --- | --- | --- | --- |
-| `bankruptcy` | US business Chapter 11 and Chapter 7 cases, docket entries, available documents, case events, court filing listings, and links across cases and to SEC filers. | Which businesses filed Chapter 11? Which docket entries and documents are available? | `case_events`, `case_links`, `cases`, `court_filings`, `docket_entries`, `documents`, `issuer_links` | [Scope reference](search/bankruptcy.md) |
-| `bonds` | Bond instruments, reference data, and call schedules. | What are the terms of a bond? Which notes, notices, or documents does an exchange list? | `announcements`, `call_schedule`, `documents`, `instruments`, `issuers`, `links`, `parties`, `reference`, `securities` | [Scope reference](search/bonds.md) |
-| `branding` | Company logos and brand colors by Clifton entity ID. | What logo and colors should I use for this entity? | `logos` | [Scope reference](search/branding.md) |
-| `companies` | Company identities and listings, including tickers by SEC CIK and listed-market reference data. | What tickers and listings belong to this SEC filer? | `companies`, `listings`, `tickers`, `universe` | [Scope reference](search/companies.md) |
-| `company-fundamentals` | Released fiscal balance-sheet figures and date-limited price snapshots for market capitalization and price-to-book. A separate `events` operation returns 8-K disclosures about dividends, splits, and debt issuance. | What were this issuer’s reported assets? When did it announce a dividend? | `catalog`, `events`, `values` | [Scope reference](search/company-fundamentals.md) |
-| `corp-bonds` | Corporate bond instruments, reference records, and call schedules. | What are the terms and call dates of this company’s bonds? | `call_schedule`, `instruments`, `reference` | [Scope reference](search/corp-bonds.md) |
-| `earnings_metrics` | Issuer-reported adjusted margins from earnings disclosures. | What adjusted operating or gross margin did the issuer report? | `adjusted_margins` | [Scope reference](search/earnings_metrics.md) |
-| `economic` | Economic datasets, series, geographies, observations, and revision histories from sources including FRED, BLS, BEA, Census, Treasury, and the World Bank. | What is the latest series observation? How was it revised? | `datasets`, `geographies`, `history_observations`, `history_observations_metadata`, `history_revisions`, `history_revisions_metadata`, `observations`, `series` | [Scope reference](search/economic.md) |
-| `entities` | Public identities and identifier bindings for companies, funds, issuers, economic series, and other entities. | Which entity matches this name, ticker, domain, or other identifier? | `lookup` | [Scope reference](search/entities.md) |
-| `equities` | Equity instruments and reference data, including listing identifiers. | What are the instrument IDs and listing attributes for this equity? | `instruments`, `reference` | [Scope reference](search/equities.md) |
-| `etf_funds` | ETF profiles, holdings, metrics, composition, and facts from company filings and market data. | What are this ETF’s holdings, expenses, or indicated distribution yield? | `composition`, `funds`, `holdings`, `latest_metrics`, `market_facts`, `metric_history`, `sec_facts` | [Scope reference](search/etf_funds.md) |
-| `etfs` | ETF instrument identifiers and reference data. | What are the instrument IDs and listing attributes for this ETF? | `instruments`, `reference` | [Scope reference](search/etfs.md) |
-| `events` | Earnings release dates and call times. | When is the issuer’s earnings release or call? | `earnings` | [Scope reference](search/events.md) |
-| `funds` | SEC fund profiles, screening, reports, metrics, holdings, holders, service providers, portfolio exposure, and prospectuses. | What does the fund report about its holdings, providers, or strategy? | `exposure`, `holders`, `holdings`, `metrics`, `profile`, `prospectus`, `providers`, `reports`, `screen` | [Scope reference](search/funds.md) |
-| `insiders` | Disclosed insider trades, activity, positions, and planned sales from Forms 4 and 144. | What transactions, positions, or planned sales did insiders disclose? | `activity`, `planned_sales`, `positions`, `trades` | [Scope reference](search/insiders.md) |
-| `muni` | Municipal bond documents, securities, prices, and spreads. | What disclosures, terms, prices, or spreads are available for these municipal bonds? | `documents`, `history_prices`, `history_prices_metadata`, `prices`, `securities`, `spread_changes` | [Scope reference](search/muni.md) |
-| `mutual_funds` | Money market and ultra-short bond mutual fund share classes, with ratings, composition, net asset value (NAV), yields, and expenses. | What are the yields, NAV, ratings, or holdings breakdown for a fund share class? | `composition`, `history_composition`, `history_composition_metadata`, `history_metrics`, `history_metrics_metadata`, `history_ratings`, `history_ratings_metadata`, `latest_metrics`, `metric_history`, `ratings`, `share_classes` | [Scope reference](search/mutual_funds.md) |
-| `ownership` | Beneficial ownership holders, holdings, and history disclosed in Schedules 13D and 13G. | Who reported a stake in this issuer and how has it changed? | `history`, `holders`, `holdings` | [Scope reference](search/ownership.md) |
-| `sec` | SEC filing metadata such as accession numbers, filing dates, and primary documents. | When did the issuer file its 10-K, and what is the primary document? | `filings` | [Scope reference](search/sec.md) |
-| `stocks` | US-listed stock instruments and reference data, plus screening by the latest close and other available fields. | Which US-listed companies meet price or classification criteria? | `instruments`, `reference`, `scan`, `scan_field_values`, `scan_fields` | [Scope reference](search/stocks.md) |
-| `treasury` | US Treasury prices, pricing dates, analytics, and the inputs used to calculate them. | What was the Treasury’s closing price, yield, or duration? | `analytics`, `analytics_dates`, `analytics_inputs`, `history_analytics`, `history_analytics_metadata`, `history_prices`, `history_prices_metadata`, `prices` | [Scope reference](search/treasury.md) |
+| `bankruptcy` | US business Chapter 11 and Chapter 7 cases, docket entries, available documents, case events, court filing listings, and links across cases and to SEC filers. | Which businesses filed Chapter 11? Which docket entries and documents are available? | `case_events` · Find selected milestones in bankruptcy cases.<br>`case_links` · Look up relationships between bankruptcy cases.<br>`cases` · Find bankruptcy cases by `docket_ids`, debtor name, or SEC filer `ciks`. Use `court_ids`, `filed_from`, and `filed_to` to search by court and filing date.<br>`court_filings` · List court filing records and document availability for the supplied `docket_ids`.<br>`docket_entries` · Read the docket descriptions and dates of filings in a case.<br>`documents` · Locate documents and available PDFs for bankruptcy dockets.<br>`issuer_links` · Connect bankruptcy cases to SEC issuers. | [Scope reference](search/bankruptcy.md) |
+| `bonds` | Bond instruments, reference data, and call schedules. | What are the terms of a bond? Which notes, notices, or documents does an exchange list? | `announcements` · Find notices and other announcements from a bond exchange.<br>`call_schedule` · Read corporate bond redemption dates, prices, and types for the supplied `isins`.<br>`documents` · Find exchange documents by `document_ids` or by `linked_kind` and `linked_ids`.<br>`instruments` · List tracked instruments in a `cohort` with their instrument IDs.<br>`issuers` · Find issuers listed by a bond exchange.<br>`links` · Follow relationships between exchange documents, announcements, and listings.<br>`parties` · Find parties associated with exchange-listed securities.<br>`reference` · Look up coupon, maturity, and other bond terms using `tickers` or an `issuer` name.<br>`securities` · Find exchange listings using exchange-assigned `security_ids` or the security name. | [Scope reference](search/bonds.md) |
+| `branding` | Company logos and brand colors by Clifton entity ID. | What logo and colors should I use for this entity? | `logos` · Get logo variants and brand colors for Clifton `entity_ids`. | [Scope reference](search/branding.md) |
+| `companies` | Company identities and listings, including tickers by SEC CIK and listed-market reference data. | What tickers and listings belong to this SEC filer? | `companies` · Get company directory records with issuer identifiers, names, and tickers.<br>`listings` · Find listing records and exchange details using `tickers` or `isins`.<br>`tickers` · Map SEC `ciks` to ticker symbols using the selected directory `source`.<br>`universe` · List securities filtered by `types` or `active` status. Returns CIK, market, and exchange among other listing attributes. | [Scope reference](search/companies.md) |
+| `company-fundamentals` | Released fiscal balance-sheet figures and date-limited price snapshots for market capitalization and price-to-book. | What were this issuer’s reported assets? When did it announce a dividend? | `catalog` · List financial fields, units, and fiscal periods available to your account.<br>`events` · Find dividends, splits, and debt issuance disclosed in SEC filings.<br>`values` · Read released filing figures or price-dated snapshots using `tickers` or SEC `ciks`. | [Scope reference](search/company-fundamentals.md) |
+| `corp-bonds` | Corporate bond instruments, reference records, and call schedules. | What are the terms and call dates of this company’s bonds? | `call_schedule` · Read corporate bond redemption dates, prices, and types for the supplied `isins`.<br>`instruments` · List tracked instruments in a `cohort` with their instrument IDs.<br>`reference` · Look up coupon, maturity, and other bond terms using `tickers` or an `issuer` name. | [Scope reference](search/corp-bonds.md) |
+| `earnings_metrics` | Issuer-reported adjusted margins from earnings disclosures. | What adjusted operating or gross margin did the issuer report? | `adjusted_margins` · Read issuer-reported adjusted margins, with optional fiscal period date bounds. | [Scope reference](search/earnings_metrics.md) |
+| `economic` | Economic datasets, series, geographies, observations, and revision histories from sources including FRED, BLS, BEA, Census, Treasury, and the World Bank. | What is the latest series observation? How was it revised? | `datasets` · List datasets and their published identifiers.<br>`geographies` · Find the areas covered by the economic datasets.<br>`history_observations` · Sample a date range of reported values for a series and geography.<br>`history_observations_metadata` · Check coverage for observation history before requesting values.<br>`history_revisions` · Trace revisions over time for an exact observation period.<br>`history_revisions_metadata` · Check coverage for revisions to an exact observation period.<br>`observations` · Get current, historical, or revised values using `series_keys` and other filters.<br>`series` · Find economic series by `dataset_ids`, keyword `search`, or `series_keys`. | [Scope reference](search/economic.md) |
+| `entities` | Public identities and identifier bindings for companies, funds, issuers, economic series, and other entities. | Which entity matches this name, ticker, domain, or other identifier? | `lookup` · Resolve name `query` text, `domains`, or `identifiers` to structured Clifton entity records. | [Scope reference](search/entities.md) |
+| `equities` | Equity instruments and reference data, including listing identifiers. | What are the instrument IDs and listing attributes for this equity? | `instruments` · List tracked instruments in a `cohort` with their instrument IDs.<br>`reference` · Look up listing attributes using trading `symbols`, composite FIGIs in `instrument_ids`, or the listing name. | [Scope reference](search/equities.md) |
+| `etf_funds` | ETF profiles, holdings, metrics, composition, and facts from company filings and market data. | What are this ETF’s holdings, expenses, or indicated distribution yield? | `composition` · Read portfolio weights by sector, geography, or another available breakdown.<br>`funds` · Find ETF profiles using `tickers`, SEC `series_ids`, or `sponsor`.<br>`holdings` · Read the securities and weights in an ETF portfolio snapshot.<br>`latest_metrics` · Get the latest available observations for selected ETF metrics.<br>`market_facts` · Read calculated distribution facts and beta for `tickers` as of a cutoff.<br>`metric_history` · Get dated metric observations for an ETF over a requested interval.<br>`sec_facts` · Read selected SEC-filed fund attributes for `tickers`. | [Scope reference](search/etf_funds.md) |
+| `etfs` | ETF instrument identifiers and reference data. | What are the instrument IDs and listing attributes for this ETF? | `instruments` · List tracked instruments in a `cohort` with their instrument IDs.<br>`reference` · Look up listing attributes using trading `symbols`, composite FIGIs in `instrument_ids`, or the listing name. | [Scope reference](search/etfs.md) |
+| `events` | Earnings release dates and call times. | When is the issuer’s earnings release or call? | `earnings` · Find earnings release dates and call times. Use v2 for exchange and issuer CIK. | [Scope reference](search/events.md) |
+| `funds` | SEC fund profiles, screening, reports, metrics, holdings, holders, service providers, portfolio exposure, and prospectuses. | What does the fund report about its holdings, providers, or strategy? | `exposure` · Aggregate reported holdings in selected issuers or repo dealers across funds.<br>`holders` · Find funds holding a given security in their SEC reports.<br>`holdings` · Read a fund’s reported portfolio holdings at a reporting date.<br>`metrics` · Read dated figures from SEC fund reports.<br>`profile` · Get each selected fund’s latest Form N-CEN profile.<br>`prospectus` · Get published fund prospectus records and filing details.<br>`providers` · Find firms serving funds and the roles they perform.<br>`reports` · List fund portfolio reports from Forms N-PORT and N-MFP3.<br>`screen` · Find fund profiles using reported `fund_types`, operating characteristics, or `min_avg_net_assets`. | [Scope reference](search/funds.md) |
+| `insiders` | Disclosed insider trades, activity, positions, and planned sales from Forms 4 and 144. | What transactions, positions, or planned sales did insiders disclose? | `activity` · Summarize reported insider buying and selling by issuer.<br>`planned_sales` · Find notices of intended securities sales filed on Form 144.<br>`positions` · Read ownership balances reported by insiders after transactions.<br>`trades` · Read individual transactions disclosed by insiders on Form 4. | [Scope reference](search/insiders.md) |
+| `muni` | Municipal bond documents, securities, prices, and spreads. | What disclosures, terms, prices, or spreads are available for these municipal bonds? | `documents` · Find official statements and other public municipal disclosures.<br>`history_prices` · Read sampled municipal price and spread history for selected bonds.<br>`history_prices_metadata` · Check available history dates for selected municipal bonds.<br>`prices` · Read municipal price, yield, and spread observations.<br>`securities` · Read municipal issuer, coupon, tax, and maturity terms.<br>`spread_changes` · Compare municipal bond spreads between two observation dates. | [Scope reference](search/muni.md) |
+| `mutual_funds` | Money market and ultra-short bond mutual fund share classes, with ratings, composition, net asset value (NAV), yields, and expenses. | What are the yields, NAV, ratings, or holdings breakdown for a fund share class? | `composition` · Read portfolio breakdowns for a share class. Use v2 for filing-based rows as well.<br>`history_composition` · Sample dated portfolio breakdowns. Use v2 to include filing-based series.<br>`history_composition_metadata` · Check portfolio breakdown coverage. Use v2 to check filing-based series.<br>`history_metrics` · Sample dated metric observations. Use v2 for the filing date basis and distribution date types on returned rows.<br>`history_metrics_metadata` · Check metric coverage. Use v2 to include the filing basis in `date_bases`.<br>`history_ratings` · Track how a fund share class’s ratings changed over time.<br>`history_ratings_metadata` · Check coverage for the selected share class ratings.<br>`latest_metrics` · Read the latest fund metrics. V2 rows can use the filing date basis and identify distribution date types.<br>`metric_history` · Read dated fund metric rows directly. V2 rows can use the filing date basis and identify distribution date types.<br>`ratings` · Get current ratings assigned to selected fund share classes.<br>`share_classes` · Find share classes by `tickers` or `sponsor`. Use v2 for update status and its filter. | [Scope reference](search/mutual_funds.md) |
+| `ownership` | Beneficial ownership holders, holdings, and history disclosed in Schedules 13D and 13G. | Who reported a stake in this issuer and how has it changed? | `history` · Follow reported stakes in selected issuers over time using `issuer_ciks`, optionally narrowed by `filer_ciks`.<br>`holders` · Find beneficial owners who report stakes in the selected issuers.<br>`holdings` · Find the most recently reported stakes of selected beneficial-ownership filers. | [Scope reference](search/ownership.md) |
+| `sec` | SEC filing metadata such as accession numbers, filing dates, and primary documents. | When did the issuer file its 10-K, and what is the primary document? | `filings` · Find SEC filings with filing dates, accession numbers, and public document links. | [Scope reference](search/sec.md) |
+| `stocks` | US-listed stock instruments and reference data, plus screening by the latest close and other available fields. | Which US-listed companies meet price or classification criteria? | `instruments` · List tracked instruments in a `cohort` with their instrument IDs.<br>`reference` · Look up listing attributes using trading `symbols`, composite FIGIs in `instrument_ids`, or the listing name.<br>`scan` · Screen US-listed companies with `filter_by` or return `data_fields` for specified `tickers`.<br>`scan_field_values` · List observed labels for a released classification `field`.<br>`scan_fields` · List fields your account can output, filter on, or sort by in a scan. | [Scope reference](search/stocks.md) |
+| `treasury` | US Treasury prices, pricing dates, analytics, and the inputs used to calculate them. | What was the Treasury’s closing price, yield, or duration? | `analytics` · Read calculated Treasury yields, duration, and related price measures.<br>`analytics_dates` · Find dates for which Treasury calculations are available.<br>`analytics_inputs` · Read the price and security terms used as inputs to Treasury calculations.<br>`history_analytics` · Sample history of calculated Treasury yields, duration, and price measures.<br>`history_analytics_metadata` · Check coverage dates for selected Treasury analytics series.<br>`history_prices` · Sample dated Treasury prices. Use v2 to include analytics alongside prices.<br>`history_prices_metadata` · Check historical price coverage. Choose v2 for price histories that include analytics.<br>`prices` · Read Treasury price observations. Use v2 for calculated measures and analytics filters. | [Scope reference](search/treasury.md) |
 
 **Scope aliases**
 
@@ -44,7 +46,7 @@
 
 ## Choosing a scope
 
-Use `clifton_search` for specific financial figures and structured records. It can return company metrics by fiscal period, SEC filing lists, fund holdings, bond terms, economic observations, earnings dates, and identifiers such as CIKs. The `branding` scope returns company logos and brand colors. The `ownership` scope covers Schedule 13D/13G beneficial ownership, and `insiders` covers insider activity from Forms 4 and 144. It also screens US-listed stocks using the latest available close and other available fields. Search covers published fund performance and daily fund values. Its stock data does not include intraday prices or price and return histories. News, earnings call transcripts, analyst ratings and targets, short interest, and account details are outside its coverage.
+Use `clifton_search` for specific financial figures and structured records. It can return released company financials by fiscal period, SEC filing lists, fund holdings, bond terms, economic observations, earnings dates, and identifiers such as CIKs. The `branding` scope returns company logos and brand colors. The `ownership` scope covers Schedule 13D/13G beneficial ownership, and `insiders` covers insider activity from Forms 4 and 144. It also screens US-listed stocks using the latest available close and other available fields. Search covers published fund performance and daily fund values. Its stock data does not include intraday prices or price and return histories. News, earnings call transcripts, analyst ratings and targets, short interest, and account details are outside its coverage.
 
 **If `clifton_search` does not return the data you need and it could appear in SEC filing or other document text, try [`clifton_retrieve`](clifton_retrieve.md) before concluding Clifton lacks it.** Retrieve can find the filing passage that gives a figure context or explains a change.
 
@@ -74,6 +76,157 @@ Use `clifton_search` for specific financial figures and structured records. It c
 | Earnings release dates and related call times | [Earnings events](search/events.md) |
 | Announced dividends, splits, or debt issuance | [Company fundamentals](search/company-fundamentals.md) with the `events` operation |
 
+## Company financials
+
+As of 2026-12-21, every organization gets these 10 released fields. The window for fiscal period ends and snapshot price dates is **2025-12-15 through 2026-12-14, inclusive**.
+
+- Fiscal figures in `company-fundamentals/values`: `total_assets`, `total_current_assets`, `total_current_liabilities`, `cash_and_cash_equivalents`, `stockholders_equity`.
+- Price-dated snapshots in `company-fundamentals/values`: `market_cap`, `pb_ratio`.
+- Current names in stock scans: `industry_group_name`, `industry_name`, `sector_name`. A fundamentals `values` request for these names returns 422.
+
+Only accounts with full fundamentals access can use the broader catalog of 335 reported measures, plus calculated ratios. The reported measures cover balance sheet (64), banks (9), cash flow (69), cover page and identity (19), debt detail (28), equity changes and comprehensive income (22), income statement (88), insurers (6), REITs (5), segments (5), shares, dividends and leases (20). The release can change. Call [`catalog`](search/company-fundamentals.md#catalog-v1) to see the financial fields and fiscal periods for your account.
+
+A period listed by `catalog` is available to request for that field. Filing availability varies by company and cutoff. Call `values` for the company and period and check `null_reason` on any null result. For example, `not_reported` means the figure could not be found in the filings through the cutoff. For filing dates, use SEC filing search.
+
+Under this release, an explicit `as_of` after 2026-12-14 returns 422 for fiscal figures and price snapshots. Omit it or use an in-window date on or before 2026-12-14.
+
+## Metric index
+
+The fundamentals catalog uses `currency` for currency-denominated fields. `values` reports the unit for the returned figure, such as `USD`.
+
+A fraction or decimal ratio of 0.04 represents 4% for a yield. Percentage-point values use 4 for 4%. For seven-day net yield, `mutual_funds/latest_metrics` reports `sec_yield_7d` in fractions, and `funds/metrics` reports `seven_day_net_yield_pct` in percentage points.
+
+Company fundamentals price-to-book divides company market capitalization by parent stockholders’ equity. Stock scans use the same company definition when the snapshot is available. ETF price-to-book describes the fund’s underlying holdings.
+
+| Metric or fact key | Scope and operations | Unit | Meaning and availability |
+| --- | --- | --- | --- |
+| `accrued_interest_per_100` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` |  |
+| `avg_yield_to_maturity` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `beta_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` |  |
+| `brokerage_commissions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `cash_and_cash_equivalents` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` |  |
+| `close` | [`stocks`](search/stocks.md) · `scan` | `USD` | Closing price per share. Can be null even for the latest completed session. |
+| `closing_price` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd_per_share` |  |
+| `convexity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | — |  |
+| `coupon` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `annual_percentage_points` |  |
+| `current_yield` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` |  |
+| `daily_avg_net_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `daily_dividend_factor` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share_per_day` |  |
+| `daily_liquid_assets_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
+| `daily_liquid_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `days_to_maturity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `days` |  |
+| `direct_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `dirty_price_per_100` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` |  |
+| `distribution_per_share` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd_per_share` |  |
+| `distribution_per_share` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share` |  |
+| `distribution_yield` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `dividend_indicated_yield` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `pure` | Indicated annual distribution divided by the closing price. This is the same calculation and value as `eqy_dvd_yld_ind_net` in ETF market facts. |
+| `dv01_per_100_face` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` |  |
+| `effective_duration` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `years` |  |
+| `eqy_dvd_cash_net_next` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `USD/shares` | Declared cash distribution per share for the earliest future ex-date known as of the cutoff. |
+| `eqy_dvd_ind_amt` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `USD/shares` | Indicated annual distribution per share based on the latest regular payment and payment frequency. |
+| `eqy_dvd_yld_ind_net` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `pure` | Indicated annual distribution yield under the net convention. ETF market facts apply no net adjustment, so this equals `dividend_indicated_yield`. |
+| `eqy_raw_beta_6m` | [`etf_funds`](search/etf_funds.md) · `market_facts` | `pure` | Beta against SPY over 126 aligned daily close returns. |
+| `fund_invest_advisor` | [`etf_funds`](search/etf_funds.md) · `sec_facts` | — | Investment adviser names. |
+| `fund_total_assets` | [`etf_funds`](search/etf_funds.md) · `sec_facts` | `USD` | Fund-level total assets in USD. |
+| `fund_typ` | [`etf_funds`](search/etf_funds.md) · `sec_facts` | — | Fund-type labels reported on Form N-CEN. |
+| `g_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` |  |
+| `gross_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `gross_expense_ratio` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
+| `gross_margin_adjusted` | [`earnings_metrics`](search/earnings_metrics.md) · `adjusted_margins` | `ratio` | Issuer-reported adjusted gross margin. |
+| `gross_redemptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `gross_subscriptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `i_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` |  |
+| `industry_group_name` | [`stocks`](search/stocks.md) · `scan` | — |  |
+| `industry_name` | [`stocks`](search/stocks.md) · `scan` | — |  |
+| `is_adj_operating_margin` | [`earnings_metrics`](search/earnings_metrics.md) · `adjusted_margins` | `ratio` | Issuer-reported adjusted operating margin. |
+| `leverage_factor` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` |  |
+| `macaulay_duration` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `years` |  |
+| `management_fee_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
+| `market_cap` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` |  |
+| `market_cap` | [`stocks`](search/stocks.md) · `scan` | `USD` | Unavailable in new scans under the 2026-12-21 release. [Released scan fields](search/stocks.md#released-scan-fields) |
+| `market_price_per_share` | [`funds`](search/funds.md) · `metrics` | `usd_per_share` |  |
+| `market_price_total_return_10y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `market_price_total_return_1y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `market_price_total_return_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `market_price_total_return_5y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `market_price_total_return_since_inception` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `market_price_total_return_ytd` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `median_bid_ask_spread` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `modified_duration` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `years` |  |
+| `monthly_avg_net_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `nav_per_share` | [`funds`](search/funds.md) · `metrics` | `usd_per_share` |  |
+| `nav_total_return_10y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `nav_total_return_1y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `nav_total_return_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `nav_total_return_5y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `nav_total_return_since_inception` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `nav_total_return_ytd` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `nav` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd_per_share` |  |
+| `nav` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share` |  |
+| `net_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `net_assets` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `usd` |  |
+| `net_assets` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd` |  |
+| `net_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `net_expense_ratio` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
+| `net_operating_expenses_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
+| `number_of_holdings` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `count` |  |
+| `oas` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` |  |
+| `ounces_in_trust` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `troy_ounces` |  |
+| `pb_ratio` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `pure` |  |
+| `pb_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` |  |
+| `pb_ratio` | [`stocks`](search/stocks.md) · `scan` | `pure` | Unavailable in new scans under the 2026-12-21 release. [Released scan fields](search/stocks.md#released-scan-fields) |
+| `pe_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` |  |
+| `premium_discount` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `price_buy` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `per_100_face` |  |
+| `price_change_pct` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `percent` |  |
+| `price_change` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `per_100_face` |  |
+| `price_close` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `per_100_face` |  |
+| `price_midday` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2` | `per_100_face` |  |
+| `price` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `per_100_face` |  |
+| `principal_transactions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `prospectus_total_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `realized_gain_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `redemptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `reinvestments_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `sales_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `sec_yield_30d_effective` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
+| `sec_yield_30d_unsubsidized` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `sec_yield_30d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
+| `sec_yield_30d` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `sec_yield_30d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
+| `sec_yield_7d_effective` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
+| `sec_yield_7d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
+| `sec_yield_7d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
+| `sector_name` | [`stocks`](search/stocks.md) · `scan` | — |  |
+| `securities_lending_income_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `seven_day_gross_yield_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
+| `seven_day_net_yield_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
+| `shadow_nav` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `usd_per_share` |  |
+| `shares_outstanding` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `shares` |  |
+| `shares_outstanding` | [`funds`](search/funds.md) · `metrics` | `shares` |  |
+| `standard_deviation_3y` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `stockholders_equity` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` |  |
+| `total_assets` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` |  |
+| `total_current_assets` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` |  |
+| `total_current_liabilities` | [`company-fundamentals`](search/company-fundamentals.md) · `values` | `currency` |  |
+| `total_return_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
+| `trailing_yield_12m` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` |  |
+| `unrealized_appreciation_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `wal_days` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `days` |  |
+| `wam_days` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `days` |  |
+| `wam_years` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `years` |  |
+| `weekly_liquid_assets_pct` | [`funds`](search/funds.md) · `metrics` | `pct` |  |
+| `weekly_liquid_assets_usd` | [`funds`](search/funds.md) · `metrics` | `usd` |  |
+| `yield_30d_unsubsidized` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
+| `yield_30d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` |  |
+| `yield_change_bp` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `basis_points` |  |
+| `yield_to_maturity` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `annual_percentage_points` |  |
+| `yield_to_maturity` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` |  |
+| `yield_to_worst` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `annual_percentage_points` |  |
+| `yield_to_worst` | [`treasury`](search/treasury.md) · `analytics v1`, `history_analytics v1`, `history_prices v2`, `prices v2` | `annual_percentage_points` |  |
+| `z_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` |  |
+
 ## How to call it
 
 Pass one argument, `request_json`, containing the serialized JSON body as a string. Preserve the digits of numeric literals when passing the string through your client.
@@ -102,16 +255,40 @@ These complete tool arguments list your scopes and then the operations for `sec`
 }
 ```
 
-For data requests and response examples, open a [scope reference](#public-scope-catalog).
+For a data call, serialize this request body as the `request_json` string.
+
+### Get Apple total assets within the released window
+
+```json
+{"scope":"company-fundamentals","version":1,"request":{"type":"values","tickers":["AAPL"],"data_fields":["total_assets"],"fiscal_periods":["FY"],"as_of":"2026-12-14"}}
+```
+
+Illustrative response excerpt.
+
+```json
+{
+  "values": [
+    {
+      "data_field": "total_assets",
+      "kind": "metric",
+      "fiscal_period": "FY",
+      "value": "345000000000",
+      "unit": "USD"
+    }
+  ]
+}
+```
+
+See the [scope references](#public-scope-catalog) for more examples.
 
 ## Reading results and errors
 
 A record with a publishable source usually carries a citation URL in `reference`.
 
-- **Municipal prices.** Each price row holds security terms at `reference` and a citation URL at `reference.reference` when available.
+- **Municipal prices and price history.** In `muni/prices` and `muni/history_prices`, each price row holds security terms at `reference` and a citation URL at `reference.reference` when available.
 - **Municipal spread changes.** Each spread-change row holds its own citation URL at `reference` when available. The current and previous security terms are at `current.reference` and `previous.reference`, with their own citation URLs at `current.reference.reference` and `previous.reference.reference` when available.
 
-The root `reference` array lists unique public URLs for the page and is empty when there are none. Use those links to cite the records. CUSIP and ISIN fields are stripped from the response. You can still filter by them where the request schema supports it. Search is not billed and is subject to rate limits.
+The root `reference` array lists unique public URLs for the page and is empty when there are none. Use those links to cite the records. Responses omit dedicated CUSIP and ISIN fields. Supply identifiers from your own data when filtering by them. Both bond `call_schedule` operations require `isins`. Search is not billed and is subject to rate limits.
 
 ### Pagination
 
@@ -120,6 +297,36 @@ For operations that accept `page_size`, the public cap is 100 records per page. 
 - **Entity lookup.** Continue with the lookup cursor and keep the query or identifiers, matching mode, and date and binding filters the same.
 - **Company fundamentals.** The `values` release window can leave a page with fewer public rows or no rows. Continue whenever `pagination.next_cursor` is present, including after an empty page. The `catalog` cursor is tied to the release in effect when you started paging. Start again if a policy change invalidates it.
 - **Stock scans.** Keep the request settings fixed. The cursor carries the original session. If the underlying scan data changes, the service returns 409 with `error.kind` set to `conflict`. If the cursor no longer matches the request, the service returns 422 with `error.kind` set to `invalid_input`. In either case, start again without a cursor.
+
+### Shared response fields
+
+| Field | Meaning |
+| --- | --- |
+| `as_of` | Effective time of the read. |
+| `reference` | Unique public citation URLs for the page. An empty array means there are no citations. |
+| `pagination` | Page information. This can be null when the operation has no page information to report. |
+| `pagination.next_cursor` | Continuation token for the same query. Null marks the end. |
+| `pagination.returned_count` | Number of records counted on this page. |
+| `pagination.max_results` | Maximum total records across pages, when the operation supports a cap. |
+| `pagination.result_limit_reached` | Whether the total result cap stopped pagination. |
+| `next_cursor` | Top-level continuation token supplied by some operations. |
+| `returned_count` | Top-level page record count supplied by some operations. |
+| `max_results` | Top-level total result cap supplied by some operations. |
+| `result_limit_reached` | Top-level result-cap indicator supplied by some operations. |
+
+### History series metadata
+
+| Field | Value | Meaning |
+| --- | --- | --- |
+| `series[].time_axis` | `date` | Calendar dates. |
+| `series[].time_axis` | `timestamp` | Precise times, such as revision timestamps. |
+| `series[].coverage` | `unknown` | Some observations exist. Coverage may have gaps. |
+| `series[].coverage` | `no_data` | No observations are available for this series selection. |
+| `series[].coordinate_order` | `native_coordinate` | Observations are ordered by date or timestamp. |
+| `series[].coordinate_order` | `unordered_ties` | Observations at the same date or timestamp have no guaranteed order. |
+| `series[].consistency` | `capture_cutoff` | Pages only include observations recorded by the first page’s cutoff. |
+| `series[].consistency` | `single_page` | Read this result as one page without assuming a consistent view across multiple requests. |
+| `series[].consistency` | `verified_closed_selection_without_capture_clock` | For a completed historical interval, the service checks on continuation that the selected observations are unchanged. |
 
 ### Status and errors
 
@@ -140,6 +347,7 @@ Public errors have an `error` object with `kind` and `message`, and usually a `r
 | 422 | `invalid_input` | For a data call, check the indicated fields and the live schema. Account-specific selectors can also cause this error. |
 | 429 | `rate_limited` | Wait for `Retry-After`. MCP exposes the delay in seconds as `retry_after` when supplied. |
 | 502, 503, 504 | `unavailable` | Back off before retrying a confirmed service-unavailable error. Apply the unknown-outcome rule below. |
+| 504 (MCP) | `data_read_outcome_unknown` | The request may still finish. Keep the request ID for support and avoid automatic retries. |
 | Other 5xx | `internal` | Keep the request ID for support. |
 
 The limit for `request_json` is 256 KiB in UTF-8. The complete encoded MCP response, including framing and both body copies, must fit in 1 MiB. If it would exceed that limit, narrow the query or request a smaller page where supported. Delivery ends within 45 seconds. **Never automatically retry `data_read_outcome_unknown`**, even if it carries status 504. Dispatched work may still finish. Keep the request ID for support.

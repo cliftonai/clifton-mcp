@@ -12,35 +12,35 @@ Use [corporate bonds](corp-bonds.md) for the corporate-only cohort, [municipal b
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `announcements` | [v1](#announcements-v1) |
-| `call_schedule` | [v1](#call_schedule-v1) |
-| `documents` | [v1](#documents-v1) |
-| `instruments` | [v1](#instruments-v1) |
-| `issuers` | [v1](#issuers-v1) |
-| `links` | [v1](#links-v1) |
-| `parties` | [v1](#parties-v1) |
-| `reference` | [v1](#reference-v1) |
-| `securities` | [v1](#securities-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `announcements` | [v1](#announcements-v1) | Find notices and other announcements from a bond exchange. |
+| `call_schedule` | [v1](#call_schedule-v1) | Read corporate bond redemption dates, prices, and types for the supplied `isins`. |
+| `documents` | [v1](#documents-v1) | Find exchange documents by `document_ids` or by `linked_kind` and `linked_ids`. |
+| `instruments` | [v1](#instruments-v1) | List tracked instruments in a `cohort` with their instrument IDs. |
+| `issuers` | [v1](#issuers-v1) | Find issuers listed by a bond exchange. |
+| `links` | [v1](#links-v1) | Follow relationships between exchange documents, announcements, and listings. |
+| `parties` | [v1](#parties-v1) | Find parties associated with exchange-listed securities. |
+| `reference` | [v1](#reference-v1) | Look up coupon, maturity, and other bond terms using `tickers` or an `issuer` name. |
+| `securities` | [v1](#securities-v1) | Find exchange listings using exchange-assigned `security_ids` or the security name. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
 
-The exchange-listing policy applies to announcements, documents, issuers, links, parties, and securities. On those operations `source` identifies the exchange.
+For `call_schedule`, send `isins` from your own data. Both bond scopes use the same corporate bond call schedule. For exchange records, `source` identifies the exchange.
 
 #### `announcements` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
-| `announcement_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Announcement ids. |
-| `linked_kind` | string or null | No | `issuer`, `security` | Linked kind. |
-| `linked_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Linked ids. |
-| `categories` | array of strings or null | No | At least 1 item. Each item: `admission`, `delisting`, `redemption`, `amendment`, `payment`, `financial_report`, `notice`, `other` | Categories. |
-| `announced_from` | string or null | No | YYYY-MM-DD | Lower bound for announced. |
-| `announced_to` | string or null | No | YYYY-MM-DD | Upper bound for announced. |
+| `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Exchange whose records and identifiers the request uses. |
+| `announcement_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange-assigned IDs from announcement records. |
+| `linked_kind` | string or null | No | `issuer`, `security` | Type of row the document or announcement points to. Supply linked_ids with it. |
+| `linked_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange-assigned IDs of the rows the document or announcement points to. Required with linked_kind. |
+| `categories` | array of strings or null | No | At least 1 item. Each item: `admission`, `delisting`, `redemption`, `amendment`, `payment`, `financial_report`, `notice`, `other` | Match the selected normalized announcement categories. |
+| `announced_from` | string or null | No | YYYY-MM-DD | Include announcements dated on or after this day. |
+| `announced_to` | string or null | No | YYYY-MM-DD | Include announcements dated on or before this day. |
 
 **Returns**
 
@@ -53,23 +53,14 @@ The exchange-listing policy applies to announcements, documents, issuers, links,
 | `announcements[].source` | Exchange that published the listing record. |
 | `announcements[].source_category` | Category text as supplied by the venue before classification. |
 | `announcements[].title` | Headline under which the exchange published the material. |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `call_schedule` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
 | `isins` | array of strings | Yes | 1–100 items | Filter by ISIN identifiers. |
@@ -80,42 +71,32 @@ The exchange-listing policy applies to announcements, documents, issuers, links,
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `calls` | Contractual early redemption dates and prices. |
 | `calls[].call_date` | Day on which the issuer can redeem the debt before maturity. |
 | `calls[].call_price` | Redemption price specified for the call. |
 | `calls[].call_type` | Contractual category of an early redemption option. |
 | `calls[].instrument_id` | Clifton instrument identifier. |
 | `calls[].reference` | Public citation link when available. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `documents` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
+| `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Exchange whose records and identifiers the request uses. |
 | `document_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange document IDs to match. |
-| `linked_kind` | string or null | No | `issuer`, `programme`, `security`, `announcement` | Linked kind. |
-| `linked_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Linked ids. |
-| `doc_types` | array of strings or null | No | At least 1 item. Each item: `offering_document`, `base_prospectus`, `final_terms`, `supplement`, `periodic_report`, `financial_statements`, `notice`, `indenture`, `other` | Doc types. |
-| `published_from` | string or null | No | YYYY-MM-DD | Lower bound for published. |
+| `linked_kind` | string or null | No | `issuer`, `programme`, `security`, `announcement` | Type of row the document or announcement points to. Supply linked_ids with it. |
+| `linked_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange-assigned IDs of the rows the document or announcement points to. Required with linked_kind. |
+| `doc_types` | array of strings or null | No | At least 1 item. Each item: `offering_document`, `base_prospectus`, `final_terms`, `supplement`, `periodic_report`, `financial_statements`, `notice`, `indenture`, `other` | Match the selected normalized exchange document categories. |
+| `published_from` | string or null | No | YYYY-MM-DD | Include exchange documents first published on or after this day. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `documents` | Listing documents supplied by the selected exchange or issuer. |
 | `documents[].bytes` | Size of the document file in bytes. |
 | `documents[].doc_type` | Category assigned to the source document. |
@@ -129,22 +110,14 @@ The exchange-listing policy applies to announcements, documents, issuers, links,
 | `documents[].source` | Exchange that published the listing record. |
 | `documents[].source_doc_type` | Document classification supplied by the exchange. |
 | `documents[].title` | Headline under which the exchange published the material. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `instruments` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `max_results` | integer | No | 1–100000. Default `10000` | Total result limit across pages. |
 | `cohort` | string | Yes | `corporate`, `government`, `treasury`, `municipal` | Group of securities to query. |
@@ -153,7 +126,6 @@ The exchange-listing policy applies to announcements, documents, issuers, links,
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `eligible_count` | Listings available in the requested cohort before page limits are applied. |
 | `instruments` | Securities or listings eligible for the selected asset cohort. |
 | `instruments[].cohort` | Instrument group selected by the query. |
@@ -165,34 +137,25 @@ The exchange-listing policy applies to announcements, documents, issuers, links,
 | `instruments[].reference` | Public citation link when available. |
 | `instruments[].symbol` | Trading symbol assigned to this instrument listing. |
 | `instruments[].symbol_as_of` | Date for which the symbol-to-instrument relation was resolved. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `unsupported_count` | Listings in the cohort outside the service’s supported coverage. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `issuers` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `source` | string or null | No | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
-| `issuer_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Issuer ids. |
+| `source` | string or null | No | `euronext_dublin`, `luxse`, `tise`, `csx` | Exchange whose records and identifiers the request uses. |
+| `issuer_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange-assigned IDs from issuer records. Use IDs from the same exchange as the query. |
 | `name` | string or null | No | At most 200 characters | Name or part of a name to match. |
-| `countries` | array of strings or null | No | 1–100 items. Each item: `^[A-Z]{2}$` | Countries. |
+| `countries` | array of strings or null | No | 1–100 items. Each item: `^[A-Z]{2}$` | Match the issuer country codes reported by the exchange. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `issuers` | Organizations that issued or listed the selected securities. |
 | `issuers[].address` | Postal location reported for the issuer. |
 | `issuers[].country` | Jurisdiction recorded for the issuer. |
@@ -202,109 +165,72 @@ The exchange-listing policy applies to announcements, documents, issuers, links,
 | `issuers[].name` | Name supplied for this record. |
 | `issuers[].sector` | Broad industry classification of the issuer. |
 | `issuers[].source` | Exchange that published the listing record. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `links` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
-| `subject_kind` | string or null | No | `document`, `announcement` | Subject kind. |
-| `subject_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Subject ids. |
-| `target_kind` | string or null | No | `issuer`, `programme`, `security`, `announcement` | Target kind. |
-| `target_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Target ids. |
+| `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Exchange whose records and identifiers the request uses. |
+| `subject_kind` | string or null | No | `document`, `announcement` | Whether the originating rows are documents or announcements. Pair with subject_ids. |
+| `subject_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange-assigned IDs for the documents or announcements that originate the links. |
+| `target_kind` | string or null | No | `issuer`, `programme`, `security`, `announcement` | Type of row the link points to. Pair with target_ids. |
+| `target_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange-assigned IDs of the rows at the other end of the links. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `links` | Relationships between exchange listings, issuers, and related documents. |
 | `links[].source` | Exchange that published the listing record. |
 | `links[].subject_id` | Exchange record identifier of the document or announcement making up the subject of the link. |
 | `links[].subject_kind` | Type of exchange record represented by that endpoint. |
 | `links[].target_id` | Exchange record identifier of the record to which the subject is linked. |
 | `links[].target_kind` | Type of exchange record represented by that endpoint. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `parties` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
-| `security_ids` | array of strings | Yes | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Security ids. |
+| `source` | string | Yes | `euronext_dublin`, `luxse`, `tise`, `csx` | Exchange whose records and identifiers the request uses. |
+| `security_ids` | array of strings | Yes | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange-assigned IDs from the securities operation. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
 | `parties` | Named organizations and their roles in the debt listing. |
 | `parties[].name` | Name supplied for this record. |
 | `parties[].role` | Function performed by the named party in the debt offering. |
 | `parties[].security_id` | Listing venue identifier for the debt security. |
 | `parties[].source` | Exchange that published the listing record. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `reference` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
 | `isins` | array of strings or null | No | 1–100 items | Filter by ISIN identifiers. |
 | `cusips` | array of strings or null | No | 1–100 items | Filter by CUSIP identifiers. |
 | `tickers` | array of strings or null | No | 1–100 items | Filter by ticker symbols. |
-| `issuer` | string or null | No | 2–255 characters | Issuer. |
-| `bond_types` | array of strings | No | Each item: `corporate`, `government`, `treasury`, `municipal`, `agency`, `cd`. Default `["corporate"]` | Bond types. |
+| `issuer` | string or null | No | 2–255 characters | Match part of the bond issuer’s name, ignoring case. |
+| `bond_types` | array of strings | No | Each item: `corporate`, `government`, `treasury`, `municipal`, `agency`, `cd`. Default `["corporate"]` | Limit the bond reference lookup to the selected debt cohorts. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `securities` | Debt securities and available exchange listing or reference attributes. |
 | `securities[].bond_type` | Category of debt instrument. |
 | `securities[].call_schedule_truncated` | Whether the available call schedule was clipped. |
@@ -340,35 +266,26 @@ The exchange-listing policy applies to announcements, documents, issuers, links,
 | `securities[].subsector` | More specific industry grouping within the issuer’s sector. |
 | `securities[].ticker` | Trading symbol or associated issuer symbol from the bond reference record. |
 
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
+
 #### `securities` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `source` | string or null | No | `euronext_dublin`, `luxse`, `tise`, `csx` | Source. |
-| `security_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Security ids. |
-| `issuer_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Issuer ids. |
-| `programme_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Programme ids. |
+| `source` | string or null | No | `euronext_dublin`, `luxse`, `tise`, `csx` | Exchange whose records and identifiers the request uses. |
+| `security_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange-assigned IDs from the securities operation. |
+| `issuer_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange-assigned IDs from issuer records. Use IDs from the same exchange as the query. |
+| `programme_ids` | array of strings or null | No | 1–500 items. Each item: `^[A-Za-z0-9][A-Za-z0-9_.:/+=%-]{0,499}$` | Exchange-assigned IDs for the debt issuance programmes to match. |
 | `name` | string or null | No | At most 200 characters | Name or part of a name to match. |
-| `maturity_from` | string or null | No | YYYY-MM-DD | Lower bound for maturity. |
-| `maturity_to` | string or null | No | YYYY-MM-DD | Upper bound for maturity. |
+| `maturity_from` | string or null | No | YYYY-MM-DD | Earliest final redemption date for matching securities. |
+| `maturity_to` | string or null | No | YYYY-MM-DD | Latest final redemption date for matching securities. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `securities` | Debt securities and available exchange listing or reference attributes. |
 | `securities[].amount` | Principal or aggregate amount supplied in the exchange listing. |
 | `securities[].bond_type` | Category of debt instrument. |
@@ -400,6 +317,8 @@ The exchange-listing policy applies to announcements, documents, issuers, links,
 | `securities[].security_id` | Listing venue identifier for the debt security. |
 | `securities[].source` | Exchange that published the listing record. |
 | `securities[].status` | Lifecycle or reporting status of the record. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
 

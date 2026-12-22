@@ -12,34 +12,31 @@ For SEC filing dates and accessions, use [SEC filings](sec.md).
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `case_events` | [v1](#case_events-v1) |
-| `case_links` | [v1](#case_links-v1) |
-| `cases` | [v1](#cases-v1) |
-| `court_filings` | [v1](#court_filings-v1) |
-| `docket_entries` | [v1](#docket_entries-v1) |
-| `documents` | [v1](#documents-v1) |
-| `issuer_links` | [v1](#issuer_links-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `case_events` | [v1](#case_events-v1) | Find selected milestones in bankruptcy cases. |
+| `case_links` | [v1](#case_links-v1) | Look up relationships between bankruptcy cases. |
+| `cases` | [v1](#cases-v1) | Find bankruptcy cases by `docket_ids`, debtor name, or SEC filer `ciks`. Use `court_ids`, `filed_from`, and `filed_to` to search by court and filing date. |
+| `court_filings` | [v1](#court_filings-v1) | List court filing records and document availability for the supplied `docket_ids`. |
+| `docket_entries` | [v1](#docket_entries-v1) | Read the docket descriptions and dates of filings in a case. |
+| `documents` | [v1](#documents-v1) | Locate documents and available PDFs for bankruptcy dockets. |
+| `issuer_links` | [v1](#issuer_links-v1) | Connect bankruptcy cases to SEC issuers. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
-
-This scope returns public record fields and citation links when available.
 
 #### `case_events` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `docket_ids` | array of integers | Yes | 1–50 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
-| `events` | array of strings or null | No | At least 1 item. Each item: `petition_filed`, `dip_motion_filed`, `jointly_administered`, `sale_motion_filed`, `sale_approved`, `plan_filed`, `plan_confirmed`, `converted`, `dismissed` | Events. |
+| `events` | array of strings or null | No | At least 1 item. Each item: `petition_filed`, `dip_motion_filed`, `jointly_administered`, `sale_motion_filed`, `sale_approved`, `plan_filed`, `plan_confirmed`, `converted`, `dismissed` | Match the selected milestones in a bankruptcy case. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `case_events` | Procedural milestones identified in bankruptcy dockets. |
 | `case_events[].date_filed` | Date the court docket records for the filing or entry. |
 | `case_events[].docket_id` | Clifton’s key for querying the bankruptcy proceeding and its entries. |
@@ -47,22 +44,14 @@ This scope returns public record fields and citation links when available.
 | `case_events[].event` | Milestone in the bankruptcy proceeding identified from the court record. |
 | `case_events[].evidence` | Court text or record information supporting the identified milestone. |
 | `case_events[].reference` | Public citation link when available. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `case_links` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `docket_ids` | array of integers | Yes | 1–500 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
 
@@ -70,7 +59,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `case_links` | Associations between bankruptcy proceedings identified from court records. |
 | `case_links[].chapter` | Chapter of the US Bankruptcy Code under which the case was filed. |
 | `case_links[].cik` | SEC Central Index Key. |
@@ -83,22 +71,14 @@ This scope returns public record fields and citation links when available.
 | `case_links[].related_date_filed` | Date the court opened the linked proceeding. |
 | `case_links[].related_docket_id` | Identifier of the other proceeding, usable in bankruptcy requests. |
 | `case_links[].relation` | Nature of the link between the named proceedings, such as joint administration. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `cases` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `docket_ids` | array of integers or null | No | 1–500 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
 | `name` | string or null | No | At most 200 characters | Case name or substring. Give at least three characters, excluding spaces and punctuation used to separate words. |
@@ -112,7 +92,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `cases` | Bankruptcy dockets for the selected courts and debtors. |
 | `cases[].assigned_to` | Judge assigned to the proceeding, as recorded by the court. |
 | `cases[].case_name` | Caption used by the court to identify the proceeding. |
@@ -125,22 +104,14 @@ This scope returns public record fields and citation links when available.
 | `cases[].pacer_case_id` | Case key assigned by the federal courts’ public records system. |
 | `cases[].reference` | Public citation link when available. |
 | `cases[].trustee` | Court-appointed trustee recorded for the proceeding. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `court_filings` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `docket_ids` | array of integers | Yes | 1–50 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
 
@@ -148,7 +119,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `court_filings` | Court case records with filing and document availability details. |
 | `court_filings[].case_number` | Case number displayed on the court’s docket. |
 | `court_filings[].court_id` | Court code for selecting a bankruptcy jurisdiction. |
@@ -159,25 +129,17 @@ This scope returns public record fields and citation links when available.
 | `court_filings[].label` | Display label of the recorded classification or fact. |
 | `court_filings[].pacer_case_id` | Case key assigned by the federal courts’ public records system. |
 | `court_filings[].reference` | Public citation link when available. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `docket_entries` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `docket_ids` | array of integers | Yes | 1–50 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
-| `doc_types` | array of strings or null | No | At least 1 item. Each item: `petition`, `schedules`, `first_day_motion`, `dip_financing`, `sale_bid_procedures`, `retention`, `plan`, `disclosure_statement`, `objection`, `order`, `notice`, `monthly_operating_report`, `conversion`, `dismissal`, `other` | Doc types. |
+| `doc_types` | array of strings or null | No | At least 1 item. Each item: `petition`, `schedules`, `first_day_motion`, `dip_financing`, `sale_bid_procedures`, `retention`, `plan`, `disclosure_statement`, `objection`, `order`, `notice`, `monthly_operating_report`, `conversion`, `dismissal`, `other` | Categories of bankruptcy docket entries to include. |
 | `filed_from` | string or null | No | YYYY-MM-DD | Earliest filing date to include. |
 | `filed_to` | string or null | No | YYYY-MM-DD | Latest filing date to include. |
 
@@ -185,7 +147,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `docket_entries` | Individual events or submissions recorded by the bankruptcy court. |
 | `docket_entries[].date_filed` | Date the court docket records for the filing or entry. |
 | `docket_entries[].description` | Docket text describing what was submitted or ordered. |
@@ -194,32 +155,23 @@ This scope returns public record fields and citation links when available.
 | `docket_entries[].entry_id` | Key identifying the specific entry within the court docket. |
 | `docket_entries[].entry_number` | Document entry number on the court docket. |
 | `docket_entries[].reference` | Public citation link when available. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `documents` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `docket_ids` | array of integers or null | No | 1–50 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
 | `document_ids` | array of integers or null | No | 1–500 items. Each item: 1–9223372036854775807 | Court document IDs to match. |
-| `recap_available` | boolean or null | No | — | Recap available. |
+| `recap_available` | boolean or null | No | — | Filter by whether a PDF is available in the public RECAP archive. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `documents` | Files associated with entries in the selected court dockets. |
 | `documents[].description` | Docket text describing what was submitted or ordered. |
 | `documents[].docket_id` | Proceeding in which the file was submitted. |
@@ -229,22 +181,14 @@ This scope returns public record fields and citation links when available.
 | `documents[].recap_available` | Whether a copy is obtainable through the public court-record archive. |
 | `documents[].reference` | Public citation link when available. |
 | `documents[].sha256` | SHA-256 content digest used to identify the exact file. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `issuer_links` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `docket_ids` | array of integers or null | No | 1–500 items. Each item: 1–9223372036854775807 | Case docket IDs to match. |
 | `ciks` | array of strings or null | No | 1–500 items. Each item: `^[0-9]{10}$` | SEC Central Index Keys (CIKs). |
@@ -253,7 +197,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `issuer_links` | Matches between bankruptcy proceedings and SEC registrants. |
 | `issuer_links[].cik` | SEC Central Index Key. |
 | `issuer_links[].company_name` | Name of the company associated with the SEC registrant. |
@@ -265,16 +208,8 @@ This scope returns public record fields and citation links when available.
 | `issuer_links[].method` | Evidence used to match the bankruptcy case to an SEC registrant. |
 | `issuer_links[].reference` | Public citation link when available. |
 | `issuer_links[].similarity` | Similarity score assigned by the lookup. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
 

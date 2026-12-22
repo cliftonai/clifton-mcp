@@ -12,19 +12,19 @@ Use [ETFs](etfs.md) for instrument identifiers or [funds](funds.md) for SEC fund
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `composition` | [v1](#composition-v1) |
-| `funds` | [v1](#funds-v1) |
-| `holdings` | [v1](#holdings-v1) |
-| `latest_metrics` | [v1](#latest_metrics-v1) |
-| `market_facts` | [v1](#market_facts-v1) |
-| `metric_history` | [v1](#metric_history-v1) |
-| `sec_facts` | [v1](#sec_facts-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `composition` | [v1](#composition-v1) | Read portfolio weights by sector, geography, or another available breakdown. |
+| `funds` | [v1](#funds-v1) | Find ETF profiles using `tickers`, SEC `series_ids`, or `sponsor`. |
+| `holdings` | [v1](#holdings-v1) | Read the securities and weights in an ETF portfolio snapshot. |
+| `latest_metrics` | [v1](#latest_metrics-v1) | Get the latest available observations for selected ETF metrics. |
+| `market_facts` | [v1](#market_facts-v1) | Read calculated distribution facts and beta for `tickers` as of a cutoff. |
+| `metric_history` | [v1](#metric_history-v1) | Get dated metric observations for an ETF over a requested interval. |
+| `sec_facts` | [v1](#sec_facts-v1) | Read selected SEC-filed fund attributes for `tickers`. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
 
-This scope returns public record fields and citation links when available.
+The `instrument_id` in `market_facts` is the same composite FIGI returned by [ETF reference](etfs.md#reference-v1) for the same listing. It is null when the ticker does not resolve to exactly one ETF listing.
 
 See [Metrics and units](#metrics-and-units) for definitions.
 
@@ -32,17 +32,16 @@ See [Metrics and units](#metrics-and-units) for definitions.
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `ticker` | string | Yes | — | Ticker. |
-| `breakdown` | string | No | `sector`, `maturity`, `credit_quality`, `geography`, `asset_class`. Default `sector` | Breakdown. |
+| `ticker` | string | Yes | — | Trading symbol of the single ETF whose portfolio is requested. |
+| `breakdown` | string | No | `sector`, `maturity`, `credit_quality`, `geography`, `asset_class`. Default `sector` | Choose how portfolio weights are grouped, such as by sector or country. |
 | `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `lines` | Portfolio positions or allocation buckets, depending on the operation. |
 | `lines[].as_of_date` | Date to which the reported fund observation applies. |
 | `lines[].breakdown` | Dimension used to group the allocation, such as sector or geography. |
@@ -53,35 +52,26 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `lines[].ticker` | Trading symbol of the company or fund share class to which the row applies. |
 | `lines[].weight` | Share of the stated weight basis, as a fraction. Derivative holdings use their market value for market-value weights. |
 | `lines[].weight_basis` | Denominator used for the allocation, such as market value or net assets. The basis may be unstated. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `funds` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings or null | No | 1–500 items | Filter by ticker symbols. |
-| `series_ids` | array of strings or null | No | 1–100 items. Each item: `^S[0-9]{9}$` | Series ids. |
-| `sponsor` | string or null | No | `^[a-z][a-z_]{1,39}$` | Sponsor. |
-| `actively_collected` | boolean or null | No | — | Actively collected. |
+| `series_ids` | array of strings or null | No | 1–100 items. Each item: `^S[0-9]{9}$` | SEC series identifiers that group share classes of the same fund. |
+| `sponsor` | string or null | No | `^[a-z][a-z_]{1,39}$` | Filter by the fund manager’s key as returned in fund profiles. |
+| `actively_collected` | boolean or null | No | — | Filter by whether the share class is scheduled for data updates. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `funds` | ETF profiles matching the requested tickers, series or sponsor. |
-| `funds[].actively_collected` | Whether updates are collected for this share class. |
+| `funds[].actively_collected` | Whether the service is configured to collect updates for this share class. |
 | `funds[].benchmark_name` | Market index used as the fund’s performance comparator. |
 | `funds[].cik` | SEC Central Index Key. |
 | `funds[].class_id` | SEC identifier for the individual share class. |
@@ -96,31 +86,22 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `funds[].series_id` | SEC identifier for the investment series to which the share class belongs. |
 | `funds[].sponsor` | Organization that offers the fund. |
 | `funds[].ticker` | Trading symbol of the company or fund share class to which the row applies. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `holdings` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `ticker` | string | Yes | — | Ticker. |
+| `ticker` | string | Yes | — | Trading symbol of the single ETF whose portfolio is requested. |
 | `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `lines` | Portfolio positions or allocation buckets, depending on the operation. |
 | `lines[].as_of_date` | Date to which the reported fund observation applies. |
 | `lines[].asset_class` | Investment type of the holding, such as cash, equity, or debt. |
@@ -147,22 +128,14 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `lines[].weight` | Share of the stated weight basis, as a fraction. Derivative holdings use their market value for market-value weights. |
 | `lines[].weight_basis` | Denominator used for the allocation, such as market value or net assets. The basis may be unstated. |
 | `lines[].yield_to_maturity` | Yield assuming scheduled payments continue to maturity. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `latest_metrics` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
 | `metrics` | array of strings or null | No | 1–37 items. Each item: `nav`, `closing_price`, `net_assets`, `shares_outstanding`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `trailing_yield_12m`, `avg_yield_to_maturity`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `direct_expense_ratio`, `prospectus_total_expense_ratio`, `wam_years`, `nav_total_return_ytd`, `nav_total_return_1y`, `nav_total_return_3y`, `nav_total_return_5y`, `nav_total_return_10y`, `nav_total_return_since_inception`, `premium_discount`, `median_bid_ask_spread`, `distribution_yield`, `number_of_holdings`, `pe_ratio`, `pb_ratio`, `beta_3y`, `standard_deviation_3y`, `effective_duration`, `leverage_factor`, `market_price_total_return_ytd`, `market_price_total_return_1y`, `market_price_total_return_3y`, `market_price_total_return_5y`, `market_price_total_return_10y`, `market_price_total_return_since_inception`, `ounces_in_trust` | Metric keys to return. |
@@ -172,8 +145,6 @@ See [Metrics and units](#metrics-and-units) for definitions.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
 | `metrics` | Dated measures for the requested fund and metric selectors. |
 | `metrics[].as_of_date` | Date to which the reported fund observation applies. |
 | `metrics[].date_basis` | Sponsor-reported date or the date when the fact was observed. |
@@ -186,31 +157,23 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `metrics[].ticker` | Trading symbol of the company or fund share class to which the row applies. |
 | `metrics[].unit` | Unit of the reported value. |
 | `metrics[].value` | Value for the associated field in the reported unit. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `market_facts` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–50. Default `50` | Requested page size. |
+| `page_size` | integer | No | 1–50. Default `50` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `fields` | array of strings or null | No | 1–5 items. Each item: `dividend_indicated_yield`, `eqy_dvd_cash_net_next`, `eqy_dvd_ind_amt`, `eqy_dvd_yld_ind_net`, `eqy_raw_beta_6m` | Fields. |
+| `fields` | array of strings or null | No | 1–5 items. Each item: `dividend_indicated_yield`, `eqy_dvd_cash_net_next`, `eqy_dvd_ind_amt`, `eqy_dvd_yld_ind_net`, `eqy_raw_beta_6m` | Select fact keys from the table for this operation. |
 | `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `facts` | Reported or derived ETF observations for the requested codes. |
 | `facts[].close` | Closing trading price used as the denominator for the applicable calculation. |
 | `facts[].ex_dividend_date` | Ex-date of the distribution the value reads. |
@@ -225,22 +188,14 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `facts[].ticker` | Trading symbol of the company or fund share class to which the row applies. |
 | `facts[].unit` | `pure` for yields and beta (fractions), `USD/shares` for amounts. |
 | `facts[].value` | Value for the associated field in the reported unit. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `metric_history` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
 | `metrics` | array of strings | Yes | 1–37 items. Each item: `nav`, `closing_price`, `net_assets`, `shares_outstanding`, `sec_yield_30d`, `sec_yield_30d_unsubsidized`, `trailing_yield_12m`, `avg_yield_to_maturity`, `distribution_per_share`, `net_expense_ratio`, `gross_expense_ratio`, `direct_expense_ratio`, `prospectus_total_expense_ratio`, `wam_years`, `nav_total_return_ytd`, `nav_total_return_1y`, `nav_total_return_3y`, `nav_total_return_5y`, `nav_total_return_10y`, `nav_total_return_since_inception`, `premium_discount`, `median_bid_ask_spread`, `distribution_yield`, `number_of_holdings`, `pe_ratio`, `pb_ratio`, `beta_3y`, `standard_deviation_3y`, `effective_duration`, `leverage_factor`, `market_price_total_return_ytd`, `market_price_total_return_1y`, `market_price_total_return_3y`, `market_price_total_return_5y`, `market_price_total_return_10y`, `market_price_total_return_since_inception`, `ounces_in_trust` | Metric keys to return. |
@@ -251,8 +206,6 @@ See [Metrics and units](#metrics-and-units) for definitions.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
 | `metrics` | Dated measures for the requested fund and metric selectors. |
 | `metrics[].as_of_date` | Date to which the reported fund observation applies. |
 | `metrics[].date_basis` | Sponsor-reported date or the date when the fact was observed. |
@@ -265,31 +218,23 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `metrics[].ticker` | Trading symbol of the company or fund share class to which the row applies. |
 | `metrics[].unit` | Unit of the reported value. |
 | `metrics[].value` | Value for the associated field in the reported unit. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `sec_facts` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–30. Default `30` | Requested page size. |
+| `page_size` | integer | No | 1–30. Default `30` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings | Yes | 1–10 items | Filter by ticker symbols. |
-| `fields` | array of strings or null | No | 1–3 items. Each item: `fund_invest_advisor`, `fund_total_assets`, `fund_typ` | Fields. |
+| `fields` | array of strings or null | No | 1–3 items. Each item: `fund_invest_advisor`, `fund_total_assets`, `fund_typ` | Select fact keys from the table for this operation. |
 | `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `facts` | Reported or derived ETF observations for the requested codes. |
 | `facts[].accession_number` | SEC accession number for the filing. |
 | `facts[].amount` | Fund-level total assets in USD, distinct from net assets. |
@@ -301,16 +246,8 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | `facts[].reg_cik` | SEC Central Index Key for the fund’s registrant. |
 | `facts[].series_id` | SEC identifier for the investment series to which the share class belongs. |
 | `facts[].ticker` | Trading symbol of the company or fund share class to which the row applies. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
 
@@ -376,10 +313,10 @@ Applies to `latest_metrics` and `metric_history` v1.
 
 | Field or metric | Meaning | Unit |
 | --- | --- | --- |
-| `dividend_indicated_yield` | Indicated annual distribution divided by the closing price. | `pure` |
+| `dividend_indicated_yield` | Indicated annual distribution divided by the closing price. This is the same calculation and value as `eqy_dvd_yld_ind_net` in ETF market facts. | `pure` |
 | `eqy_dvd_cash_net_next` | Declared cash distribution per share for the earliest future ex-date known as of the cutoff. | `USD/shares` |
 | `eqy_dvd_ind_amt` | Indicated annual distribution per share based on the latest regular payment and payment frequency. | `USD/shares` |
-| `eqy_dvd_yld_ind_net` | Indicated annual distribution yield. Net and gross values are equal for this field. | `pure` |
+| `eqy_dvd_yld_ind_net` | Indicated annual distribution yield under the net convention. ETF market facts apply no net adjustment, so this equals `dividend_indicated_yield`. | `pure` |
 | `eqy_raw_beta_6m` | Beta against SPY over 126 aligned daily close returns. | `pure` |
 | `fund_invest_advisor` | Investment adviser names. | — |
 | `fund_total_assets` | Fund-level total assets in USD. | `USD` |

@@ -12,31 +12,30 @@ Use [entities](entities.md) for cross-domain identity matching and [equities](eq
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `companies` | [v1](#companies-v1) |
-| `listings` | [v1](#listings-v1) |
-| `tickers` | [v1](#tickers-v1) |
-| `universe` | [v1](#universe-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `companies` | [v1](#companies-v1) | Get company directory records with issuer identifiers, names, and tickers. |
+| `listings` | [v1](#listings-v1) | Find listing records and exchange details using `tickers` or `isins`. |
+| `tickers` | [v1](#tickers-v1) | Map SEC `ciks` to ticker symbols using the selected directory `source`. |
+| `universe` | [v1](#universe-v1) | List securities filtered by `types` or `active` status. Returns CIK, market, and exchange among other listing attributes. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
 
-This scope returns public record fields and citation links when available.
+For `companies`, send `ciks` as zero-padded ten-digit strings, for example `["0000320193"]`. For `tickers`, send `ciks` as JSON integers, for example `[320193]`. `companies` and `listings` return CIKs as strings. The ticker rows from `tickers` and `universe` return CIKs as integers.
 
 #### `companies` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `normalized_tickers` | array of strings or null | No | 1–100 items | Normalized tickers. |
-| `ciks` | array of strings or null | No | 1–100 items | SEC Central Index Keys (CIKs). |
+| `normalized_tickers` | array of strings or null | No | 1–100 items | Match normalized listing symbols, using a hyphen for a share-class separator. |
+| `ciks` | array of strings or null | No | 1–100 items | Match stored SEC CIKs as zero-padded ten-digit strings, for example `"0000320193"`. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `companies` | Company result rows for the selected stocks or issuers. |
 | `companies[].cik` | SEC Central Index Key. |
 | `companies[].is_current_ticker` | True when the issuer currently uses this trading symbol. |
@@ -44,22 +43,14 @@ This scope returns public record fields and citation links when available.
 | `companies[].name` | Name supplied for this record. |
 | `companies[].reference` | Public citation link when available. |
 | `companies[].ticker` | Trading symbol associated with the company listing. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `listings` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings or null | No | 1–500 items. Each item: 1–32 characters. `^[A-Za-z0-9][A-Za-z0-9.\-]*$` | Filter by ticker symbols. |
 | `isins` | array of strings or null | No | 1–500 items. Each item: `^[A-Z]{2}[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
@@ -68,7 +59,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `listings` | Trading venues and symbols associated with the public company. |
 | `listings[].cik` | SEC Central Index Key. |
 | `listings[].country` | Country in which the listing’s exchange operates. |
@@ -79,41 +69,22 @@ This scope returns public record fields and citation links when available.
 | `listings[].reference` | Public citation link when available. |
 | `listings[].ticker` | Trading symbol associated with the company listing. |
 | `listings[].ticker_key` | Normalized lookup key for the trading symbol. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `tickers` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `ciks` | array of integers or null | No | 1–500 items. Each item: At most 9999999999. >0 | SEC Central Index Keys (CIKs). |
+| `ciks` | array of integers or null | No | 1–500 items. Each item: At most 9999999999. >0 | Match SEC CIKs as JSON integers, for example `320193`. |
 | `source` | string or null | No | `sec_edgar`, `clifton_company_reference` | Only rows from this source. Required when ciks are omitted. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `tickers` | Trading symbols and listing attributes associated with the requested SEC registrants. |
 | `tickers[].cik` | SEC Central Index Key. |
 | `tickers[].company_name` | Name of the company associated with the SEC registrant. |
@@ -123,30 +94,21 @@ This scope returns public record fields and citation links when available.
 | `tickers[].reference` | Public citation link when available. |
 | `tickers[].ticker` | Trading symbol associated with the company listing. |
 
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
+
 #### `universe` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
-| `types` | array of strings or null | No | 1–20 items. Each item: 1–16 characters | Types. |
+| `types` | array of strings or null | No | 1–20 items. Each item: 1–16 characters | Filter on listing security-type codes returned by the universe operation. |
 | `active` | boolean or null | No | — | Filter by whether the instrument is active. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `tickers` | Listed-market symbols and attributes matching the instrument type and activity filters. |
 | `tickers[].active` | Whether the instrument is marked active. |
 | `tickers[].cik` | SEC Central Index Key. |
@@ -155,6 +117,8 @@ This scope returns public record fields and citation links when available.
 | `tickers[].reference` | Public citation link when available. |
 | `tickers[].ticker` | Trading symbol associated with the company listing. |
 | `tickers[].type` | Category of the quoted security associated with the trading symbol. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
 

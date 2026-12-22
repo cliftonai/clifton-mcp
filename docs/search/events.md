@@ -12,25 +12,25 @@ Use [company fundamentals](company-fundamentals.md) and its `events` operation f
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `earnings` | [v1](#earnings-v1), [v2](#earnings-v2) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `earnings` | [v1](#earnings-v1), [v2](#earnings-v2) | Find earnings release dates and call times. Use v2 for exchange and issuer CIK. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
 
-This scope returns public record fields and citation links when available.
+Prefer v2 for new requests. It includes the exchange and issuer CIK (a ten-digit string when available). Use v1 for clients that depend on the original calendar response.
 
 #### `earnings` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings or null | No | 1–500 items. Each item: 1–32 characters. `^[^\x00\s]+$` | Filter by ticker symbols. |
-| `keys` | array of objects or null | No | 1–500 items | Keys. |
-| `keys[].ticker` | string | Yes | 1–32 characters. `^[^\x00\s]+$` | Ticker. |
-| `keys[].fiscal_year` | string | Yes | `^\d{4}$` | Fiscal year. |
-| `keys[].fiscal_quarter` | string | Yes | `Q1`, `Q2`, `Q3`, `Q4` | Fiscal quarter. |
+| `keys` | array of objects or null | No | 1–500 items | Match specific fiscal quarters by supplying a ticker, fiscal year, and quarter for each. |
+| `keys[].ticker` | string | Yes | 1–32 characters. `^[^\x00\s]+$` | Trading symbol of the issuer for this exact quarter lookup. |
+| `keys[].fiscal_year` | string | Yes | `^\d{4}$` | Four-digit fiscal year reported by the issuer, supplied as a string. |
+| `keys[].fiscal_quarter` | string | Yes | `Q1`, `Q2`, `Q3`, `Q4` | Fiscal quarter reported by the issuer, which may differ from the calendar quarter. |
 | `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
 | `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
 
@@ -38,15 +38,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
 | `releases` | Dated earnings announcements and related call schedule details. |
 | `releases[].calendar_quarter` | Calendar quarter associated with the earnings event. |
 | `releases[].calendar_year` | Calendar year associated with the earnings event. |
@@ -60,20 +51,20 @@ This scope returns public record fields and citation links when available.
 | `releases[].reference` | Public citation link when available. |
 | `releases[].ticker` | Trading symbol of the issuer whose earnings event is scheduled. |
 | `releases[].time_of_day` | Reported timing relative to the trading session, such as before or after the market closes. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `earnings` (v2)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings or null | No | 1–500 items. Each item: 1–32 characters. `^[^\x00\s]+$` | Filter by ticker symbols. |
-| `keys` | array of objects or null | No | 1–500 items | Keys. |
-| `keys[].ticker` | string | Yes | 1–32 characters. `^[^\x00\s]+$` | Ticker. |
-| `keys[].fiscal_year` | string | Yes | `^\d{4}$` | Fiscal year. |
-| `keys[].fiscal_quarter` | string | Yes | `Q1`, `Q2`, `Q3`, `Q4` | Fiscal quarter. |
+| `keys` | array of objects or null | No | 1–500 items | Match specific fiscal quarters by supplying a ticker, fiscal year, and quarter for each. |
+| `keys[].ticker` | string | Yes | 1–32 characters. `^[^\x00\s]+$` | Trading symbol of the issuer for this exact quarter lookup. |
+| `keys[].fiscal_year` | string | Yes | `^\d{4}$` | Four-digit fiscal year reported by the issuer, supplied as a string. |
+| `keys[].fiscal_quarter` | string | Yes | `Q1`, `Q2`, `Q3`, `Q4` | Fiscal quarter reported by the issuer, which may differ from the calendar quarter. |
 | `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
 | `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
 
@@ -81,15 +72,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
 | `releases` | Dated earnings announcements and related call schedule details. |
 | `releases[].calendar_quarter` | Calendar quarter associated with the earnings event. |
 | `releases[].calendar_year` | Calendar year associated with the earnings event. |
@@ -105,8 +87,8 @@ This scope returns public record fields and citation links when available.
 | `releases[].reference` | Public citation link when available. |
 | `releases[].ticker` | Trading symbol of the issuer whose earnings event is scheduled. |
 | `releases[].time_of_day` | Reported timing relative to the trading session, such as before or after the market closes. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
 
@@ -116,7 +98,30 @@ No fixed response vocabularies.
 
 Serialize each example body as the `request_json` string for `clifton_search`.
 
-### Find upcoming and reported Apple earnings dates
+### Find upcoming and reported Apple earnings dates (v2)
+
+```json
+{"scope":"events","version":2,"request":{"type":"earnings","tickers":["AAPL"],"page_size":10}}
+```
+
+Illustrative response excerpt.
+
+```json
+{
+  "releases": [
+    {
+      "ticker": "AAPL",
+      "fiscal_year": "2026",
+      "fiscal_quarter": "Q4",
+      "earnings_release_date": "2026-11-02",
+      "exchange": "NASDAQ",
+      "issuer_cik": "0000320193"
+    }
+  ]
+}
+```
+
+### Read earnings dates using the v1 response
 
 ```json
 {"scope":"events","version":1,"request":{"type":"earnings","tickers":["AAPL"],"page_size":10}}
@@ -131,7 +136,7 @@ Illustrative response excerpt.
       "ticker": "AAPL",
       "fiscal_year": "2026",
       "fiscal_quarter": "Q4",
-      "earnings_release_date": "2026-11-01"
+      "earnings_release_date": "2026-11-02"
     }
   ]
 }

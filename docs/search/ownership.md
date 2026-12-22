@@ -12,24 +12,22 @@ Use [insiders](insiders.md) for trades and planned sales reported on Forms 4 and
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `history` | [v1](#history-v1) |
-| `holders` | [v1](#holders-v1) |
-| `holdings` | [v1](#holdings-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `history` | [v1](#history-v1) | Follow reported stakes in selected issuers over time using `issuer_ciks`, optionally narrowed by `filer_ciks`. |
+| `holders` | [v1](#holders-v1) | Find beneficial owners who report stakes in the selected issuers. |
+| `holdings` | [v1](#holdings-v1) | Find the most recently reported stakes of selected beneficial-ownership filers. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
-
-This scope returns public record fields and citation links when available.
 
 #### `history` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `issuer_ciks` | array of integers | Yes | 1–20 items. Each item: At most 9999999999. >0 | SEC Central Index Keys for the issuers. |
-| `filer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Filer ciks. |
+| `filer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys of the beneficial-ownership filers, supplied as integers. |
 | `filed_from` | string or null | No | YYYY-MM-DD | Earliest filing date to include. |
 | `filed_to` | string or null | No | YYYY-MM-DD | Latest filing date to include. |
 
@@ -37,17 +35,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `stakes` | Reported beneficial ownership positions from Schedules 13D and 13G. |
 | `stakes[].accession_number` | SEC accession number for the filing. |
 | `stakes[].citizenship` | Citizenship or place of organization as reported on the cover page. |
@@ -77,32 +64,23 @@ This scope returns public record fields and citation links when available.
 | `stakes[].shares` | What this person beneficially owns, as its cover page states it. |
 | `stakes[].sole_dispositive` | Number of shares whose disposition the holder alone controls. |
 | `stakes[].sole_voting` | Number of shares over which the holder alone has voting power. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `holders` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `issuer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys for the issuers. |
 | `cusips` | array of strings or null | No | 1–100 items. Each item: `^[0-9A-Z*@#]{9}$` | Filter by CUSIP identifiers. |
-| `include_exited` | boolean | No | Default `false` | Also return persons whose latest filing reports an exit. |
+| `include_exited` | boolean | No | Default `false` | Also return positions whose most recent filing reports an exit. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `stakes` | Reported beneficial ownership positions from Schedules 13D and 13G. |
 | `stakes[].accession_number` | SEC accession number for the filing. |
 | `stakes[].citizenship` | Citizenship or place of organization as reported on the cover page. |
@@ -132,31 +110,22 @@ This scope returns public record fields and citation links when available.
 | `stakes[].shares` | What this person beneficially owns, as its cover page states it. |
 | `stakes[].sole_dispositive` | Number of shares whose disposition the holder alone controls. |
 | `stakes[].sole_voting` | Number of shares over which the holder alone has voting power. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `holdings` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `filer_ciks` | array of integers | Yes | 1–100 items. Each item: At most 9999999999. >0 | Filer ciks. |
-| `include_exited` | boolean | No | Default `false` | Include exited. |
+| `filer_ciks` | array of integers | Yes | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys of the beneficial-ownership filers, supplied as integers. |
+| `include_exited` | boolean | No | Default `false` | Also return positions whose most recent filing reports an exit. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `stakes` | Reported beneficial ownership positions from Schedules 13D and 13G. |
 | `stakes[].accession_number` | SEC accession number for the filing. |
 | `stakes[].citizenship` | Citizenship or place of organization as reported on the cover page. |
@@ -186,6 +155,8 @@ This scope returns public record fields and citation links when available.
 | `stakes[].shares` | What this person beneficially owns, as its cover page states it. |
 | `stakes[].sole_dispositive` | Number of shares whose disposition the holder alone controls. |
 | `stakes[].sole_voting` | Number of shares over which the holder alone has voting power. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
 

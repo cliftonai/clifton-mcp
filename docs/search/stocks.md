@@ -8,29 +8,29 @@
 
 US-listed stock instruments and reference data, plus screening by the latest close and other available fields. Metrics, fields, and periods depend on your account.
 
-Call `scan_fields` for available fields and their capabilities. Use `scan_field_values` with a classification name field to list its observed labels, then use `scan` to match companies. Read the `filter_by` grammar from the `scan` entry in live discovery.
+Call `scan_fields` for available fields and their capabilities. Use `scan_field_values` with a classification `field` to list its observed labels. Use `scan` with `filter_by` to match companies. Read the `filter_by` grammar from the `scan` entry in live discovery.
 
 Use [companies](companies.md) for company directory rows, [entities](entities.md) for identifier matching, or [equities](equities.md) for instrument reference data.
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `instruments` | [v1](#instruments-v1) |
-| `reference` | [v1](#reference-v1) |
-| `scan` | [v1](#scan-v1) |
-| `scan_field_values` | [v1](#scan_field_values-v1) |
-| `scan_fields` | [v1](#scan_fields-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `instruments` | [v1](#instruments-v1) | List tracked instruments in a `cohort` with their instrument IDs. |
+| `reference` | [v1](#reference-v1) | Look up listing attributes using trading `symbols`, composite FIGIs in `instrument_ids`, or the listing name. |
+| `scan` | [v1](#scan-v1) | Screen US-listed companies with `filter_by` or return `data_fields` for specified `tickers`. |
+| `scan_field_values` | [v1](#scan_field_values-v1) | List observed labels for a released classification `field`. |
+| `scan_fields` | [v1](#scan_fields-v1) | List fields your account can output, filter on, or sort by in a scan. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
 
-The public release policy limits scan output and selectors. It also limits the catalog and listing operations to the field capabilities below.
+For these listings, `instrument_id` is the composite Financial Instrument Global Identifier (FIGI). The ID may be null in `reference` when the listing has no composite FIGI.
 
 #### `instruments` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `max_results` | integer | No | 1–100000. Default `10000` | Total result limit across pages. |
 | `cohort` | string | No | `us_equities`. Default `us_equities` | Group of securities to query. |
@@ -39,38 +39,29 @@ The public release policy limits scan output and selectors. It also limits the c
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `eligible_count` | Listings available in the requested cohort before page limits are applied. |
 | `instruments` | Securities or listings eligible for the selected asset cohort. |
 | `instruments[].cohort` | Instrument group selected by the query. |
 | `instruments[].currency` | Trading or denomination currency recorded for the instrument. |
-| `instruments[].instrument_id` | Clifton instrument identifier. |
+| `instruments[].instrument_id` | Composite FIGI of the listing. May be null in reference records. |
 | `instruments[].intraday_supported` | Whether the listed instrument is marked as supporting intraday pricing. |
 | `instruments[].name` | Name supplied for this record. |
 | `instruments[].published_at` | Publication time when known. |
 | `instruments[].reference` | Public citation link when available. |
 | `instruments[].symbol` | Trading symbol assigned to this instrument listing. |
 | `instruments[].symbol_as_of` | Date for which the symbol-to-instrument relation was resolved. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `unsupported_count` | Listings in the cohort outside the service’s supported coverage. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `reference` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `symbols` | array of strings or null | No | 1–100 items | Symbols. |
+| `symbols` | array of strings or null | No | 1–100 items | Exact trading symbols of the stock listings to match. |
 | `instrument_ids` | array of strings or null | No | 1–100 items | Instrument identifiers to match. |
 | `name` | string or null | No | 2–200 characters | Name or part of a name to match. |
 | `active` | boolean or null | No | — | Filter by whether the instrument is active. |
@@ -79,35 +70,26 @@ The public release policy limits scan output and selectors. It also limits the c
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `instruments` | Securities or listings eligible for the selected asset cohort. |
 | `instruments[].active` | Whether the instrument is marked active. |
 | `instruments[].cik` | SEC Central Index Key. |
 | `instruments[].currency` | Trading or denomination currency recorded for the instrument. |
 | `instruments[].identity_status` | Condition of the mapping between the listed symbol and security identity. |
-| `instruments[].instrument_id` | Clifton instrument identifier. |
+| `instruments[].instrument_id` | Composite FIGI of the listing. May be null in reference records. |
 | `instruments[].name` | Name supplied for this record. |
 | `instruments[].primary_exchange` | Venue designated as the principal market for the listing. |
 | `instruments[].reference` | Public citation link when available. |
 | `instruments[].security_type` | Instrument classification associated with the listing or price. |
 | `instruments[].share_class_figi` | Financial Instrument Global Identifier for the underlying share class. |
 | `instruments[].symbol` | Trading symbol assigned to this instrument listing. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `scan` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `universe` | object | No | — | Group of stocks to scan. |
 | `universe.kind` | string | No | `us_listed_companies`. Default `us_listed_companies` | Stock universe to screen. |
@@ -123,10 +105,9 @@ The public release policy limits scan output and selectors. It also limits the c
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `companies` | Company result rows for the selected stocks or issuers. |
 | `companies[].entity_id` | Clifton identifier for the entity. |
-| `companies[].instrument_ids` | Clifton instrument identifiers for the matching listings. |
+| `companies[].instrument_ids` | Composite FIGIs of the corresponding stock listings. |
 | `companies[].matched_tickers` | Requested tickers that matched this company. |
 | `companies[].reference` | Public citation link when available. |
 | `companies[].values` | Result cells keyed by the requested output fields and fields used to evaluate the scan. |
@@ -149,28 +130,20 @@ The public release policy limits scan output and selectors. It also limits the c
 | `coverage.unknown_filter_count` | Companies whose filters could not be resolved from the available inputs. |
 | `coverage.unrankable_count` | Matching companies excluded because their sort value is unavailable. |
 | `coverage.unresolved_listing_count` | Listings or requested tickers that could not be resolved to a candidate company. |
-| `input_fingerprint` | Fingerprint of the calculation inputs used for this result. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `registry_version` | Version of the field definitions used by the scan. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+| `input_fingerprint` | Identifier for the combination of inputs used to calculate this result. |
+| `registry_version` | Version of the scan’s field definitions and available operations. |
 | `session_date` | Completed trading session used for the scan. |
 | `strategy` | Data families used to evaluate the requested fields, filters, and sort order. |
 | `universe` | Selection of US-listed companies considered for the screen. |
 | `universe.kind` | Key selecting the public US-listed company universe. |
 
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
+
 #### `scan_field_values` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `field` | string | Yes | Use a classification field from `scan_fields` | Classification field from `scan_fields` whose values you want to list. |
 
@@ -178,36 +151,26 @@ The public release policy limits scan output and selectors. It also limits the c
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `field` | Field key selected by the request or represented by the record. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
 | `observed_only` | True indicates the labels come from classifications observed on covered companies. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `values` | Observed labels for the requested classification field. |
 | `values[].label` | Display label of the recorded classification or fact. |
 | `values[].reference` | Public citation link when available. |
 | `values[].scheme` | Identifier for the classification scheme used for this label. |
 
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
+
 #### `scan_fields` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `fields` | Definitions and capabilities of the released scan fields. |
 | `fields[].definition` | Definition of the scan field. |
 | `fields[].dependencies` | Other published field keys used to calculate this field. |
@@ -221,17 +184,9 @@ The public release policy limits scan output and selectors. It also limits the c
 | `fields[].type` | Data type used for the field’s value and comparisons. |
 | `fields[].unit` | Unit of the reported value. |
 | `fields[].values_available` | Whether the operation can list observed labels for this field. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `registry_version` | Version of the field definitions used by the scan. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+| `registry_version` | Version of the scan’s field definitions and available operations. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
 

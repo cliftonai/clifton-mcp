@@ -12,21 +12,21 @@ Use [bonds](bonds.md) for other bond cohorts and for exchange-listed notes and t
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `call_schedule` | [v1](#call_schedule-v1) |
-| `instruments` | [v1](#instruments-v1) |
-| `reference` | [v1](#reference-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `call_schedule` | [v1](#call_schedule-v1) | Read corporate bond redemption dates, prices, and types for the supplied `isins`. |
+| `instruments` | [v1](#instruments-v1) | List tracked instruments in a `cohort` with their instrument IDs. |
+| `reference` | [v1](#reference-v1) | Look up coupon, maturity, and other bond terms using `tickers` or an `issuer` name. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
 
-This scope returns public record fields and citation links when available.
+For `call_schedule`, send `isins` from your own data. Both bond scopes use the same corporate bond call schedule.
 
 #### `call_schedule` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
 | `isins` | array of strings | Yes | 1–100 items | Filter by ISIN identifiers. |
@@ -37,29 +37,20 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `calls` | Contractual early redemption dates and prices. |
 | `calls[].call_date` | Day on which the issuer can redeem the debt before maturity. |
 | `calls[].call_price` | Redemption price specified for the call. |
 | `calls[].call_type` | Contractual category of an early redemption option. |
 | `calls[].instrument_id` | Clifton instrument identifier. |
 | `calls[].reference` | Public citation link when available. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `instruments` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `max_results` | integer | No | 1–100000. Default `10000` | Total result limit across pages. |
 | `cohort` | string | No | `corporate`. Default `corporate` | Group of securities to query. |
@@ -68,7 +59,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `eligible_count` | Listings available in the requested cohort before page limits are applied. |
 | `instruments` | Securities or listings eligible for the selected asset cohort. |
 | `instruments[].cohort` | Instrument group selected by the query. |
@@ -80,46 +70,27 @@ This scope returns public record fields and citation links when available.
 | `instruments[].reference` | Public citation link when available. |
 | `instruments[].symbol` | Trading symbol assigned to this instrument listing. |
 | `instruments[].symbol_as_of` | Date for which the symbol-to-instrument relation was resolved. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `unsupported_count` | Listings in the cohort outside the service’s supported coverage. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `reference` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
 | `isins` | array of strings or null | No | 1–100 items | Filter by ISIN identifiers. |
 | `cusips` | array of strings or null | No | 1–100 items | Filter by CUSIP identifiers. |
 | `tickers` | array of strings or null | No | 1–100 items | Filter by ticker symbols. |
-| `issuer` | string or null | No | 2–255 characters | Issuer. |
-| `bond_types` | array of strings | No | At least 1 item. Each item: `corporate`. Default `["corporate"]` | Bond types. |
+| `issuer` | string or null | No | 2–255 characters | Match part of the bond issuer’s name, ignoring case. |
+| `bond_types` | array of strings | No | At least 1 item. Each item: `corporate`. Default `["corporate"]` | Select the corporate debt cohort for this scope. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `securities` | Corporate debt instruments with their published terms. |
 | `securities[].bond_type` | Category of debt instrument. |
 | `securities[].call_schedule_truncated` | Whether the available call schedule was clipped. |
@@ -154,6 +125,8 @@ This scope returns public record fields and citation links when available.
 | `securities[].status` | Lifecycle or reporting status of the record. |
 | `securities[].subsector` | More specific industry grouping within the issuer’s sector. |
 | `securities[].ticker` | Trading symbol or associated issuer symbol from the bond reference record. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
 

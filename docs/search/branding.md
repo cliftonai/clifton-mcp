@@ -12,19 +12,19 @@ Use [entity lookup](entities.md) to resolve a company name, ticker, or domain to
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `logos` | [v1](#logos-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `logos` | [v1](#logos-v1) | Get logo variants and brand colors for Clifton `entity_ids`. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
 
-The branding policy returns image variants and colors for active records. Withdrawn records carry only the entity ID and suppression flag.
+Active records can include image variants and colors. Withdrawn records carry only the entity ID and suppression flag.
 
 #### `logos` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `entity_ids` | array of strings | Yes | 1–100 items. Each item: UUID | Clifton entity IDs to match. |
 | `include_withdrawn` | boolean | No | Default `false` | Withdrawals always return as `{entity_id, suppressed:true}`, regardless of this value. |
@@ -33,7 +33,6 @@ The branding policy returns image variants and colors for active records. Withdr
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `expires_at` | Time at which the returned logo URLs expire. |
 | `logos` | Branding records with available image variants for the requested entities. |
 | `logos[].accent_hex` | Accent brand color in hexadecimal when available. |
@@ -47,16 +46,8 @@ The branding policy returns image variants and colors for active records. Withdr
 | `logos[].variants[].size` | Variant key denoting which image dimensions are available. |
 | `logos[].variants[].url` | Temporary URL for this logo size. |
 | `logos[].variants[].width` | Image width in pixels. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
 

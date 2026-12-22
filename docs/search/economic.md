@@ -14,26 +14,24 @@ Use [Treasury](treasury.md) for pricing or analytics on individual Treasury secu
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `datasets` | [v1](#datasets-v1) |
-| `geographies` | [v1](#geographies-v1) |
-| `history_observations` | [v1](#history_observations-v1) |
-| `history_observations_metadata` | [v1](#history_observations_metadata-v1) |
-| `history_revisions` | [v1](#history_revisions-v1) |
-| `history_revisions_metadata` | [v1](#history_revisions_metadata-v1) |
-| `observations` | [v1](#observations-v1) |
-| `series` | [v1](#series-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `datasets` | [v1](#datasets-v1) | List datasets and their published identifiers. |
+| `geographies` | [v1](#geographies-v1) | Find the areas covered by the economic datasets. |
+| `history_observations` | [v1](#history_observations-v1) | Sample a date range of reported values for a series and geography. |
+| `history_observations_metadata` | [v1](#history_observations_metadata-v1) | Check coverage for observation history before requesting values. |
+| `history_revisions` | [v1](#history_revisions-v1) | Trace revisions over time for an exact observation period. |
+| `history_revisions_metadata` | [v1](#history_revisions_metadata-v1) | Check coverage for revisions to an exact observation period. |
+| `observations` | [v1](#observations-v1) | Get current, historical, or revised values using `series_keys` and other filters. |
+| `series` | [v1](#series-v1) | Find economic series by `dataset_ids`, keyword `search`, or `series_keys`. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
-
-This scope returns public record fields and citation links when available.
 
 #### `datasets` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
 | `provider` | string or null | No | `bls`, `bea`, `census`, `treasury`, `worldbank`, `frb`, `nyfed`, `fred` | Data provider to match. |
 | `dataset_ids` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Dataset identifiers to match. |
@@ -44,7 +42,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `datasets` | Data collections that group published economic indicators. |
 | `datasets[].dataset_id` | Clifton key joining a series to its data collection. |
 | `datasets[].description` | Summary of the subject matter and series included in this collection. |
@@ -52,34 +49,25 @@ This scope returns public record fields and citation links when available.
 | `datasets[].published_at` | Publication time when known. |
 | `datasets[].reference` | Public citation link when available. |
 | `datasets[].title` | Publisher’s display name for the data collection. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `geographies` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
 | `provider` | string or null | No | `bls`, `bea`, `census`, `treasury`, `worldbank`, `frb`, `nyfed`, `fred` | Data provider to match. |
 | `dataset_ids` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Dataset identifiers to match. |
 | `search` | string or null | No | 1–256 characters. No NUL characters | Text to match against the selected records. |
 | `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `geography_keys` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Geography keys. |
+| `geography_keys` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Geography identifiers from the geographies operation. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `geographies` | Geographic areas covered by the publisher’s indicators. |
 | `geographies[].geography_key` | Clifton identifier for the area measured or described. |
 | `geographies[].geography_type` | Kind of geographic area, such as a country or region. |
@@ -89,27 +77,19 @@ This scope returns public record fields and citation links when available.
 | `geographies[].published_at` | Publication time when known. |
 | `geographies[].reference` | Public citation link when available. |
 | `geographies[].vintage` | Version or reference year of the geographic boundaries in use. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `history_observations` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `selection` | array of objects | Yes | 1–32 items | Selection. |
-| `selection[].series_key` | string | Yes | 1–512 characters. No NUL characters | Series key. |
-| `selection[].geography_key` | string | Yes | 1–512 characters. No NUL characters | Geography key. |
-| `as_known_at` | string or null | No | RFC 3339 date/time | As known at. |
+| `selection` | array of objects | Yes | 1–32 items | List each series and geography pair to read. For revision history, also specify the exact observation period. |
+| `selection[].series_key` | string | Yes | 1–512 characters. No NUL characters | Copy the full identifier from the series operation, including its dataset prefix if present. |
+| `selection[].geography_key` | string | Yes | 1–512 characters. No NUL characters | Area covered by this series, identified by a key from geographies. |
+| `as_known_at` | string or null | No | RFC 3339 date/time | UTC cutoff. Include only revisions Clifton had recorded by then and whose publication time, if known, is at or before the cutoff. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
 | `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
@@ -118,14 +98,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
 | `records` | Historical observations selected for the requested interval. |
 | `records[].footnotes` | Qualifications published alongside the individual observation. |
 | `records[].geography_key` | Clifton identifier for the area measured or described. |
@@ -141,9 +113,6 @@ This scope returns public record fields and citation links when available.
 | `records[].series_key` | Stable identifier for an observation series. |
 | `records[].value` | Value for the associated field in the reported unit. |
 | `records[].value_text` | Text supplied for an observation, such as a nonnumeric marker or a source-formatted number. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `series` | Observation series and their coverage or selection metadata. |
 | `series[].actual_end` | Latest observation coordinate in the resolved selection. |
 | `series[].actual_start` | Earliest observation coordinate in the resolved selection. |
@@ -174,33 +143,24 @@ This scope returns public record fields and citation links when available.
 | `series[].time_axis` | Whether observation coordinates use dates or timestamps. |
 | `series[].unit` | Unit of the reported value. |
 | `snapshot_cutoff` | Latest record capture time allowed in the history selection. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `history_observations_metadata` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `selection` | array of objects | Yes | 1–32 items | Selection. |
-| `selection[].series_key` | string | Yes | 1–512 characters. No NUL characters | Series key. |
-| `selection[].geography_key` | string | Yes | 1–512 characters. No NUL characters | Geography key. |
-| `as_known_at` | string or null | No | RFC 3339 date/time | As known at. |
+| `selection` | array of objects | Yes | 1–32 items | List each series and geography pair to read. For revision history, also specify the exact observation period. |
+| `selection[].series_key` | string | Yes | 1–512 characters. No NUL characters | Copy the full identifier from the series operation, including its dataset prefix if present. |
+| `selection[].geography_key` | string | Yes | 1–512 characters. No NUL characters | Area covered by this series, identified by a key from geographies. |
+| `as_known_at` | string or null | No | RFC 3339 date/time | UTC cutoff. Include only revisions Clifton had recorded by then and whose publication time, if known, is at or before the cutoff. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `series` | Observation series and their coverage or selection metadata. |
 | `series[].actual_end` | Latest observation coordinate in the resolved selection. |
 | `series[].actual_start` | Earliest observation coordinate in the resolved selection. |
@@ -232,18 +192,20 @@ This scope returns public record fields and citation links when available.
 | `series[].unit` | Unit of the reported value. |
 | `snapshot_cutoff` | Latest record capture time allowed in the history selection. |
 
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
+
 #### `history_revisions` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `selection` | array of objects | Yes | 1–32 items | Selection. |
-| `selection[].series_key` | string | Yes | 1–512 characters. No NUL characters | Series key. |
-| `selection[].geography_key` | string | Yes | 1–512 characters. No NUL characters | Geography key. |
-| `selection[].period_start` | string | Yes | YYYY-MM-DD | Period start. |
-| `selection[].period_end` | string | Yes | YYYY-MM-DD | Period end. |
-| `as_known_at` | string or null | No | RFC 3339 date/time | As known at. |
+| `selection` | array of objects | Yes | 1–32 items | List each series and geography pair to read. For revision history, also specify the exact observation period. |
+| `selection[].series_key` | string | Yes | 1–512 characters. No NUL characters | Copy the full identifier from the series operation, including its dataset prefix if present. |
+| `selection[].geography_key` | string | Yes | 1–512 characters. No NUL characters | Area covered by this series, identified by a key from geographies. |
+| `selection[].period_start` | string | Yes | YYYY-MM-DD | Inclusive start of the observation period whose revisions you want. |
+| `selection[].period_end` | string | Yes | YYYY-MM-DD | Exclusive end of the observation period whose revisions you want. |
+| `as_known_at` | string or null | No | RFC 3339 date/time | UTC cutoff. Include only revisions Clifton had recorded by then and whose publication time, if known, is at or before the cutoff. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
 | `ticks` | integer | No | 1–2000. Default `500` | Maximum history observations returned for the requested interval. |
@@ -252,14 +214,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
 | `records` | Historical observations selected for the requested interval. |
 | `records[].footnotes` | Qualifications published alongside the individual observation. |
 | `records[].geography_key` | Clifton identifier for the area measured or described. |
@@ -275,9 +229,6 @@ This scope returns public record fields and citation links when available.
 | `records[].series_key` | Stable identifier for an observation series. |
 | `records[].value` | Value for the associated field in the reported unit. |
 | `records[].value_text` | Text supplied for an observation, such as a nonnumeric marker or a source-formatted number. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `series` | Observation series and their coverage or selection metadata. |
 | `series[].actual_end` | Latest observation coordinate in the resolved selection. |
 | `series[].actual_start` | Earliest observation coordinate in the resolved selection. |
@@ -308,35 +259,26 @@ This scope returns public record fields and citation links when available.
 | `series[].time_axis` | Whether observation coordinates use dates or timestamps. |
 | `series[].unit` | Unit of the reported value. |
 | `snapshot_cutoff` | Latest record capture time allowed in the history selection. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `history_revisions_metadata` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `selection` | array of objects | Yes | 1–32 items | Selection. |
-| `selection[].series_key` | string | Yes | 1–512 characters. No NUL characters | Series key. |
-| `selection[].geography_key` | string | Yes | 1–512 characters. No NUL characters | Geography key. |
-| `selection[].period_start` | string | Yes | YYYY-MM-DD | Period start. |
-| `selection[].period_end` | string | Yes | YYYY-MM-DD | Period end. |
-| `as_known_at` | string or null | No | RFC 3339 date/time | As known at. |
+| `selection` | array of objects | Yes | 1–32 items | List each series and geography pair to read. For revision history, also specify the exact observation period. |
+| `selection[].series_key` | string | Yes | 1–512 characters. No NUL characters | Copy the full identifier from the series operation, including its dataset prefix if present. |
+| `selection[].geography_key` | string | Yes | 1–512 characters. No NUL characters | Area covered by this series, identified by a key from geographies. |
+| `selection[].period_start` | string | Yes | YYYY-MM-DD | Inclusive start of the observation period whose revisions you want. |
+| `selection[].period_end` | string | Yes | YYYY-MM-DD | Exclusive end of the observation period whose revisions you want. |
+| `as_known_at` | string or null | No | RFC 3339 date/time | UTC cutoff. Include only revisions Clifton had recorded by then and whose publication time, if known, is at or before the cutoff. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `series` | Observation series and their coverage or selection metadata. |
 | `series[].actual_end` | Latest observation coordinate in the resolved selection. |
 | `series[].actual_start` | Earliest observation coordinate in the resolved selection. |
@@ -368,31 +310,30 @@ This scope returns public record fields and citation links when available.
 | `series[].unit` | Unit of the reported value. |
 | `snapshot_cutoff` | Latest record capture time allowed in the history selection. |
 
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
+
 #### `observations` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
 | `provider` | string or null | No | `bls`, `bea`, `census`, `treasury`, `worldbank`, `frb`, `nyfed`, `fred` | Data provider to match. |
 | `dataset_ids` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Dataset identifiers to match. |
 | `search` | string or null | No | 1–256 characters. No NUL characters | Text to match against the selected records. |
 | `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
 | `series_keys` | array of strings | Yes | 1–100 items. Each item: 1–512 characters. No NUL characters | Series identifiers to match. |
-| `geography_keys` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Geography keys. |
+| `geography_keys` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Geography identifiers from the geographies operation. |
 | `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
 | `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
-| `mode` | string | No | `latest`, `history`, `revisions`. Default `history` | Mode. |
-| `as_known_at` | string or null | No | RFC 3339 date/time | As known at. |
-| `revision_ids` | array of strings or null | No | 1–100 items. Each item: UUID | Revision ids. |
+| `mode` | string | No | `latest`, `history`, `revisions`. Default `history` | Use latest for one newest period per series and geography, history for one revision per period, or revisions for every revision. |
+| `as_known_at` | string or null | No | RFC 3339 date/time | UTC cutoff. Include only revisions Clifton had recorded by then and whose publication time, if known, is at or before the cutoff. |
+| `revision_ids` | array of strings or null | No | 1–100 items. Each item: UUID | Match the UUIDs of specific observation revisions. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
 | `observations` | Published economic values and their associated periods or revisions. |
 | `observations[].footnotes` | Qualifications published alongside the individual observation. |
 | `observations[].geography_key` | Clifton identifier for the area measured or described. |
@@ -408,20 +349,14 @@ This scope returns public record fields and citation links when available.
 | `observations[].series_key` | Stable identifier for an observation series. |
 | `observations[].value` | Value for the associated field in the reported unit. |
 | `observations[].value_text` | Text supplied for an observation, such as a nonnumeric marker or a source-formatted number. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `series` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
 | `provider` | string or null | No | `bls`, `bea`, `census`, `treasury`, `worldbank`, `frb`, `nyfed`, `fred` | Data provider to match. |
 | `dataset_ids` | array of strings or null | No | 1–100 items. Each item: 1–512 characters. No NUL characters | Dataset identifiers to match. |
@@ -433,17 +368,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `series` | Observation series and their coverage or selection metadata. |
 | `series[].aliases` | Alternate identifiers under which the series can be recognized. |
 | `series[].annualization` | Basis used to express the measure at an annual rate. |
@@ -463,27 +387,15 @@ This scope returns public record fields and citation links when available.
 | `series[].unit_multiplier` | Multiply the reported observation by this factor to convert to base units. For example, 1000 converts thousands to individual units. |
 | `series[].units` | Measurement scale published for the series, such as persons, an index, or percent. |
 
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
+
 ## Vocabularies
+
+See [History series metadata](../clifton_search.md#history-series-metadata) for shared enum values.
 
 | Operation | Field | Values |
 | --- | --- | --- |
 | `geographies` v1 | `geographies[].geography_type` | `country`, `aggregate`, `state`, `county`, `national` |
-| `history_observations` v1 | `series[].time_axis` | `date`, `timestamp` |
-| `history_observations` v1 | `series[].coverage` | `unknown`, `no_data` |
-| `history_observations` v1 | `series[].coordinate_order` | `native_coordinate`, `unordered_ties` |
-| `history_observations` v1 | `series[].consistency` | `capture_cutoff`, `single_page`, `verified_closed_selection_without_capture_clock` |
-| `history_observations_metadata` v1 | `series[].time_axis` | `date`, `timestamp` |
-| `history_observations_metadata` v1 | `series[].coverage` | `unknown`, `no_data` |
-| `history_observations_metadata` v1 | `series[].coordinate_order` | `native_coordinate`, `unordered_ties` |
-| `history_observations_metadata` v1 | `series[].consistency` | `capture_cutoff`, `single_page`, `verified_closed_selection_without_capture_clock` |
-| `history_revisions` v1 | `series[].time_axis` | `date`, `timestamp` |
-| `history_revisions` v1 | `series[].coverage` | `unknown`, `no_data` |
-| `history_revisions` v1 | `series[].coordinate_order` | `native_coordinate`, `unordered_ties` |
-| `history_revisions` v1 | `series[].consistency` | `capture_cutoff`, `single_page`, `verified_closed_selection_without_capture_clock` |
-| `history_revisions_metadata` v1 | `series[].time_axis` | `date`, `timestamp` |
-| `history_revisions_metadata` v1 | `series[].coverage` | `unknown`, `no_data` |
-| `history_revisions_metadata` v1 | `series[].coordinate_order` | `native_coordinate`, `unordered_ties` |
-| `history_revisions_metadata` v1 | `series[].consistency` | `capture_cutoff`, `single_page`, `verified_closed_selection_without_capture_clock` |
 | `series` v1 | `series[].frequency` | `daily`, `weekly`, `monthly`, `quarterly`, `annual` |
 
 ## Lists that depend on current records

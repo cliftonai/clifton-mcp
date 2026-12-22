@@ -6,7 +6,7 @@
 
 Use `clifton_retrieve` to find ranked passages from SEC filings, including earnings press releases filed with the SEC. You can also retrieve entity cards by name or topic. Results include the text and available source details. Earnings call transcripts and news articles are outside its coverage.
 
-**For specific figures, metrics, or structured records, use [`clifton_search`](clifton_search.md).** Search covers financials, filing lists, fund and bond data, and economic observations.
+**For specific figures, metrics, or structured records, use [`clifton_search`](clifton_search.md).** Search covers released company fundamentals, filing lists, fund and bond data, and economic observations.
 
 ## How to call it
 
@@ -22,13 +22,15 @@ Data success has a 2xx status and no discovery flag. See [connection and authent
 
 Field paths are relative to the root body. `[]` marks fields in array items. A required nested field is required when its containing object is supplied.
 
-Retrieve has no pagination. Use `top_k` for the number of candidates per query text per namespace and `max_results` for the merged response size. Narrow with `metadata` and, for EDGAR, `years`. A request that could produce more than 10,000 candidates returns 422. Narrow the years or reduce `top_k` before trying again.
+Retrieve has no pagination. Use `top_k` for the number of candidates per query text and per EDGAR year (or across the entity index) and `max_results` for the merged response size. Narrow with `metadata` and, for EDGAR, `years`. A request that could produce more than 10,000 candidates returns 422. Narrow the years or reduce `top_k` before trying again.
 
 ### `EDGAR`
 
-SEC filing passages, including earnings releases filed with the SEC. The default query searches year namespaces from 2000 through the current UTC year. An explicit `years` selection can also include the next year. Filing coverage varies within that queryable range. The default similarity cutoff is 0.3.
+SEC filing passages, including earnings releases filed with the SEC. The index assigns filings to the calendar year of the SEC filing date. By default, the query searches year namespaces from 2000 through the current UTC year. An explicit `years` selection can also include the next year. Filing coverage varies within that queryable range. The default similarity cutoff is 0.3.
 
 Filter by `cik` with `$eq` or by `filing_type` with `$in`. Filing types are lowercase. Values observed on 2026-12-21 include `10-k` (annual reports) and `8-k` (current reports). An earnings release can appear as an exhibit to an `8-k`. To select either type, set `metadata` to `{"filing_type":{"$in":["10-k","8-k"]}}`. The available values depend on the indexed filings. Check `chunks[].labels.filing_type` in your results.
+
+To find passages in a specific filing, get its accession number and filing year from [SEC filing search](search/sec.md). Retrieve offers no accession-number filter. Filter by the issuer’s CIK as a string and the lowercase filing type in `metadata`. Set `years` to the calendar year of the SEC filing date. Then match the accession number against each passage’s `source_url`. SEC archive paths typically contain the accession digits without dashes.
 
 | Type | Versions |
 | --- | --- |
@@ -43,8 +45,8 @@ Filter by `cik` with `$eq` or by `filing_type` with `$in`. Filing types are lowe
 | `query` | string | Yes | At least 1 character | Text to match against indexed passages or cards. |
 | `alternate_queries` | array of strings | No | At most 4 items. Each string must be nonblank | Additional queries whose matches join the candidate pool. |
 | `metadata` | object or null | No | — | Filter on indexed filing metadata such as CIK or filing type. |
-| `years` | array of integers or null | No | At least 1 item. From 2000 through the current UTC year by default. Explicit selections may include next year | Search only these EDGAR year namespaces. |
-| `top_k` | integer or null | No | 1–1000. Default 20 | Maximum candidates per query text per namespace. |
+| `years` | array of integers or null | No | At least 1 item. From 2000 through the current UTC year by default. Explicit selections may include next year | Limit the search to index namespaces keyed by the calendar year of the SEC filing date. |
+| `top_k` | integer or null | No | 1–1000. Default 20 | Maximum candidates per query text in each searched EDGAR year namespace or in the entity index. |
 | `max_results` | integer or null | No | 1–1000. Default 50 | Maximum chunks returned after merging and ranking candidates. |
 | `apply_score_cutoff` | boolean | No | Default `true` | Set false to retain low-scoring chunks for ranking yourself. |
 | `require_label` | string or null | No | At least 1 character | Hold chunks that lack this label for review. |
@@ -69,11 +71,11 @@ Ranked identity cards with names, kinds, identifiers, and alias information. Eac
 | `query` | string | Yes | At least 1 character | Text to match against indexed passages or cards. |
 | `alternate_queries` | array of strings | No | At most 4 items. Each string must be nonblank | Additional queries whose matches join the candidate pool. |
 | `metadata` | object or null | No | — | Filter on the allowed entity labels shown below. |
-| `metadata.entity_kind` | string or number or boolean or object | No | — | Filter by entity kind. |
-| `metadata.entity_id` | string or number or boolean or object | No | — | Filter by entity id. |
-| `metadata.alias_id` | string or number or boolean or object | No | — | Filter by alias id. |
+| `metadata.entity_kind` | string or number or boolean or object | No | — | Limit matches to classifications such as company, fund, or issuer. |
+| `metadata.entity_id` | string or number or boolean or object | No | — | Match the Clifton UUID returned by structured entity lookup. |
+| `metadata.alias_id` | string or number or boolean or object | No | — | Match the stored identifier of a particular alternate name on a card. |
 | `metadata.discoverable` | string or number or boolean or object | No | — | Whether the entity is marked discoverable. |
-| `metadata.entity_country` | string or number or boolean or object | No | — | Filter by entity country. |
+| `metadata.entity_country` | string or number or boolean or object | No | — | Match the country code associated with the identity card. |
 | `metadata.alias_effective_from` | string or number or boolean or object | No | — | Start of the alias validity period. |
 | `metadata.alias_effective_to` | string or number or boolean or object | No | — | End of the alias validity period. |
 | `metadata.published_at` | string or number or boolean or object | No | — | Publication timestamp. |
@@ -88,7 +90,7 @@ Ranked identity cards with names, kinds, identifiers, and alias information. Eac
 | `metadata.$and` | array of objects | No | At least 1 item | All nested filters must match. |
 | `metadata.$or` | array of objects | No | At least 1 item | At least one nested filter must match. |
 | `years` | null | No | — | EDGAR only. Omit for entities or pass null. |
-| `top_k` | integer or null | No | 1–1000. Default 90 | Maximum candidates per query text per namespace. |
+| `top_k` | integer or null | No | 1–1000. Default 90 | Maximum candidates per query text in each searched EDGAR year namespace or in the entity index. |
 | `max_results` | integer or null | No | 1–1000. Default 90 | Maximum chunks returned after merging and ranking candidates. |
 | `apply_score_cutoff` | boolean | No | Default `true` | Set false to retain low-scoring chunks for ranking yourself. |
 | `require_label` | string or null | No | One of the entity metadata labels listed above | Hold chunks that lack this label for review. |
@@ -137,8 +139,8 @@ Illustrative response excerpt.
     {
       "id": "example",
       "namespace": "2026",
-      "score": 1,
       "source_url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000101/example.htm",
+      "score": 0.81,
       "text": "[Matching passage]",
       "labels": {
         "cik": "320193",
@@ -186,9 +188,9 @@ Retrieve returns passages and SEC citations when available. Use `cik` and `filin
 | `chunks[].id` | Chunk ID. Use it with the namespace to identify a result. |
 | `chunks[].labels` | Labels attached to the matched record. |
 | `chunks[].labels.*` | Additional indexing labels. Keys and values depend on the indexed document. |
-| `chunks[].labels.cik` | SEC Central Index Key. |
+| `chunks[].labels.cik` | Issuer’s SEC Central Index Key as a digit string. |
 | `chunks[].labels.filing_type` | Lowercase SEC form type. |
-| `chunks[].namespace` | Index namespace containing the match. |
+| `chunks[].namespace` | Index namespace keyed by the calendar year of the SEC filing date. |
 | `chunks[].provenance` | Public source attribution. |
 | `chunks[].provenance.ingested_at` | Ingestion timestamp, when known. |
 | `chunks[].provenance.published_at` | Publication timestamp, when known. |
@@ -199,14 +201,14 @@ Retrieve returns passages and SEC citations when available. Use `cik` and `filin
 | `chunks[].score` | Vector similarity score. |
 | `chunks[].source_url` | Public SEC source document URL when available. |
 | `chunks[].text` | Matched passage text. |
-| `discarded_membership` | Candidates excluded by the document membership check. |
+| `discarded_membership` | Candidates skipped because their documents are no longer available for retrieval. |
 | `held` | Matches held back because the required label was missing and the match was not explicitly accepted. |
 | `held[].id` | Held chunk ID for a subsequent `accept` request. |
 | `held[].labels` | Labels attached to the matched record. |
 | `held[].labels.*` | Additional indexing labels. Keys and values depend on the indexed document. |
-| `held[].labels.cik` | SEC Central Index Key. |
+| `held[].labels.cik` | Issuer’s SEC Central Index Key as a digit string. |
 | `held[].labels.filing_type` | Lowercase SEC form type. |
-| `held[].namespace` | Index namespace containing the match. |
+| `held[].namespace` | Index namespace keyed by the calendar year of the SEC filing date. |
 | `held[].provenance` | Public source attribution. |
 | `held[].provenance.ingested_at` | Ingestion timestamp, when known. |
 | `held[].provenance.published_at` | Publication timestamp, when known. |
@@ -215,7 +217,7 @@ Retrieve returns passages and SEC citations when available. Use `cik` and `filin
 | `held[].provenance.source_url` | Public SEC source document URL when available. |
 | `held[].provenance.updated_at` | Update timestamp, when known. |
 | `held[].source_url` | Public SEC source document URL when available. |
-| `membership_recall_incomplete` | Whether the membership check may have limited recall. |
+| `membership_recall_incomplete` | True when excluding unavailable documents may have left out other matches. |
 | `provenance` | Public source attribution. |
 | `provenance.as_of` | Time used for this retrieval. |
 | `provenance.missing_provenance_count` | Number of records without attribution. |
@@ -268,11 +270,11 @@ Retrieve returns the entity card and its identity labels. Use the entity ID to l
 | `chunks[].labels.scraped_at` | Timestamp when the source was collected. |
 | `chunks[].labels.scraped_date` | Date when the source was collected. |
 | `chunks[].labels.updated_at` | Update timestamp, when known. |
-| `chunks[].namespace` | Index namespace containing the match. |
+| `chunks[].namespace` | Index group that identifies the entity card collection. |
 | `chunks[].score` | Vector similarity score. |
 | `chunks[].source_url` | Always null for entity cards. |
 | `chunks[].text` | Entity card text with alias, kinds, validity dates, display or legal name, and any published identifier examples. The text also indicates whether the examples are complete. |
-| `discarded_membership` | Candidates excluded by the document membership check. |
+| `discarded_membership` | Candidates skipped because their documents are no longer available for retrieval. |
 | `held` | Matches held back because the required label was missing and the match was not explicitly accepted. |
 | `held[].id` | Held chunk ID for a subsequent `accept` request. |
 | `held[].labels` | Labels attached to the matched record. |
@@ -292,15 +294,15 @@ Retrieve returns the entity card and its identity labels. Use the entity ID to l
 | `held[].labels.scraped_at` | Timestamp when the source was collected. |
 | `held[].labels.scraped_date` | Date when the source was collected. |
 | `held[].labels.updated_at` | Update timestamp, when known. |
-| `held[].namespace` | Index namespace containing the match. |
+| `held[].namespace` | Index group that identifies the entity card collection. |
 | `held[].source_url` | Always null for entity cards. |
-| `membership_recall_incomplete` | Whether the membership check may have limited recall. |
+| `membership_recall_incomplete` | True when excluding unavailable documents may have left out other matches. |
 | `scope` | Index queried. |
 | `version` | Response contract version. |
 
 ## Reading results and errors
 
-Each entry in `chunks` contains text, a similarity `score`, a chunk ID, its namespace, and published labels. Use `source_url` to cite an EDGAR passage when present. Entity cards have a null `source_url`. When using `require_label`, candidates without the label appear without text in `held`. You can pass their `namespace` and `id` in `accept` on a subsequent call to include them in ranking. Retrieve is metered at actual provider cost. Discovery counts toward the rate limit and uses the same credit eligibility check.
+Each entry in `chunks` contains text, a similarity `score`, a chunk ID, its namespace, and published labels. Use `source_url` to cite an EDGAR passage when present. Entity cards have a null `source_url`. When using `require_label`, candidates without the label appear without text in `held`. You can pass their `namespace` and `id` in `accept` on a subsequent call to include them in ranking. Retrieve calls are billed. Discovery counts toward the rate limit and uses the same credit eligibility check.
 
 Use `structuredContent.http_status` and parse `structuredContent.response_json`. If your host only shows content blocks, the first contains the body and the second gives status metadata.
 
@@ -317,7 +319,8 @@ Public errors have an `error` object with `kind` and `message`, and usually a `r
 | 415 | `invalid_input` | When calling the underlying HTTP API, use `Content-Type: application/json`. |
 | 422 | `invalid_input` | For a data call, check the indicated fields and the live schema. Account-specific selectors can also cause this error. |
 | 429 | `rate_limited` | Wait for `Retry-After`. MCP exposes the delay in seconds as `retry_after` when supplied. |
-| 502, 503, 504 | `unavailable` | Back off before retrying a confirmed service-unavailable error. Apply the unknown-outcome rule below. |
+| 502, 503, 504 | `unavailable` | Back off before retrying a confirmed service-unavailable error. Use the unknown-outcome rule below. |
+| 504 (MCP) | `data_read_outcome_unknown` | The request may still finish. Keep the request ID for support and avoid automatic retries. |
 | Other 5xx | `internal` | Keep the request ID for support. |
 
 The limit for `request_json` is 256 KiB in UTF-8. The complete encoded MCP response, including framing and both body copies, must fit in 1 MiB. If it would exceed that limit, narrow the query (for example `years` or `metadata`) or lower `max_results` or `top_k`. Delivery ends within 45 seconds. **Never automatically retry `data_read_outcome_unknown`**, even if it carries status 504. Dispatched work may still finish and a retrieve call may have incurred a charge. Keep the request ID for support.

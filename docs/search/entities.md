@@ -12,23 +12,23 @@ Use [companies](companies.md) for listed-company directories and [retrieve](../c
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `lookup` | [v1](#lookup-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `lookup` | [v1](#lookup-v1) | Resolve name `query` text, `domains`, or `identifiers` to structured Clifton entity records. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
 
-The identity policy projects entity facts, identifier bindings, and match details into the public lookup shape.
+`entity_lexical/v1` identifies text matching by entity names and aliases.
 
 #### `lookup` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `ids` | array of strings or null | No | 1–100 items. Each item: UUID | Clifton entity IDs to match. |
 | `as_of` | string or null | No | YYYY-MM-DD | Find records effective on this date. |
-| `include_withdrawn` | boolean | No | Default `false` | Include withdrawn records. |
+| `include_withdrawn` | boolean | No | Default `false` | Also return entities whose current identity record has been withdrawn. |
 | `entity_kinds` | array of strings or null | No | 1–20 items. Each item: `company`, `fund`, `issuer`, `fund_series`, `government`, `agency`, `central_bank`, `municipality`, `index`, `currency`, `commodity`, `economic_series`, `source_issuer`, `security`, `digital_asset` | Entity types to include. |
 | `query` | string or null | No | 1–512 characters. No NUL characters | Text to match. |
 | `identifiers` | array of objects or null | No | 1–100 items | Qualified identifiers to look up. |
@@ -43,20 +43,12 @@ The identity policy projects entity facts, identifier bindings, and match detail
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `matching` | How matches were obtained and scored. |
 | `matching.matches` | Match details corresponding to lookup results. |
 | `matching.matches[].entity_id` | Clifton identifier for the entity. |
 | `matching.matches[].match_kind` | Whether the match was exact, by prefix, or similar. |
 | `matching.matches[].similarity` | Similarity score assigned by the lookup. |
 | `matching.method` | Search procedure used to resolve the supplied identifiers, domains, or name. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
 | `records` | Entities resolved from the supplied names or identifiers. |
 | `records[].binding_previews` | Sample qualified identifier bindings for the entity. |
 | `records[].binding_previews[].currency` | Currency qualifier of the specific identifier binding. |
@@ -141,9 +133,8 @@ The identity policy projects entity facts, identifier bindings, and match detail
 | `records[].matched_name_fact.name` | Name supplied for this record. |
 | `records[].matched_name_fact.withdrawn_at` | Time the previously published identity information was withdrawn. |
 | `records[].withdrawn_at` | Time the previously published identity information was withdrawn. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
 

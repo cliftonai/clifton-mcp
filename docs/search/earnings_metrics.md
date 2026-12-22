@@ -12,30 +12,27 @@ Use [company fundamentals](company-fundamentals.md) for statement data or [event
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `adjusted_margins` | [v1](#adjusted_margins-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `adjusted_margins` | [v1](#adjusted_margins-v1) | Read issuer-reported adjusted margins, with optional fiscal period date bounds. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
-
-This scope returns public record fields and citation links when available.
 
 #### `adjusted_margins` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `tickers` | array of strings | Yes | 1–100 items. Each item: `^[A-Z0-9][A-Z0-9.\-/]{0,31}$` | Filter by ticker symbols. |
 | `metrics` | array of strings | No | 1–2 items. Each item: `gross_margin_adjusted`, `is_adj_operating_margin` | Metric keys to return. |
-| `period_start` | string or null | No | YYYY-MM-DD | Period start. |
-| `period_end` | string or null | No | YYYY-MM-DD | Period end. |
+| `period_start` | string or null | No | YYYY-MM-DD | Include facts for periods ending on or after this date. |
+| `period_end` | string or null | No | YYYY-MM-DD | Include facts for periods ending on or before this date. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
 | `facts` | Adjusted figures from issuer earnings materials. |
 | `facts[].basis` | Basis for the reported or calculated value. |
 | `facts[].basis_key` | Normalized key for the stated reporting basis. |
@@ -52,16 +49,8 @@ This scope returns public record fields and citation links when available.
 | `facts[].ticker` | Trading symbol of the company or fund share class to which the row applies. |
 | `facts[].unit` | Unit of the reported value. |
 | `facts[].value` | Value for the associated field in the reported unit. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 ## Vocabularies
 

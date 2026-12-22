@@ -12,28 +12,28 @@ Use [ownership](ownership.md) for stakes reported on Schedules 13D and 13G.
 
 ## Operations
 
-| Type | Versions |
-| --- | --- |
-| `activity` | [v1](#activity-v1) |
-| `planned_sales` | [v1](#planned_sales-v1) |
-| `positions` | [v1](#positions-v1) |
-| `trades` | [v1](#trades-v1) |
+| Type | Versions | Purpose |
+| --- | --- | --- |
+| `activity` | [v1](#activity-v1) | Summarize reported insider buying and selling by issuer. |
+| `planned_sales` | [v1](#planned_sales-v1) | Find notices of intended securities sales filed on Form 144. |
+| `positions` | [v1](#positions-v1) | Read ownership balances reported by insiders after transactions. |
+| `trades` | [v1](#trades-v1) | Read individual transactions disclosed by insiders on Form 4. |
 
 Request paths are relative to `request`. Returns paths are relative to the response root. `[]` marks array elements and `*` marks a key that varies with the record.
 
-This scope returns public record fields and citation links when available.
+Send issuer, reporting-owner, and seller CIKs as JSON integers.
 
 #### `activity` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `issuer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys for the issuers. |
 | `date_from` | string | Yes | YYYY-MM-DD | Earliest date to include. |
 | `date_to` | string | Yes | YYYY-MM-DD | Latest date to include. |
 | `min_buyers` | integer or null | No | 1–1000 | Only companies where at least this many insiders bought. |
-| `min_sellers` | integer or null | No | 1–1000 | Min sellers. |
+| `min_sellers` | integer or null | No | 1–1000 | Return issuer activity only if at least this many distinct sellers are counted. |
 | `order` | string | No | `net_buying`, `net_selling`. Default `net_buying` | Largest net buying first, or largest net selling first. |
 
 **Returns**
@@ -56,43 +56,26 @@ This scope returns public record fields and citation links when available.
 | `activity[].ticker_as_filed` | Ticker as identified in the filing records. |
 | `activity[].value_bought_usd` | Leaves out lines whose price is flagged. |
 | `activity[].value_sold_usd` | Value sold in US dollars. |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `planned_sales` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `issuer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys for the issuers. |
-| `seller_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Seller ciks. |
+| `seller_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys of the sellers named in the notices, supplied as integers. |
 | `filed_from` | string or null | No | YYYY-MM-DD | Earliest filing date to include. |
 | `filed_to` | string or null | No | YYYY-MM-DD | Latest filing date to include. |
-| `min_value_usd` | number or string or null | No | At least 0.0 | Min value usd. |
-| `include_superseded` | boolean | No | Default `false` | Include superseded. |
+| `min_value_usd` | number or string or null | No | At least 0.0 | Lower bound in USD for the market value of the planned sale reported on Form 144. |
+| `include_superseded` | boolean | No | Default `false` | Also return Form 144 notices replaced by later amendments. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
 | `planned_sales` | Proposed transactions reported on SEC Form 144. |
 | `planned_sales[].accession_number` | SEC accession number for the filing. |
 | `planned_sales[].approx_sale_date` | Estimated execution date given by the selling party. |
@@ -115,17 +98,16 @@ This scope returns public record fields and citation links when available.
 | `planned_sales[].shares_outstanding` | Number of issued shares held by investors for the period or security class. |
 | `planned_sales[].shares_to_sell` | Number of shares proposed for sale in the disclosure. |
 | `planned_sales[].sold_shares_90d` | Shares the seller reported selling (Form 4, code S) at the issuer within 90 days of the notice. Empty when the seller has no CIK. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `positions` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `owner_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Owner ciks. |
+| `owner_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys of the reporting owners, supplied as integers. |
 | `issuer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys for the issuers. |
 | `include_closed` | boolean | No | Default `false` | Also return positions whose last line left 0 shares. |
 
@@ -133,14 +115,6 @@ This scope returns public record fields and citation links when available.
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
 | `positions` | Post-transaction holdings attributed to each reporting owner. |
 | `positions[].accession_number` | SEC accession number for the filing. |
 | `positions[].as_of_date` | The line's transaction date, or the filing's period date. |
@@ -156,42 +130,30 @@ This scope returns public record fields and citation links when available.
 | `positions[].security_title` | Designation of the instrument as it appears on the form. |
 | `positions[].shares_after` | Quantity beneficially owned following the transaction. |
 | `positions[].value_after` | Reported monetary value of the position after the transaction, when supplied. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
+
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
 
 #### `trades` (v1)
 
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
-| `page_size` | integer | No | 1–100. Default `100` | Requested page size. |
+| `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `issuer_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys for the issuers. |
-| `owner_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | Owner ciks. |
+| `owner_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys of the reporting owners, supplied as integers. |
 | `accession_numbers` | array of strings or null | No | 1–100 items. Each item: `^[0-9]{10}-[0-9]{2}-[0-9]{6}$` | SEC filing accession numbers to match. |
 | `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
 | `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
 | `transaction_codes` | array of strings or null | No | 1–26 items. Each item: `^[A-Z]$` | Form 4 transaction categories. P covers open-market or private purchases and S covers open-market or private sales. |
 | `roles` | array of strings or null | No | At least 1 item. Each item: `ceo`, `cfo`, `coo`, `president`, `chair`, `general_counsel`, `other_officer`, `director`, `ten_percent_owner`, `other` | Only filings with a reporting owner in one of these roles. |
-| `open_market_only` | boolean | No | Default `false` | Include only transactions whose stored is_open_market flag is true. |
-| `min_value_usd` | number or string or null | No | At least 0.0 | Min value usd. |
-| `include_superseded` | boolean | No | Default `false` | Also return trades from replaced versions. |
+| `open_market_only` | boolean | No | Default `false` | Limit trades to Form 4 purchase and sale codes P and S, which can include private transactions. |
+| `min_value_usd` | number or string or null | No | At least 0.0 | Lower bound in USD for the transaction value based on shares and price. |
+| `include_superseded` | boolean | No | Default `false` | Also return Form 4 transactions from filings replaced by later amendments. |
 
 **Returns**
 
 | Field | Meaning |
 | --- | --- |
-| `as_of` | Effective time of the service read. |
-| `max_results` | Requested total result limit across pages, when applicable. |
-| `next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination` | Page continuation and cumulative allowance. Unknown legacy state is null. |
-| `pagination.max_results` | Requested total result limit across pages, when applicable. |
-| `pagination.next_cursor` | Opaque continuation token for the same query. Null marks the end. |
-| `pagination.result_limit_reached` | Whether the result limit stopped pagination. |
-| `pagination.returned_count` | Number of records counted in the response page. |
-| `reference` | Unique public citation URLs on this page. |
-| `result_limit_reached` | Whether the result limit stopped pagination. |
-| `returned_count` | Number of records counted in the response page. |
 | `trades` | Transactions and reporting persons disclosed on SEC Form 4. |
 | `trades[].accession_number` | SEC accession number for the filing. |
 | `trades[].acquired_disposed` | Whether the transaction acquired or disposed of securities. |
@@ -231,6 +193,8 @@ This scope returns public record fields and citation links when available.
 | `trades[].value_after` | Reported monetary value of the position after the transaction, when supplied. |
 | `trades[].value_usd` | Value in US dollars. |
 
+[Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
+
 ## Vocabularies
 
 ### Form 4 codes
@@ -242,7 +206,7 @@ This scope returns public record fields and citation links when available.
 | `trades` v1 | `timeliness` | `E`, `L` |
 | `trades` v1 | `price_flag` | `total_in_price`, `far_from_close`, `footnote_only` |
 
-`A` means acquired and `D` means disposed in `acquired_disposed`. In `direct_indirect`, `D` means direct and `I` means indirect ownership. In `timeliness`, `E` means early and `L` means late. Transaction codes come from the filing. `P` means open-market or private purchase, and `S` means open-market or private sale. `open_market_only` filters to rows whose stored `is_open_market` flag is true. Clifton sets the flag for Form 4 purchases and sales coded `P` or `S`, including possible private transactions.
+`A` means acquired and `D` means disposed in `acquired_disposed`. In `direct_indirect`, `D` means direct and `I` means indirect ownership. In `timeliness`, `E` means early and `L` means late. Transaction codes come from the filing. `P` means open-market or private purchase, and `S` means open-market or private sale. `open_market_only` selects Form 4 purchases and sales coded `P` or `S`, including possible private transactions.
 
 ## Worked examples
 
