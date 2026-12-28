@@ -1,6 +1,6 @@
 # `entities` search scope
 
-> Last verified: 2026-12-21. Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
+> Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
 
 [Search guide](../clifton_search.md#public-scope-catalog)
 

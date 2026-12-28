@@ -1,6 +1,6 @@
 # `stocks` search scope
 
-> Last verified: 2026-12-21. Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
+> Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
 
 [Search guide](../clifton_search.md#public-scope-catalog)
 
@@ -172,6 +172,7 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 | Field | Meaning |
 | --- | --- |
 | `fields` | Definitions and capabilities of the released scan fields. |
+| `fields[].canonical_field` | Company fundamentals field that this scan field reports for the period shown, or null when the scan field does not come from company fundamentals. |
 | `fields[].definition` | Definition of the scan field. |
 | `fields[].dependencies` | Other published field keys used to calculate this field. |
 | `fields[].formula_version` | Version of the formula used for the field or measure. |
@@ -200,7 +201,7 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 
 ### Released scan fields
 
-Capabilities as of 2026-12-21. A scan of the latest completed trading session supports the seven fields below, including `close`. [`scan_fields`](#scan_fields-v1) can also list date-restricted definitions whose outputs are unavailable for that session; use only the fields in this table. Company valuation snapshots are documented under [company fundamentals](company-fundamentals.md).
+Stock scans use the latest completed NYSE session. Date-restricted fields are usable only when that session falls within the release window. To request one, explicitly set `session_date` to that session. See [Release in effect](#release-in-effect) for the dates.
 
 | Field | Meaning | Unit | Output | Filter operators | Sort | Values listable |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -208,17 +209,35 @@ Capabilities as of 2026-12-21. A scan of the latest completed trading session su
 | `entity_id` | Company identifier usable in entity lookup | — | Yes | `$eq`, `$in` | Yes | No |
 | `industry_group_name` | Group of related industries within the sector | — | Yes | `$eq`, `$in` | Yes | Yes |
 | `industry_name` | Industry classification within the group | — | Yes | `$eq`, `$in` | Yes | Yes |
+| `market_cap` | Market value of the company’s outstanding shares | `USD` | Within release window | — | No | No |
 | `name` | Company display name | — | Yes | `$eq`, `$in` | Yes | No |
+| `net_income_ttm` | Net income attributable to parent | `USD` | Within release window | — | No | No |
+| `pb_ratio` | Market capitalization divided by parent stockholders’ equity | `pure` | Within release window | — | No | No |
 | `primary_ticker` | Symbol of the company’s principal listing | — | Yes | `$eq`, `$in` | Yes | No |
+| `revenue_ttm` | Reported total or the reconciled customer and operating licensing lines in the same statement | `USD` | Within release window | — | No | No |
 | `sector_name` | Broadest industry classification assigned to the company | — | Yes | `$eq`, `$in` | Yes | Yes |
 
 Use `$and` and `$or` with arrays of predicates. Comparisons name a field and give its operator and operand. A filter supports up to 20 comparisons, 4 levels of nesting, and 100 values per `$in` list.
 
 For example, `"filter_by":{"close":{"$gte":100}}` screens for closing prices of at least $100. A company’s `close` can be null even for the latest completed session when valuation inputs are unavailable. If the cell is returned, its `null_reason` can be `missing_valuation_inputs`. When a missing close leaves the filter undecidable, the company is counted under `close` in `coverage.missing_fields` and in `coverage.unknown_filter_count`. Only definite matches can appear in the results.
 
+## Release in effect
+
+The release covers fiscal period ends and price observation dates from 2025-12-15 through 2026-12-14, inclusive. Fields marked `current` are classifications for stock scans and use the scan session.
+
+| Field | Meaning | Released periods | Unit | Operations |
+| --- | --- | --- | --- | --- |
+| `net_income` | See scan field definitions | `TTM` | — | [`stocks/scan`](stocks.md#scan-v1), [`stocks/scan_fields`](stocks.md#scan_fields-v1) |
+| `revenue` | See scan field definitions | `TTM` | — | [`stocks/scan`](stocks.md#scan-v1), [`stocks/scan_fields`](stocks.md#scan_fields-v1) |
+| `market_cap` | Market value of the company’s outstanding shares | `snapshot` | — | [`stocks/scan`](stocks.md#scan-v1), [`stocks/scan_fields`](stocks.md#scan_fields-v1) |
+| `pb_ratio` | Market capitalization divided by parent stockholders’ equity | `snapshot` | — | [`stocks/scan`](stocks.md#scan-v1), [`stocks/scan_fields`](stocks.md#scan_fields-v1) |
+| `sector_name` | Broadest industry classification assigned to the company | `current` | — | [`stocks/scan`](stocks.md#scan-v1), [`stocks/scan_fields`](stocks.md#scan_fields-v1), [`stocks/scan_field_values`](stocks.md#scan_field_values-v1) |
+| `industry_group_name` | Group of related industries within the sector | `current` | — | [`stocks/scan`](stocks.md#scan-v1), [`stocks/scan_fields`](stocks.md#scan_fields-v1), [`stocks/scan_field_values`](stocks.md#scan_field_values-v1) |
+| `industry_name` | Industry classification within the group | `current` | — | [`stocks/scan`](stocks.md#scan-v1), [`stocks/scan_fields`](stocks.md#scan_fields-v1), [`stocks/scan_field_values`](stocks.md#scan_field_values-v1) |
+
 ## Lists that depend on current records
 
-Call [`scan_field_values`](#scan_field_values-v1) with `sector_name`, `industry_group_name`, or `industry_name` to list observed labels.
+Call [`scan_field_values`](#scan_field_values-v1) to list observed labels for `industry_group_name`, `industry_name`, `sector_name`.
 
 ## Worked examples
 
