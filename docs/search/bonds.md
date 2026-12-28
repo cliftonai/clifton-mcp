@@ -1,6 +1,6 @@
 # `bonds` search scope
 
-> Last verified: 2026-12-21. Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
+> Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
 
 [Search guide](../clifton_search.md#public-scope-catalog)
 
@@ -61,9 +61,9 @@ For `call_schedule`, send `isins` from your own data. Both bond scopes use the s
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
 | `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
+| `cursor` | string or null or string | No | 1–4096 characters or `^cc[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Continuation token from the previous response. |
 | `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `isins` | array of strings | Yes | 1–100 items | Filter by ISIN identifiers. |
+| `isins` | array of strings | Yes | 1–100 items. Each item: `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by ISIN identifiers. |
 | `date_from` | string or null | No | YYYY-MM-DD | Earliest date to include. |
 | `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
 
@@ -118,7 +118,7 @@ For `call_schedule`, send `isins` from your own data. Both bond scopes use the s
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
 | `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
+| `cursor` | string or null or string | No | 1–4096 characters or `^cc[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Continuation token from the previous response. |
 | `max_results` | integer | No | 1–100000. Default `10000` | Total result limit across pages. |
 | `cohort` | string | Yes | `corporate`, `government`, `treasury`, `municipal` | Group of securities to query. |
 
@@ -219,10 +219,10 @@ For `call_schedule`, send `isins` from your own data. Both bond scopes use the s
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
 | `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
+| `cursor` | string or null or string | No | 1–4096 characters or `^cc[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Continuation token from the previous response. |
 | `max_results` | integer | No | 1–10000. Default `1000` | Total result limit across pages. |
-| `isins` | array of strings or null | No | 1–100 items | Filter by ISIN identifiers. |
-| `cusips` | array of strings or null | No | 1–100 items | Filter by CUSIP identifiers. |
+| `isins` | array of strings or null | No | 1–100 items. Each item: `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by ISIN identifiers. |
+| `cusips` | array of strings or null | No | 1–100 items. Each item: `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by CUSIP identifiers. |
 | `tickers` | array of strings or null | No | 1–100 items | Filter by ticker symbols. |
 | `issuer` | string or null | No | 2–255 characters | Match part of the bond issuer’s name, ignoring case. |
 | `bond_types` | array of strings | No | Each item: `corporate`, `government`, `treasury`, `municipal`, `agency`, `cd`. Default `["corporate"]` | Limit the bond reference lookup to the selected debt cohorts. |

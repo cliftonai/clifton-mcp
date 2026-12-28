@@ -1,14 +1,12 @@
 # `events` search scope
 
-> Last verified: 2026-12-21. Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
+> Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
 
 [Search guide](../clifton_search.md#public-scope-catalog)
 
 ## What it covers
 
 Earnings release dates and call times. Version 2 also includes issuer identifiers.
-
-Use [company fundamentals](company-fundamentals.md) and its `events` operation for 8-K dividends, splits, and debt issuance.
 
 ## Operations
 

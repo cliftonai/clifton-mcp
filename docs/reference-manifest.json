@@ -1,0 +1,1063 @@
+{
+  "policy": {
+    "start": "2025-12-15",
+    "end": "2026-12-14",
+    "fields": {
+      "industry_group_name": [
+        "current"
+      ],
+      "industry_name": [
+        "current"
+      ],
+      "market_cap": [
+        "snapshot"
+      ],
+      "net_income": [
+        "TTM"
+      ],
+      "pb_ratio": [
+        "snapshot"
+      ],
+      "revenue": [
+        "TTM"
+      ],
+      "sector_name": [
+        "current"
+      ]
+    }
+  },
+  "policy_sha256": "10459b288f37ad01de259c1af8ae515f678d1e3ee0cb027d41e81065463d3991",
+  "branding_public": true,
+  "operations": [
+    {
+      "tool": "search",
+      "scope": "bankruptcy",
+      "type": "case_events",
+      "version": 1,
+      "request_schema_sha256": "7e4a3afd5bfa9887b3a34d2111bfcfaa1d92b3cf5f24d69bc412bd6f6dabb4f0"
+    },
+    {
+      "tool": "search",
+      "scope": "bankruptcy",
+      "type": "case_links",
+      "version": 1,
+      "request_schema_sha256": "689ca4a5cf4360734262e9068f5ad455e67b7e8d4094b20faabe88301994dbd8"
+    },
+    {
+      "tool": "search",
+      "scope": "bankruptcy",
+      "type": "cases",
+      "version": 1,
+      "request_schema_sha256": "7b1594424d4930689b57e029a8daa3fa12f21849566a15395a12391a9a95822a"
+    },
+    {
+      "tool": "search",
+      "scope": "bankruptcy",
+      "type": "court_filings",
+      "version": 1,
+      "request_schema_sha256": "52db94d37fc6c7d584a92d7cdd40ced37f5fbc2545d8d10c983eb68ba317d270"
+    },
+    {
+      "tool": "search",
+      "scope": "bankruptcy",
+      "type": "docket_entries",
+      "version": 1,
+      "request_schema_sha256": "2840e1e284b760a70223da138f2845d3a3596832ca5b5c77d33e2fe910292f35"
+    },
+    {
+      "tool": "search",
+      "scope": "bankruptcy",
+      "type": "documents",
+      "version": 1,
+      "request_schema_sha256": "5c5c01c7e21f3b7f79a01d62e175dd06b51c9bdae8827d1fbdec4ffcd7884007"
+    },
+    {
+      "tool": "search",
+      "scope": "bankruptcy",
+      "type": "issuer_links",
+      "version": 1,
+      "request_schema_sha256": "4bff59369595bfd2be6a410fd810ea89a3be63940106151bd8907f912e56f5cf"
+    },
+    {
+      "tool": "search",
+      "scope": "bonds",
+      "type": "announcements",
+      "version": 1,
+      "request_schema_sha256": "e2119730db9a3e1fc7204d38db1e0560640f86f7438ad74023665ce124e195d4"
+    },
+    {
+      "tool": "search",
+      "scope": "bonds",
+      "type": "call_schedule",
+      "version": 1,
+      "request_schema_sha256": "178aa351a171cf5043b2044b7474a0af8c137f261d1bcef2dc77c9b2524f8f40"
+    },
+    {
+      "tool": "search",
+      "scope": "bonds",
+      "type": "documents",
+      "version": 1,
+      "request_schema_sha256": "c6ece4f7f50430dd96dab508139095ab07cf30093c568d37d89ee94da391ee13"
+    },
+    {
+      "tool": "search",
+      "scope": "bonds",
+      "type": "instruments",
+      "version": 1,
+      "request_schema_sha256": "87e7ea37b9133b638643036095dc084386eaf3553fd3c3c68a50766bc67e8572"
+    },
+    {
+      "tool": "search",
+      "scope": "bonds",
+      "type": "issuers",
+      "version": 1,
+      "request_schema_sha256": "40b940d537dc4c4e4341374babaeb069d8dee72576068cc265341fc50298a633"
+    },
+    {
+      "tool": "search",
+      "scope": "bonds",
+      "type": "links",
+      "version": 1,
+      "request_schema_sha256": "da124215aeba61dc93a5b932484aaaa43a9a18cf728c7f693f66ecdf8f31f545"
+    },
+    {
+      "tool": "search",
+      "scope": "bonds",
+      "type": "parties",
+      "version": 1,
+      "request_schema_sha256": "fd654b2ca3cf753779d74fab3120864d2fdd5ed2f83055a0a7893501edbb0c83"
+    },
+    {
+      "tool": "search",
+      "scope": "bonds",
+      "type": "reference",
+      "version": 1,
+      "request_schema_sha256": "965cfe3df68b2e3171202babfa588de2f77b54956b298d6992005d893cc4abf0"
+    },
+    {
+      "tool": "search",
+      "scope": "bonds",
+      "type": "securities",
+      "version": 1,
+      "request_schema_sha256": "6f64310ef5c61cd91e30c6b35adbe59da194cfd462879c3bb1564816c35b0cad"
+    },
+    {
+      "tool": "search",
+      "scope": "branding",
+      "type": "logos",
+      "version": 1,
+      "request_schema_sha256": "9dce68385332ddb0cbabdb6791fd66a6bf58ae82650b3ee9eec9251101ed7437"
+    },
+    {
+      "tool": "search",
+      "scope": "companies",
+      "type": "companies",
+      "version": 1,
+      "request_schema_sha256": "ecbd7ad4d9d97694ec17aa62dd2f3b58503f51dadffb2523f70e20ee0c203f98"
+    },
+    {
+      "tool": "search",
+      "scope": "companies",
+      "type": "listings",
+      "version": 1,
+      "request_schema_sha256": "e598801bcd4f0a9dfa59c615ebdea91c6ee24ccb552529f3168687b6e5074243"
+    },
+    {
+      "tool": "search",
+      "scope": "companies",
+      "type": "tickers",
+      "version": 1,
+      "request_schema_sha256": "0958031753d850843d4f0cd744296310b0b8b30a69bb4a101b87f3a60328d7bb"
+    },
+    {
+      "tool": "search",
+      "scope": "companies",
+      "type": "universe",
+      "version": 1,
+      "request_schema_sha256": "c6795ddcb800fb2f4519c85867c85b740ba1d6a3e1ad5fe055db0b75a808a9c0"
+    },
+    {
+      "tool": "search",
+      "scope": "corp-bonds",
+      "type": "call_schedule",
+      "version": 1,
+      "request_schema_sha256": "178aa351a171cf5043b2044b7474a0af8c137f261d1bcef2dc77c9b2524f8f40"
+    },
+    {
+      "tool": "search",
+      "scope": "corp-bonds",
+      "type": "instruments",
+      "version": 1,
+      "request_schema_sha256": "4482d3890df5f4febf6fe2d9d9699e09791935b093b7840864fa5d3b039a623b"
+    },
+    {
+      "tool": "search",
+      "scope": "corp-bonds",
+      "type": "reference",
+      "version": 1,
+      "request_schema_sha256": "dc6345e19ee6faba72779f5af33e47cfdb3c2ee9e08d2a45962a1b319d46d89c"
+    },
+    {
+      "tool": "search",
+      "scope": "earnings_metrics",
+      "type": "adjusted_margins",
+      "version": 1,
+      "request_schema_sha256": "b4eb16a771e5b653c4fec75d4c16ec6ac3a92f4e5e9600d2ba0bf17838b37678"
+    },
+    {
+      "tool": "search",
+      "scope": "economic",
+      "type": "datasets",
+      "version": 1,
+      "request_schema_sha256": "634ab85ff8f9fc83c0c3e0a18303297b5e4737fe04969f51b8effcb22928e232"
+    },
+    {
+      "tool": "search",
+      "scope": "economic",
+      "type": "geographies",
+      "version": 1,
+      "request_schema_sha256": "4bb9be6ec05d5fb13763aa732fc51ed4001181727fa4f1251f95f1b29259155f"
+    },
+    {
+      "tool": "search",
+      "scope": "economic",
+      "type": "history_observations",
+      "version": 1,
+      "request_schema_sha256": "638962b6b646ba6502a36c0b5267119b35aa26b80ccc281038d58fa858e0e9d8"
+    },
+    {
+      "tool": "search",
+      "scope": "economic",
+      "type": "history_observations_metadata",
+      "version": 1,
+      "request_schema_sha256": "ae21b67d723d2ec37f5b30546e6a2ed34c8b1ff82e64fc4325b9c0aacd4f25a7"
+    },
+    {
+      "tool": "search",
+      "scope": "economic",
+      "type": "history_revisions",
+      "version": 1,
+      "request_schema_sha256": "f15a3c241224e82b44ac46390e4e0566a9253cdc7d25471661333c8bfff09a45"
+    },
+    {
+      "tool": "search",
+      "scope": "economic",
+      "type": "history_revisions_metadata",
+      "version": 1,
+      "request_schema_sha256": "d0b7bd76d703fb9273b55865f3ae06d408ee5a53efb8e2064c80e8467a5e99d9"
+    },
+    {
+      "tool": "search",
+      "scope": "economic",
+      "type": "observations",
+      "version": 1,
+      "request_schema_sha256": "68f96ac47f7cc6da8408e0cda63193d88e567e3aa2761b5f514160e19e6cb2bc"
+    },
+    {
+      "tool": "search",
+      "scope": "economic",
+      "type": "series",
+      "version": 1,
+      "request_schema_sha256": "51adc7184b3eb38382d100373300debae1ac8daccf169a19c991beb7ffda8cd0"
+    },
+    {
+      "tool": "search",
+      "scope": "entities",
+      "type": "lookup",
+      "version": 1,
+      "request_schema_sha256": "adb750ed6cb0e94ccc636a3b4d7d7a7bc50ceba302877a06d8f38498c83d9256"
+    },
+    {
+      "tool": "search",
+      "scope": "equities",
+      "type": "instruments",
+      "version": 1,
+      "request_schema_sha256": "1304abda8fd35fcc32af9a3ad13382bd5242e30fa10f63f9b4a2fdbd08e27fe7"
+    },
+    {
+      "tool": "search",
+      "scope": "equities",
+      "type": "reference",
+      "version": 1,
+      "request_schema_sha256": "fae963b5dfe84921ceb25bfbd67e506c7abf31301bc48c2b8e66e4529f4e20cc"
+    },
+    {
+      "tool": "search",
+      "scope": "etf_funds",
+      "type": "composition",
+      "version": 1,
+      "request_schema_sha256": "a2d50c9b402c9947cd41f59fb8295c8aa37c5a4e976a080f730d42b04ab9173b"
+    },
+    {
+      "tool": "search",
+      "scope": "etf_funds",
+      "type": "funds",
+      "version": 1,
+      "request_schema_sha256": "2718976d6e9c9000b5a57b28cce025cef45fff90d8bed67965b22105c80835df"
+    },
+    {
+      "tool": "search",
+      "scope": "etf_funds",
+      "type": "holdings",
+      "version": 1,
+      "request_schema_sha256": "790773d5148f83868a6e698c019b89d3dd5878396e09ea770c1523c92fd46dcb"
+    },
+    {
+      "tool": "search",
+      "scope": "etf_funds",
+      "type": "latest_metrics",
+      "version": 1,
+      "request_schema_sha256": "606bfa55f463e5a8a8da01c43e6a1655453a6a89dce197b6ada65478e3e3bb74"
+    },
+    {
+      "tool": "search",
+      "scope": "etf_funds",
+      "type": "market_facts",
+      "version": 1,
+      "request_schema_sha256": "55ca93f8b2552273136bcd37da6e7a9f71184a56459eba0aa56236fb457d31e6"
+    },
+    {
+      "tool": "search",
+      "scope": "etf_funds",
+      "type": "metric_history",
+      "version": 1,
+      "request_schema_sha256": "75afec0a3485ad348527695177f66a2341726ff43a72dde1049b139c4ddc908c"
+    },
+    {
+      "tool": "search",
+      "scope": "etf_funds",
+      "type": "sec_facts",
+      "version": 1,
+      "request_schema_sha256": "319b1c288c77cf968c78c9b67709104fb7eeef816ace48d2da7f3893c2b3a4fc"
+    },
+    {
+      "tool": "search",
+      "scope": "etfs",
+      "type": "instruments",
+      "version": 1,
+      "request_schema_sha256": "1304abda8fd35fcc32af9a3ad13382bd5242e30fa10f63f9b4a2fdbd08e27fe7"
+    },
+    {
+      "tool": "search",
+      "scope": "etfs",
+      "type": "reference",
+      "version": 1,
+      "request_schema_sha256": "fae963b5dfe84921ceb25bfbd67e506c7abf31301bc48c2b8e66e4529f4e20cc"
+    },
+    {
+      "tool": "search",
+      "scope": "events",
+      "type": "earnings",
+      "version": 1,
+      "request_schema_sha256": "6335773614dff505d8f3dadcc491ad9cea8dec9b919d78ec3e155a09081e4598"
+    },
+    {
+      "tool": "search",
+      "scope": "events",
+      "type": "earnings",
+      "version": 2,
+      "request_schema_sha256": "a58a67b2e1a278df59885b5c04e5868cbf42904b350ddb2a557d6f15afcbed99"
+    },
+    {
+      "tool": "search",
+      "scope": "funds",
+      "type": "exposure",
+      "version": 1,
+      "request_schema_sha256": "80f9b8497d1f7d061c35a921121da9503f14549b50d9181687ca0d87cc7196f0"
+    },
+    {
+      "tool": "search",
+      "scope": "funds",
+      "type": "holders",
+      "version": 1,
+      "request_schema_sha256": "6c02d6570a5473ded7d9a1919b2c1777793d7904df759a6e20118606e6a3b022"
+    },
+    {
+      "tool": "search",
+      "scope": "funds",
+      "type": "holdings",
+      "version": 1,
+      "request_schema_sha256": "274c88c1964e67ec17606dbace88f8cf9327a623918f8e089bb6b58e4b06eeaa"
+    },
+    {
+      "tool": "search",
+      "scope": "funds",
+      "type": "metrics",
+      "version": 1,
+      "request_schema_sha256": "70bc240d5af44f4fcdd9f196c34ca56ee356956b7ccf2cbb5727cb1eefc28600"
+    },
+    {
+      "tool": "search",
+      "scope": "funds",
+      "type": "profile",
+      "version": 1,
+      "request_schema_sha256": "a7ba16debf2e615e4ceebe7a381e4c5f5e2c1919551c28acefb088123d658f55"
+    },
+    {
+      "tool": "search",
+      "scope": "funds",
+      "type": "prospectus",
+      "version": 1,
+      "request_schema_sha256": "27a89e63b9d268c682d89b7d7c691a13e948b18cd5fee4f59cf5516f03d8e73e"
+    },
+    {
+      "tool": "search",
+      "scope": "funds",
+      "type": "providers",
+      "version": 1,
+      "request_schema_sha256": "3222645153828156763b372521aebf65029bd781c667914590e55a6868b96d49"
+    },
+    {
+      "tool": "search",
+      "scope": "funds",
+      "type": "reports",
+      "version": 1,
+      "request_schema_sha256": "0d1a20289b6e921f7bd30a1131b999c58ed4d1d8eed99549efa155b2778153db"
+    },
+    {
+      "tool": "search",
+      "scope": "funds",
+      "type": "screen",
+      "version": 1,
+      "request_schema_sha256": "4e55ab40a3927e9b069e5b9d5e860c61a33e9186e38e802e7fa5b766bc8821f6"
+    },
+    {
+      "tool": "search",
+      "scope": "insiders",
+      "type": "activity",
+      "version": 1,
+      "request_schema_sha256": "be370a2ca2525874c1a514665353c4e23c97759169859bc17d37c50e5a1c603d"
+    },
+    {
+      "tool": "search",
+      "scope": "insiders",
+      "type": "planned_sales",
+      "version": 1,
+      "request_schema_sha256": "decaf150d05d0946c10998e03a996def2ca575b46cb36f765f087f9ed82c07f4"
+    },
+    {
+      "tool": "search",
+      "scope": "insiders",
+      "type": "positions",
+      "version": 1,
+      "request_schema_sha256": "1040c6d257a8f911d668d36e18b319ca62107dbbc2b4ffc60fb6f6e842b2ebde"
+    },
+    {
+      "tool": "search",
+      "scope": "insiders",
+      "type": "trades",
+      "version": 1,
+      "request_schema_sha256": "01ad419c12f523adf55371dfffa9138de29b5ec5169708fa5616a605f1b64bf4"
+    },
+    {
+      "tool": "search",
+      "scope": "muni",
+      "type": "documents",
+      "version": 1,
+      "request_schema_sha256": "eabc25ad2e869a6a3c44f8d807892ec96242af039bb785273c7ca504f165be98"
+    },
+    {
+      "tool": "search",
+      "scope": "muni",
+      "type": "history_prices",
+      "version": 1,
+      "request_schema_sha256": "9bf4930231a1657bc69b1d49da22ece69b1cd187876aa103820d9b297ed2a874"
+    },
+    {
+      "tool": "search",
+      "scope": "muni",
+      "type": "history_prices_metadata",
+      "version": 1,
+      "request_schema_sha256": "6b43cacb208261e0d2b5c2176daaf94a482b3081080fa41028d7e991484590ec"
+    },
+    {
+      "tool": "search",
+      "scope": "muni",
+      "type": "prices",
+      "version": 1,
+      "request_schema_sha256": "34c8ef513df209b28171ba5aa5bf85d2d6adf024df1bf8d081c3ff5cb0f10bdf"
+    },
+    {
+      "tool": "search",
+      "scope": "muni",
+      "type": "securities",
+      "version": 1,
+      "request_schema_sha256": "53405737fac88abe2df6964b36a4ac713af6b1a21b6d8ba209dd51a67f12c00e"
+    },
+    {
+      "tool": "search",
+      "scope": "muni",
+      "type": "spread_changes",
+      "version": 1,
+      "request_schema_sha256": "3a937a53749be9fc20c38b5808509e41d7f82df17be7100573c82866ce53ae6f"
+    },
+    {
+      "tool": "search",
+      "scope": "muni-bonds",
+      "type": "documents",
+      "version": 1,
+      "request_schema_sha256": "eabc25ad2e869a6a3c44f8d807892ec96242af039bb785273c7ca504f165be98"
+    },
+    {
+      "tool": "search",
+      "scope": "muni-bonds",
+      "type": "history_prices",
+      "version": 1,
+      "request_schema_sha256": "9bf4930231a1657bc69b1d49da22ece69b1cd187876aa103820d9b297ed2a874"
+    },
+    {
+      "tool": "search",
+      "scope": "muni-bonds",
+      "type": "history_prices_metadata",
+      "version": 1,
+      "request_schema_sha256": "6b43cacb208261e0d2b5c2176daaf94a482b3081080fa41028d7e991484590ec"
+    },
+    {
+      "tool": "search",
+      "scope": "muni-bonds",
+      "type": "prices",
+      "version": 1,
+      "request_schema_sha256": "34c8ef513df209b28171ba5aa5bf85d2d6adf024df1bf8d081c3ff5cb0f10bdf"
+    },
+    {
+      "tool": "search",
+      "scope": "muni-bonds",
+      "type": "securities",
+      "version": 1,
+      "request_schema_sha256": "53405737fac88abe2df6964b36a4ac713af6b1a21b6d8ba209dd51a67f12c00e"
+    },
+    {
+      "tool": "search",
+      "scope": "muni-bonds",
+      "type": "spread_changes",
+      "version": 1,
+      "request_schema_sha256": "3a937a53749be9fc20c38b5808509e41d7f82df17be7100573c82866ce53ae6f"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "composition",
+      "version": 1,
+      "request_schema_sha256": "b7b2f25acfefde526183a1db35db90e157afff4a2655e29724dd58a8e579cca2"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "composition",
+      "version": 2,
+      "request_schema_sha256": "b7b2f25acfefde526183a1db35db90e157afff4a2655e29724dd58a8e579cca2"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "history_composition",
+      "version": 1,
+      "request_schema_sha256": "7514900bcd60b9b987cdeb61341d6042c16c70c7a76221b2343681cba036dad2"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "history_composition",
+      "version": 2,
+      "request_schema_sha256": "85eb4aeb1d6c9f048027755e46d90c55cbdc2cd05a4fd38257425e64e0f1157f"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "history_composition_metadata",
+      "version": 1,
+      "request_schema_sha256": "b65257412a4ecae653797d90cd34df92f8b44e7ed6ebd878a58ebc4f0ed5745f"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "history_composition_metadata",
+      "version": 2,
+      "request_schema_sha256": "83bcc341dc7663adc6ff7adbe3993812e122f7fada64f3e3dbb3bb49c4e34fb1"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "history_metrics",
+      "version": 1,
+      "request_schema_sha256": "7e31a2688821a37d80439b83dff3cc652224ffb3c6718fded0bd2b7a4e88102b"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "history_metrics",
+      "version": 2,
+      "request_schema_sha256": "5cdcbdc6b68436d7f578a1ace2c7dc441875455137d5e57a6c294b0d3cedb7be"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "history_metrics_metadata",
+      "version": 1,
+      "request_schema_sha256": "698aa62d17dcff665476200e4d5c2ad1d680537696e168548b1213b619e887a6"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "history_metrics_metadata",
+      "version": 2,
+      "request_schema_sha256": "124dbbb647094fa4be41b88c521141de502a073efddf39a7f16a1ca2462f0509"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "history_ratings",
+      "version": 1,
+      "request_schema_sha256": "0ee71743ffdfb535480d74ec7074c519719bab8745d96447aa209a5b680705b3"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "history_ratings_metadata",
+      "version": 1,
+      "request_schema_sha256": "6f2c5e029791f67ea964dffffa67835f9d74ed12ce2ad65dee68340c936e5116"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "latest_metrics",
+      "version": 1,
+      "request_schema_sha256": "151ce73c0e2d0056cdb0a315bbb4f0d9486816fb130fe3a426e63ad9fa2ad412"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "latest_metrics",
+      "version": 2,
+      "request_schema_sha256": "151ce73c0e2d0056cdb0a315bbb4f0d9486816fb130fe3a426e63ad9fa2ad412"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "metric_history",
+      "version": 1,
+      "request_schema_sha256": "a6414abe2f0462dd1754d8167ce9a4bdf39a8c9c598897f88ecea4bd1b7579cf"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "metric_history",
+      "version": 2,
+      "request_schema_sha256": "a6414abe2f0462dd1754d8167ce9a4bdf39a8c9c598897f88ecea4bd1b7579cf"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "ratings",
+      "version": 1,
+      "request_schema_sha256": "3eec17c39d079d6db34756c6262e0470f115ccd0ddb05e3e59a5445da0166000"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "share_classes",
+      "version": 1,
+      "request_schema_sha256": "4db4e9c4bd5d32c419c054a651634d294eb77fed364bcfaca0875bee107f5524"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual-funds",
+      "type": "share_classes",
+      "version": 2,
+      "request_schema_sha256": "cb0a9d9e88468f1584f30350dc09861bc5a43b02e508e43d27e49c56541fe168"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "composition",
+      "version": 1,
+      "request_schema_sha256": "b7b2f25acfefde526183a1db35db90e157afff4a2655e29724dd58a8e579cca2"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "composition",
+      "version": 2,
+      "request_schema_sha256": "b7b2f25acfefde526183a1db35db90e157afff4a2655e29724dd58a8e579cca2"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "history_composition",
+      "version": 1,
+      "request_schema_sha256": "7514900bcd60b9b987cdeb61341d6042c16c70c7a76221b2343681cba036dad2"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "history_composition",
+      "version": 2,
+      "request_schema_sha256": "85eb4aeb1d6c9f048027755e46d90c55cbdc2cd05a4fd38257425e64e0f1157f"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "history_composition_metadata",
+      "version": 1,
+      "request_schema_sha256": "b65257412a4ecae653797d90cd34df92f8b44e7ed6ebd878a58ebc4f0ed5745f"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "history_composition_metadata",
+      "version": 2,
+      "request_schema_sha256": "83bcc341dc7663adc6ff7adbe3993812e122f7fada64f3e3dbb3bb49c4e34fb1"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "history_metrics",
+      "version": 1,
+      "request_schema_sha256": "7e31a2688821a37d80439b83dff3cc652224ffb3c6718fded0bd2b7a4e88102b"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "history_metrics",
+      "version": 2,
+      "request_schema_sha256": "5cdcbdc6b68436d7f578a1ace2c7dc441875455137d5e57a6c294b0d3cedb7be"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "history_metrics_metadata",
+      "version": 1,
+      "request_schema_sha256": "698aa62d17dcff665476200e4d5c2ad1d680537696e168548b1213b619e887a6"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "history_metrics_metadata",
+      "version": 2,
+      "request_schema_sha256": "124dbbb647094fa4be41b88c521141de502a073efddf39a7f16a1ca2462f0509"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "history_ratings",
+      "version": 1,
+      "request_schema_sha256": "0ee71743ffdfb535480d74ec7074c519719bab8745d96447aa209a5b680705b3"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "history_ratings_metadata",
+      "version": 1,
+      "request_schema_sha256": "6f2c5e029791f67ea964dffffa67835f9d74ed12ce2ad65dee68340c936e5116"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "latest_metrics",
+      "version": 1,
+      "request_schema_sha256": "151ce73c0e2d0056cdb0a315bbb4f0d9486816fb130fe3a426e63ad9fa2ad412"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "latest_metrics",
+      "version": 2,
+      "request_schema_sha256": "151ce73c0e2d0056cdb0a315bbb4f0d9486816fb130fe3a426e63ad9fa2ad412"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "metric_history",
+      "version": 1,
+      "request_schema_sha256": "a6414abe2f0462dd1754d8167ce9a4bdf39a8c9c598897f88ecea4bd1b7579cf"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "metric_history",
+      "version": 2,
+      "request_schema_sha256": "a6414abe2f0462dd1754d8167ce9a4bdf39a8c9c598897f88ecea4bd1b7579cf"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "ratings",
+      "version": 1,
+      "request_schema_sha256": "3eec17c39d079d6db34756c6262e0470f115ccd0ddb05e3e59a5445da0166000"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "share_classes",
+      "version": 1,
+      "request_schema_sha256": "4db4e9c4bd5d32c419c054a651634d294eb77fed364bcfaca0875bee107f5524"
+    },
+    {
+      "tool": "search",
+      "scope": "mutual_funds",
+      "type": "share_classes",
+      "version": 2,
+      "request_schema_sha256": "cb0a9d9e88468f1584f30350dc09861bc5a43b02e508e43d27e49c56541fe168"
+    },
+    {
+      "tool": "search",
+      "scope": "ownership",
+      "type": "history",
+      "version": 1,
+      "request_schema_sha256": "1e46c48d350dc4f52471d3811c4cbc929c53dd9fa1dc3cbac15bc3ae7f798a9e"
+    },
+    {
+      "tool": "search",
+      "scope": "ownership",
+      "type": "holders",
+      "version": 1,
+      "request_schema_sha256": "0834c0285d2d8e6ffe4ec147cd4d5648af7eebf0b25455ea8985ab49c248cebb"
+    },
+    {
+      "tool": "search",
+      "scope": "ownership",
+      "type": "holdings",
+      "version": 1,
+      "request_schema_sha256": "51e59de84f31c9c9ead1165442ff0f03eed5946d4bf7046e252f3d9f4528b823"
+    },
+    {
+      "tool": "search",
+      "scope": "sec",
+      "type": "filings",
+      "version": 1,
+      "request_schema_sha256": "83bd292df11392724bc20b993f4cc8d065b0dd6d33b2c895b546d348f65a0b0d"
+    },
+    {
+      "tool": "search",
+      "scope": "stocks",
+      "type": "instruments",
+      "version": 1,
+      "request_schema_sha256": "1304abda8fd35fcc32af9a3ad13382bd5242e30fa10f63f9b4a2fdbd08e27fe7"
+    },
+    {
+      "tool": "search",
+      "scope": "stocks",
+      "type": "reference",
+      "version": 1,
+      "request_schema_sha256": "fae963b5dfe84921ceb25bfbd67e506c7abf31301bc48c2b8e66e4529f4e20cc"
+    },
+    {
+      "tool": "search",
+      "scope": "stocks",
+      "type": "scan",
+      "version": 1,
+      "request_schema_sha256": "4233e982dd15d42f3990fa88ce3bdfdb0938e2c81eef52b2d5aca06460a5670c"
+    },
+    {
+      "tool": "search",
+      "scope": "stocks",
+      "type": "scan_field_values",
+      "version": 1,
+      "request_schema_sha256": "922889ae9cdcfe22c3967fae5a202d01897c91cf98ff81551e5fb92bd46ae106"
+    },
+    {
+      "tool": "search",
+      "scope": "stocks",
+      "type": "scan_fields",
+      "version": 1,
+      "request_schema_sha256": "82b550a1cda922c54a0c0507e99575020f8e443d5b028ac582922cb011f687bd"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "analytics",
+      "version": 1,
+      "request_schema_sha256": "c5064c6a889f6f2767144b2465db3213993e6bf43de75a2c391bd919a9c51d4d"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "analytics",
+      "version": 2,
+      "request_schema_sha256": "64843c4131769f416a57aae6badb41dc12deec041105234dbc37876a4809eba5"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "analytics_dates",
+      "version": 1,
+      "request_schema_sha256": "bd824768c3c4e52e181a2ca07e9cd1af8bfc62088ceb2a0fe82748e7b5ea17e1"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "analytics_inputs",
+      "version": 1,
+      "request_schema_sha256": "814954a62b1015430d6efa22a80c75c93a65a50000c613b8c0ba7d8ea75433b2"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "history_analytics",
+      "version": 1,
+      "request_schema_sha256": "ca631cd31387a869f988f2df92dd12d05e1032adb41fd2935ca9d133d6538809"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "history_analytics_metadata",
+      "version": 1,
+      "request_schema_sha256": "4eb088cde7b11bbd5ab3c60d4903aa34c6ae6c0bb0f7e2da4e2ed55f4420faea"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "history_prices",
+      "version": 1,
+      "request_schema_sha256": "74a6d3ca14b4a60cb3d881c70eea3d757a01752c15b6e78aab886514a00852c0"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "history_prices",
+      "version": 2,
+      "request_schema_sha256": "015f9ac4407fe099c0e7253047748b9469e11b8fad7c4604d39d531199d15a64"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "history_prices_metadata",
+      "version": 1,
+      "request_schema_sha256": "b5c0a87814db19206e104735d58a6f4b884a14e1a5f60d2e9cfddcc84044fca1"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "history_prices_metadata",
+      "version": 2,
+      "request_schema_sha256": "0f6ccbe29b599cdbe9a6338bb346c0da27c35ec935f2d18ead1fc04f44f12ba9"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "prices",
+      "version": 1,
+      "request_schema_sha256": "f28335f5079e7b314eb3559f7490d376436094b340cd84a8473d6132d569f43d"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "prices",
+      "version": 2,
+      "request_schema_sha256": "43cddd7ec61f3d66b7508fafbe59792d110be0d136b94f60cc99e119ee620cfb"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury",
+      "type": "prices",
+      "version": 3,
+      "request_schema_sha256": "1265c9e5b12d1b166e1c57e9bdf98e524a3576a8b6f717cbc336a740e9f15ee8"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "analytics",
+      "version": 1,
+      "request_schema_sha256": "c5064c6a889f6f2767144b2465db3213993e6bf43de75a2c391bd919a9c51d4d"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "analytics",
+      "version": 2,
+      "request_schema_sha256": "64843c4131769f416a57aae6badb41dc12deec041105234dbc37876a4809eba5"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "analytics_dates",
+      "version": 1,
+      "request_schema_sha256": "bd824768c3c4e52e181a2ca07e9cd1af8bfc62088ceb2a0fe82748e7b5ea17e1"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "analytics_inputs",
+      "version": 1,
+      "request_schema_sha256": "814954a62b1015430d6efa22a80c75c93a65a50000c613b8c0ba7d8ea75433b2"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "history_analytics",
+      "version": 1,
+      "request_schema_sha256": "ca631cd31387a869f988f2df92dd12d05e1032adb41fd2935ca9d133d6538809"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "history_analytics_metadata",
+      "version": 1,
+      "request_schema_sha256": "4eb088cde7b11bbd5ab3c60d4903aa34c6ae6c0bb0f7e2da4e2ed55f4420faea"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "history_prices",
+      "version": 1,
+      "request_schema_sha256": "74a6d3ca14b4a60cb3d881c70eea3d757a01752c15b6e78aab886514a00852c0"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "history_prices",
+      "version": 2,
+      "request_schema_sha256": "015f9ac4407fe099c0e7253047748b9469e11b8fad7c4604d39d531199d15a64"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "history_prices_metadata",
+      "version": 1,
+      "request_schema_sha256": "b5c0a87814db19206e104735d58a6f4b884a14e1a5f60d2e9cfddcc84044fca1"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "history_prices_metadata",
+      "version": 2,
+      "request_schema_sha256": "0f6ccbe29b599cdbe9a6338bb346c0da27c35ec935f2d18ead1fc04f44f12ba9"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "prices",
+      "version": 1,
+      "request_schema_sha256": "f28335f5079e7b314eb3559f7490d376436094b340cd84a8473d6132d569f43d"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "prices",
+      "version": 2,
+      "request_schema_sha256": "43cddd7ec61f3d66b7508fafbe59792d110be0d136b94f60cc99e119ee620cfb"
+    },
+    {
+      "tool": "search",
+      "scope": "treasury-bonds",
+      "type": "prices",
+      "version": 3,
+      "request_schema_sha256": "1265c9e5b12d1b166e1c57e9bdf98e524a3576a8b6f717cbc336a740e9f15ee8"
+    },
+    {
+      "tool": "retrieve",
+      "scope": "EDGAR",
+      "type": "retrieve",
+      "version": 1,
+      "request_schema_sha256": "bfc0389dbf910dab50086c34374f434adecd4cc7da66b37322dab1b42c2eef79"
+    },
+    {
+      "tool": "retrieve",
+      "scope": "entities",
+      "type": "retrieve",
+      "version": 1,
+      "request_schema_sha256": "1f712d97d4f4a9dd8bb1834ce8f8cbd0ecede565436ca768227e1a829e128368"
+    }
+  ],
+  "generated_at": "2026-12-28T01:07:23Z"
+}

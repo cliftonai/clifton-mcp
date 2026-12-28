@@ -1,12 +1,12 @@
 # `clifton_retrieve`
 
-> Last verified: 2026-12-21. Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
+> Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
 
 ## What retrieve returns
 
 Use `clifton_retrieve` to find ranked passages from SEC filings, including earnings press releases filed with the SEC. You can also retrieve entity cards by name or topic. Results include the text and available source details. Earnings call transcripts and news articles are outside its coverage.
 
-**For specific figures, metrics, or structured records, use [`clifton_search`](clifton_search.md).** Search covers released company fundamentals, filing lists, fund and bond data, and economic observations.
+**For specific figures, metrics, or structured records, use [`clifton_search`](clifton_search.md).** Search covers filing lists, fund and bond data, and economic observations.
 
 ## How to call it
 
@@ -28,9 +28,9 @@ Retrieve has no pagination. Use `top_k` for the number of candidates per query t
 
 SEC filing passages, including earnings releases filed with the SEC. The index assigns filings to the calendar year of the SEC filing date. By default, the query searches year namespaces from 2000 through the current UTC year. An explicit `years` selection can also include the next year. Filing coverage varies within that queryable range. The default similarity cutoff is 0.3.
 
-Filter by `cik` with `$eq` or by `filing_type` with `$in`. Filing types are lowercase. Values observed on 2026-12-21 include `10-k` (annual reports) and `8-k` (current reports). An earnings release can appear as an exhibit to an `8-k`. To select either type, set `metadata` to `{"filing_type":{"$in":["10-k","8-k"]}}`. The available values depend on the indexed filings. Check `chunks[].labels.filing_type` in your results.
+Filter by `cik` with `$eq` or by `filing_type` with `$in`. Lowercase filing types include `10-k` (annual reports) and `8-k` (current reports). An earnings release can appear as an exhibit to an `8-k`. To select either type, set `metadata` to `{"filing_type":{"$in":["10-k","8-k"]}}`. The available values depend on the indexed filings. Check `chunks[].labels.filing_type` in your results.
 
-To find passages in a specific filing, get its accession number and filing year from [SEC filing search](search/sec.md). Retrieve offers no accession-number filter. Filter by the issuer’s CIK as a string and the lowercase filing type in `metadata`. Set `years` to the calendar year of the SEC filing date. Then match the accession number against each passage’s `source_url`. SEC archive paths typically contain the accession digits without dashes.
+To find passages in a specific filing, get its accession number and filing year from [SEC filing search](search/sec.md). Match the accession number with `metadata.accession_number` and set `years` to the calendar year of the SEC filing date.
 
 | Type | Versions |
 | --- | --- |
@@ -42,17 +42,53 @@ To find passages in a specific filing, get its accession number and filing year 
 | --- | --- | --- | --- | --- |
 | `version` | integer | No | 1. Default `1` | Request contract version. |
 | `scope` | string | Yes | `EDGAR` | Index to search. |
-| `query` | string | Yes | At least 1 character | Text to match against indexed passages or cards. |
-| `alternate_queries` | array of strings | No | At most 4 items. Each string must be nonblank | Additional queries whose matches join the candidate pool. |
+| `query` | string or null | No | 1–2000 characters | Text to match against indexed passages or cards. |
+| `alternate_queries` | array of strings | No | At most 4 items. Each item: 1–2000 characters. Each string must be nonblank | Additional queries whose matches join the candidate pool. |
 | `metadata` | object or null | No | — | Filter on indexed filing metadata such as CIK or filing type. |
+| `metadata.accession_number` | string or object | No | — | Filter by accession number. |
+| `metadata.calendar_period` | string or object | No | — | Filter by calendar period. |
+| `metadata.calendar_year` | number or string or object | No | — | Filter by calendar year. |
+| `metadata.chunk_index` | number or object | No | — | Filter by chunk index. |
+| `metadata.cik` | string or object | No | — | Match the issuer’s SEC Central Index Key as a digit string. |
+| `metadata.company_name` | string or object | No | — | Filter by company name. |
+| `metadata.content_type` | string or object | No | — | Filter by content type. |
+| `metadata.document_url` | string or object | No | — | Filter by document url. |
+| `metadata.earnings_release` | boolean or object | No | — | Filter by earnings release. |
+| `metadata.filing_date` | string or object | No | — | Filter by filing date. |
+| `metadata.filing_id` | string or object | No | — | Filter by filing id. |
+| `metadata.filing_type` | string or object | No | — | Match the lowercase SEC form code stored on the filing passage. |
+| `metadata.fiscal_period` | string or object | No | — | Filter by fiscal period. |
+| `metadata.fiscal_year` | number or string or object | No | — | Filter by fiscal year. |
+| `metadata.ingested_at` | number or object | No | — | Timestamp when the card was indexed. |
+| `metadata.published_at` | number or object | No | — | Publication timestamp. |
+| `metadata.published_date` | number or object | No | — | Publication date. |
+| `metadata.reporting_for_date` | string or object | No | — | Filter by reporting for date. |
+| `metadata.scraped_at` | number or object | No | — | Timestamp when the source was collected. |
+| `metadata.series_ids` | string or object | No | — | Filter by series ids. |
+| `metadata.source_type` | string or object | No | — | Filter by source type. |
+| `metadata.source_url` | string or object | No | — | Filter by source url. |
+| `metadata.ticker` | string or object | No | — | Filter by ticker. |
+| `metadata.tickers` | string or object | No | — | Filter by ticker symbols. |
+| `metadata.year` | number or object | No | — | Filter by year. |
+| `metadata.$and` | array of objects | No | At least 1 item | All nested filters must match. |
+| `metadata.$or` | array of objects | No | At least 1 item | At least one nested filter must match. |
 | `years` | array of integers or null | No | At least 1 item. From 2000 through the current UTC year by default. Explicit selections may include next year | Limit the search to index namespaces keyed by the calendar year of the SEC filing date. |
 | `top_k` | integer or null | No | 1–1000. Default 20 | Maximum candidate filing passages per query text in each searched EDGAR year. |
 | `max_results` | integer or null | No | 1–1000. Default 50 | Maximum chunks returned after merging and ranking candidates. |
 | `apply_score_cutoff` | boolean | No | Default `true` | Set false to retain low-scoring chunks for ranking yourself. |
-| `require_label` | string or null | No | At least 1 character | Hold chunks that lack this label for review. |
+| `require_label` | string or null | No | One of the filing metadata labels listed above | Hold chunks that lack this label for review. |
 | `accept` | array of objects | No | — | Held chunks to include in ranking. |
 | `accept[].namespace` | string | Yes | — | Namespace from the held result. |
 | `accept[].id` | string | Yes | At least 1 character | Chunk ID from the held result. |
+| `metadata.<label>.$in` | array of (string or number or boolean) | No | At least 1 item | Match a value in this list. Use the scalar type shown for the label. |
+| `metadata.<label>.$nin` | array of (string or number or boolean) | No | At least 1 item | Exclude values in this list. Use the scalar type shown for the label. |
+| `metadata.<label>.$exists` | boolean | No | — | Test whether the label exists. |
+| `metadata.<label>.$eq` | string or number or boolean | No | — | Equal to this value. Use the scalar type shown for the label. |
+| `metadata.<label>.$ne` | string or number or boolean | No | — | Different from this value. Use the scalar type shown for the label. |
+| `metadata.<label>.$gt` | number | No | — | Greater than this value. Applies to `calendar_year`, `chunk_index`, `fiscal_year`, `ingested_at`, `published_at`, `published_date`, `scraped_at`, `year`. |
+| `metadata.<label>.$gte` | number | No | — | Greater than or equal to this value. Applies to `calendar_year`, `chunk_index`, `fiscal_year`, `ingested_at`, `published_at`, `published_date`, `scraped_at`, `year`. |
+| `metadata.<label>.$lt` | number | No | — | Less than this value. Applies to `calendar_year`, `chunk_index`, `fiscal_year`, `ingested_at`, `published_at`, `published_date`, `scraped_at`, `year`. |
+| `metadata.<label>.$lte` | number | No | — | Less than or equal to this value. Applies to `calendar_year`, `chunk_index`, `fiscal_year`, `ingested_at`, `published_at`, `published_date`, `scraped_at`, `year`. |
 
 ### `entities`
 
@@ -68,8 +104,8 @@ Ranked identity cards with names, kinds, identifiers, and alias information. Eac
 | --- | --- | --- | --- | --- |
 | `version` | integer | No | 1. Default `1` | Request contract version. |
 | `scope` | string | Yes | `entities` | Index to search. |
-| `query` | string | Yes | At least 1 character | Text to match against indexed passages or cards. |
-| `alternate_queries` | array of strings | No | At most 4 items. Each string must be nonblank | Additional queries whose matches join the candidate pool. |
+| `query` | string or null | No | 1–2000 characters | Text to match against indexed passages or cards. |
+| `alternate_queries` | array of strings | No | At most 4 items. Each item: 1–2000 characters. Each string must be nonblank | Additional queries whose matches join the candidate pool. |
 | `metadata` | object or null | No | — | Filter on the allowed entity labels shown below. |
 | `metadata.entity_kind` | string or number or boolean or object | No | — | Limit matches to classifications such as company, fund, or issuer. |
 | `metadata.entity_id` | string or number or boolean or object | No | — | Match the Clifton UUID returned by structured entity lookup. |
@@ -183,6 +219,7 @@ Retrieve returns passages and SEC citations when available. Use `cik` and `filin
 
 | Field | Meaning |
 | --- | --- |
+| `below_score_cutoff` | Ranked chunks dropped by the score cutoff before `max_results`. |
 | `candidates` | Number of distinct candidates considered for ranking. |
 | `chunks` | Matching results in rank order. |
 | `chunks[].id` | Chunk ID. Use it with the namespace to identify a result. |
@@ -302,25 +339,26 @@ Retrieve returns the entity card and its identity labels. Use the entity ID to l
 
 ## Reading results and errors
 
-Each entry in `chunks` contains text, a similarity `score`, a chunk ID, its namespace, and published labels. Use `source_url` to cite an EDGAR passage when present. Entity cards have a null `source_url`. When using `require_label`, candidates without the label appear without text in `held`. You can pass their `namespace` and `id` in `accept` on a subsequent call to include them in ranking. Retrieve calls are billed. Discovery counts toward the rate limit and uses the same credit eligibility check.
+Each entry in `chunks` contains text, a similarity `score`, a chunk ID, its namespace, and published labels. Use `source_url` to cite an EDGAR passage when present. Entity cards have a null `source_url`. When using `require_label`, candidates without the label appear without text in `held`. You can pass their `namespace` and `id` in `accept` on a subsequent call to include them in ranking. Retrieve is metered at actual provider cost. Discovery counts toward the rate limit and uses the same credit eligibility check.
 
 Use `structuredContent.http_status` and parse `structuredContent.response_json`. If your host only shows content blocks, the first contains the body and the second gives status metadata.
 
 - **Discovery.** A successful probe has `isError: false` and reports `http_status: 422` and `discovery: true` in the tool result's `structuredContent`. In the parsed `response_json`, read `error.scopes` for scopes or choose an operation from `error.schemas` entries. Rely on those entries even when `error.operations` is absent.
-- **Data.** A successful data call has a 2xx status, a complete response body, and no discovery flag. An actual validation error is still an error when it includes discovery help.
+- **Data.** A successful data call has `isError: false`, a 2xx status, a complete response body, and no discovery flag. A validation error has `isError: true` and omits `discovery`, even if its body includes discovery help.
 
-Public errors have an `error` object with `kind` and `message`, and usually a `request_id` at the root. Errors may include `error.field` or up to 50 entries in `error.errors`. If there are more, `error.errors_truncated` is true. MCP delivery errors use `error.code` and `error.message` in a content block.
+Public errors have an `error` object with `kind` and `message`, and usually a `request_id` at the root. Errors may include `error.field` or up to 50 entries in `error.errors`. If there are more, `error.errors_truncated` is true. MCP delivery errors have `isError: true`. Parse the first content block for `error.code` and `error.message`.
 
-| Status | Kind | What to do |
+| Status | Service kind or MCP code | What to do |
 | --- | --- | --- |
 | 401 | `unauthorized` | Check the credentials used to connect. |
-| 403 | `not_allowed` | Check organization eligibility and operation access. For retrieve, also check available credits. |
+| 403 | `not_allowed` | Check organization eligibility and operation access. Check the payer's available credits. |
 | 413 | `invalid_input` | Reduce the request size or narrow the query to fit the service limits. |
 | 415 | `invalid_input` | When calling the underlying HTTP API, use `Content-Type: application/json`. |
-| 422 | `invalid_input` | For a data call, check the indicated fields and the live schema. Account-specific selectors can also cause this error. |
-| 429 | `rate_limited` | Wait for `Retry-After`. MCP exposes the delay in seconds as `retry_after` when supplied. |
-| 502, 503, 504 | `unavailable` | Back off before retrying a confirmed service-unavailable error. Use the unknown-outcome rule below. |
-| 504 (MCP) | `data_read_outcome_unknown` | The request may still finish. Keep the request ID for support and avoid automatic retries. |
+| 422 | `invalid_input` | For a data call, check the indicated fields and the live schema. Unsupported selectors, including fields outside the current release, can cause this error. |
+| 429 | `rate_limited` | Wait for `Retry-After`. When supplied, the delay in seconds appears in `structuredContent.retry_after` and in the second content block. |
+| 502, 503, 504 | `unavailable` | Back off before retrying only a confirmed service error with `error.kind` set to `unavailable`. |
+| 504 (MCP) | `data_read_outcome_unknown` | Never automatically retry. Keep the request ID for support. |
+| Original service status (MCP) | `data_response_too_large` | Narrow the query or request a smaller page where supported. |
 | Other 5xx | `internal` | Keep the request ID for support. |
 
-The limit for `request_json` is 256 KiB in UTF-8. The complete encoded MCP response, including framing and both body copies, must fit in 1 MiB. If it would exceed that limit, narrow the query (for example `years` or `metadata`) or lower `max_results` or `top_k`. Delivery ends within 45 seconds. **Never automatically retry `data_read_outcome_unknown`**, even if it carries status 504. Dispatched work may still finish and a retrieve call may have incurred a charge. Keep the request ID for support.
+The limit for `request_json` is 256 KiB in UTF-8. The complete encoded MCP response, including framing and the body in both `content` and `structuredContent`, must fit in 1 MiB. Overflow returns `data_response_too_large` in the first content block with the original `http_status` when available. Reaching the 45-second delivery deadline during data access returns `data_read_outcome_unknown` with `http_status: 504`. **Never automatically retry `data_read_outcome_unknown`**, even if it carries status 504. Dispatched work may still finish and incur a charge. Keep the request ID for support.

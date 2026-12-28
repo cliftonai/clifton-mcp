@@ -1,6 +1,6 @@
 # `muni` search scope
 
-> Last verified: 2026-12-21. Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
+> Live discovery is authoritative: if this page and a discovery response disagree, follow discovery. Your account may see fewer scopes.
 
 [Search guide](../clifton_search.md#public-scope-catalog)
 
@@ -32,13 +32,13 @@ This scope also accepts the alias `muni-bonds`.
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
 | `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
-| `cursor` | string or null | No | At most 4096 characters | Continuation token from the previous response. |
+| `cursor` | string or null or string | No | At most 4096 characters or `^cc[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Continuation token from the previous response. |
 | `document_ids` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{1,64}$` | Municipal disclosure document IDs to match. |
 | `issuer_nums` | array of integers or null | No | 1–1000 items. Each item: >0 | Issuer numbers returned in municipal disclosure issuer records. |
 | `issuer_name` | string or null | No | 2–200 characters | Match part of the bond issuer’s name, ignoring case. |
 | `states` | array of strings or null | No | 1–50 items. Each item: `^[A-Z]{2}$` | Two-letter abbreviations for states associated with the municipal issues. |
-| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^(?:[A-Z0-9]{6}\|[A-Z0-9]{8}[0-9])$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
+| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^(?:[A-Z0-9]{6}\|[A-Z0-9]{8}[0-9])$` or `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by CUSIP identifiers. |
+| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` or `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by ISIN identifiers. |
 | `include_programs` | boolean | No | Default `false` | Also include programme-level documents associated with the selected securities. |
 | `doc_types` | array of strings or null | No | 1–3 items. Each item: `official_statement`, `continuing_disclosure`, `event_notice` | Choose official statements, continuing disclosures, or event notices. |
 | `emma_categories` | array of strings or null | No | 1–100 items. Each item: 1–200 characters | Filter by the public disclosure category labels assigned on EMMA. |
@@ -82,9 +82,9 @@ This scope also accepts the alias `muni-bonds`.
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
 | `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–32 items. Each item: `^[A-Z0-9]{8}[0-9]$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
+| `cursor` | string or null or string | No | 1–4096 characters or `^cc[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Continuation token from the previous response. |
+| `cusips` | array of strings or null | No | 1–32 items. Each item: `^[A-Z0-9]{8}[0-9]$` or `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by CUSIP identifiers. |
+| `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` or `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by ISIN identifiers. |
 | `start_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | Start of the history interval. |
 | `end_date` | string | Yes | YYYY-MM-DD or RFC 3339 date/time | End of the history interval. |
 | `ticks` | integer | No | 1–2000. Default `500` | Maximum observations per series over the requested interval for a sampled read. |
@@ -159,9 +159,9 @@ This scope also accepts the alias `muni-bonds`.
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
 | `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–32 items. Each item: `^[A-Z0-9]{8}[0-9]$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
+| `cursor` | string or null or string | No | 1–4096 characters or `^cc[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Continuation token from the previous response. |
+| `cusips` | array of strings or null | No | 1–32 items. Each item: `^[A-Z0-9]{8}[0-9]$` or `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by CUSIP identifiers. |
+| `isins` | array of strings or null | No | 1–32 items. Each item: `^US[A-Z0-9]{9}[0-9]$` or `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by ISIN identifiers. |
 
 **Returns**
 
@@ -205,9 +205,9 @@ This scope also accepts the alias `muni-bonds`.
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
 | `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{8}[0-9]$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
+| `cursor` | string or null or string | No | 1–4096 characters or `^cc[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Continuation token from the previous response. |
+| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{8}[0-9]$` or `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by CUSIP identifiers. |
+| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` or `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by ISIN identifiers. |
 | `states` | array of strings or null | No | 1–60 items. Each item: `^[A-Z]{2}$` | Two-letter abbreviations for states associated with the municipal issues. |
 | `issuer_name` | string or null | No | 2–200 characters | Match part of the bond issuer’s name, ignoring case. |
 | `municipal_taxable_federal` | boolean or null | No | — | Match bonds by whether interest is subject to US federal income tax. |
@@ -269,9 +269,9 @@ This scope also accepts the alias `muni-bonds`.
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
 | `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{8}[0-9]$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
+| `cursor` | string or null or string | No | 1–4096 characters or `^cc[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Continuation token from the previous response. |
+| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{8}[0-9]$` or `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by CUSIP identifiers. |
+| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` or `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by ISIN identifiers. |
 | `states` | array of strings or null | No | 1–60 items. Each item: `^[A-Z]{2}$` | Two-letter abbreviations for states associated with the municipal issues. |
 | `issuer_name` | string or null | No | 2–200 characters | Match part of the bond issuer’s name, ignoring case. |
 | `municipal_taxable_federal` | boolean or null | No | — | Match bonds by whether interest is subject to US federal income tax. |
@@ -296,9 +296,9 @@ This scope also accepts the alias `muni-bonds`.
 | Field | Type | Required | Allowed values or limits | Meaning |
 | --- | --- | --- | --- | --- |
 | `page_size` | integer | No | 1–100. Default `100` | Maximum number of records to return in one response. |
-| `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
-| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{8}[0-9]$` | Filter by CUSIP identifiers. |
-| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` | Filter by ISIN identifiers. |
+| `cursor` | string or null or string | No | 1–4096 characters or `^cc[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Continuation token from the previous response. |
+| `cusips` | array of strings or null | No | 1–1000 items. Each item: `^[A-Z0-9]{8}[0-9]$` or `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by CUSIP identifiers. |
+| `isins` | array of strings or null | No | 1–1000 items. Each item: `^US[A-Z0-9]{9}[0-9]$` or `^cb[1-9][0-9]{0,8}_[A-Za-z0-9_-]+$` | Filter by ISIN identifiers. |
 | `states` | array of strings or null | No | 1–60 items. Each item: `^[A-Z]{2}$` | Two-letter abbreviations for states associated with the municipal issues. |
 | `issuer_name` | string or null | No | 2–200 characters | Match part of the bond issuer’s name, ignoring case. |
 | `municipal_taxable_federal` | boolean or null | No | — | Match bonds by whether interest is subject to US federal income tax. |
