@@ -42,7 +42,7 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `period_from` | string | Yes | YYYY-MM-DD | Include reports with portfolio periods ending on or after this date. |
 | `period_to` | string | Yes | YYYY-MM-DD | Include reports with portfolio periods ending on or before this date. |
 | `group_by` | string | No | `fund`, `issuer`. Default `fund` | Group holding amounts by fund and reporting period or by security issuer and reporting period. |
-| `money_funds_only` | boolean | No | Default `false` | Only N-MFP3 reports. |
+| `money_funds_only` | boolean | No | Default `false` | Only money market fund reports (N-MFP3, N-MFP2). |
 
 **Returns**
 
@@ -166,6 +166,7 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `date_to` | string or null | No | YYYY-MM-DD | Latest date to include. |
 | `value_min` | number or string or null | No | — | Keep metric observations at or above this threshold, in the selected metric’s reported unit. |
 | `value_max` | number or string or null | No | — | Keep metric observations at or below this threshold, in the selected metric’s reported unit. |
+| `latest_only` | boolean | No | Default `false` | Return only the newest value of each fund, share class and metric, on or before `date_to` when given. |
 
 **Returns**
 
@@ -175,11 +176,13 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `metrics[].accession_number` | SEC accession number for the filing. |
 | `metrics[].as_of` | Date that the reported fund measure represents. |
 | `metrics[].class_id` | Empty for a fund-level number. |
+| `metrics[].class_name` | The share class's name as the same filing states it. |
 | `metrics[].form_type` | SEC form type as reported by the filing. |
 | `metrics[].fund_key` | Fund or series key used to connect records across filings. |
 | `metrics[].metric` | Metric key used to identify this observation. |
 | `metrics[].period` | Reporting interval or snapshot basis attached to the observation. |
 | `metrics[].reference` | Public citation link when available. |
+| `metrics[].ticker` | Trading symbol of the company or fund share class to which the row applies. |
 | `metrics[].unit` | Unit of the reported value. |
 | `metrics[].value` | Value for the associated field in the reported unit. |
 
@@ -370,7 +373,7 @@ Form N-PORT is the SEC’s portfolio holdings report. Use `screen` to find fund 
 | `registrant_ciks` | array of integers or null | No | 1–100 items. Each item: At most 9999999999. >0 | SEC Central Index Keys of the registered investment companies, supplied as integers. |
 | `period_from` | string or null | No | YYYY-MM-DD | Include reports with portfolio periods ending on or after this date. |
 | `period_to` | string or null | No | YYYY-MM-DD | Include reports with portfolio periods ending on or before this date. |
-| `form` | string or null | No | `NPORT-P`, `N-MFP3` | Amendments included. |
+| `form` | string or null | No | `NPORT-P`, `N-MFP3`, `N-MFP2` | Amendments included. |
 | `mmf_categories` | array of strings or null | No | At least 1 item. Each item: `government`, `prime`, `single_state`, `other_tax_exempt` | Money market fund categories reported in Form N-MFP3. |
 | `min_net_assets` | number or string or null | No | — | Lower bound in USD for net assets in the portfolio report. |
 | `include_superseded` | boolean | No | Default `false` | Also return report versions replaced by a later amendment. |

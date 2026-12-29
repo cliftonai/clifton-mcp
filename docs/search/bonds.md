@@ -8,7 +8,7 @@
 
 Bond instruments, reference data, and call schedules, plus exchange-listed notes with issuers, parties, documents, and announcements. Exchange coverage includes Euronext Dublin, LuxSE, TISE, and the Cayman Islands Stock Exchange.
 
-Use [corporate bonds](corp-bonds.md) for the corporate-only cohort, [municipal bonds](muni.md) for municipal disclosures and spreads, and [Treasury](treasury.md) for Treasury prices and analytics.
+Use [corporate bonds](corp-bonds.md) for the corporate-only cohort, [municipal bonds](muni.md) for municipal disclosures and security terms, and [Treasury](treasury.md) for Treasury prices and analytics.
 
 ## Operations
 

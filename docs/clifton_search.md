@@ -29,7 +29,7 @@
 | `events` | Earnings release dates and call times. | When is the issuer’s earnings release or call? | `earnings` · Find earnings release dates and call times. Use v2 for exchange and issuer CIK. | [Scope reference](search/events.md) |
 | `funds` | SEC fund profiles, screening, reports, metrics, holdings, holders, service providers, portfolio exposure, and prospectuses. | What does the fund report about its holdings, providers, or strategy? | `exposure` · Aggregate reported holdings in selected issuers or repo dealers across funds.<br>`holders` · Find funds holding a given security in their SEC reports.<br>`holdings` · Read a fund’s reported portfolio holdings at a reporting date.<br>`metrics` · Read dated figures from SEC fund reports.<br>`profile` · Get each selected fund’s latest Form N-CEN profile.<br>`prospectus` · Get published fund prospectus records and filing details.<br>`providers` · Find firms serving funds and the roles they perform.<br>`reports` · List fund portfolio reports from Forms N-PORT and N-MFP3.<br>`screen` · Find fund profiles using reported `fund_types`, operating characteristics, or `min_avg_net_assets`. | [Scope reference](search/funds.md) |
 | `insiders` | Disclosed insider trades, activity, positions, and planned sales from Forms 4 and 144. | What transactions, positions, or planned sales did insiders disclose? | `activity` · Summarize reported insider buying and selling by issuer.<br>`planned_sales` · Find notices of intended securities sales filed on Form 144.<br>`positions` · Read ownership balances reported by insiders after transactions.<br>`trades` · Read individual transactions disclosed by insiders on Form 4. | [Scope reference](search/insiders.md) |
-| `muni` | Municipal bond documents, securities, prices, and spreads. | What disclosures, terms, prices, or spreads are available for these municipal bonds? | `documents` · Find official statements and other public municipal disclosures.<br>`history_prices` · Read sampled municipal price and spread history for selected bonds.<br>`history_prices_metadata` · Check available history dates for selected municipal bonds.<br>`prices` · Read municipal price, yield, and spread observations.<br>`securities` · Read municipal issuer, coupon, tax, and maturity terms.<br>`spread_changes` · Compare municipal bond spreads between two observation dates. | [Scope reference](search/muni.md) |
+| `muni` | Municipal bond disclosures and security terms. | What disclosures and terms are available for these municipal bonds? | `documents` · Find official statements and other public municipal disclosures.<br>`securities` · Read municipal issuer, coupon, tax, and maturity terms. | [Scope reference](search/muni.md) |
 | `mutual_funds` | Money market and ultra-short bond mutual fund share classes, with ratings, composition, net asset value (NAV), yields, and expenses. | What are the yields, NAV, ratings, or holdings breakdown for a fund share class? | `composition` · Read portfolio breakdowns for a share class. Use v2 for filing-based rows as well.<br>`history_composition` · Sample dated portfolio breakdowns. Use v2 to include filing-based series.<br>`history_composition_metadata` · Check portfolio breakdown coverage. Use v2 to check filing-based series.<br>`history_metrics` · Sample dated metric observations. Use v2 for the filing date basis and distribution date types on returned rows.<br>`history_metrics_metadata` · Check metric coverage. Use v2 to include the filing basis in `date_bases`.<br>`history_ratings` · Track how a fund share class’s ratings changed over time.<br>`history_ratings_metadata` · Check coverage for the selected share class ratings.<br>`latest_metrics` · Read the latest fund metrics. V2 rows can use the filing date basis and identify distribution date types.<br>`metric_history` · Read dated fund metric rows directly. V2 rows can use the filing date basis and identify distribution date types.<br>`ratings` · Get current ratings assigned to selected fund share classes.<br>`share_classes` · Find share classes by `tickers` or `sponsor`. Use v2 for update status and its filter. | [Scope reference](search/mutual_funds.md) |
 | `ownership` | Beneficial ownership holders, holdings, and history disclosed in Schedules 13D and 13G. | Who reported a stake in this issuer and how has it changed? | `history` · Follow reported stakes in selected issuers over time using `issuer_ciks`, optionally narrowed by `filer_ciks`.<br>`holders` · Find beneficial owners who report stakes in the selected issuers.<br>`holdings` · Find the most recently reported stakes of selected beneficial-ownership filers. | [Scope reference](search/ownership.md) |
 | `sec` | SEC filing metadata such as accession numbers, filing dates, and primary documents. | When did the issuer file its 10-K, and what is the primary document? | `filings` · Find SEC filings with filing dates, accession numbers, and public document links. | [Scope reference](search/sec.md) |
@@ -57,7 +57,7 @@ Use `clifton_search` for specific financial figures and structured records. It c
 | Bond reference terms across cohorts, or exchange-listed notes with their documents and announcements | [Bonds](search/bonds.md) |
 | Corporate bond instruments, terms, and call schedules | [Corporate bonds](search/corp-bonds.md) |
 | US Treasury prices, yields, and price-derived analytics | [Treasury](search/treasury.md) |
-| Municipal disclosures, security terms, and market spreads | [Municipal bonds](search/muni.md) |
+| Municipal disclosures and security terms | [Municipal bonds](search/muni.md) |
 | ETF instrument identifiers and listing attributes | [ETFs](search/etfs.md) |
 | ETF NAV, expenses, composition, and holdings by ticker | [ETF funds](search/etf_funds.md) |
 | SEC-filed fund reports, holdings, advisers, prospectuses, and exposure | [Funds](search/funds.md) |
@@ -111,13 +111,11 @@ ETF price-to-book describes the fund’s underlying holdings.
 | `fund_invest_advisor` | [`etf_funds`](search/etf_funds.md) · `sec_facts` | — | Investment adviser names. |
 | `fund_total_assets` | [`etf_funds`](search/etf_funds.md) · `sec_facts` | `USD` | Fund-level total assets in USD. |
 | `fund_typ` | [`etf_funds`](search/etf_funds.md) · `sec_facts` | — | Fund-type labels reported on Form N-CEN. |
-| `g_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` | Difference between the bond’s yield and the government benchmark yield. |
 | `gross_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Operating expenses relative to fund assets before fee waivers and reimbursements. |
 | `gross_expense_ratio` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Operating expenses relative to fund assets before fee waivers and reimbursements. |
 | `gross_margin_adjusted` | [`earnings_metrics`](search/earnings_metrics.md) · `adjusted_margins` | `ratio` | Issuer-reported adjusted gross margin. |
 | `gross_redemptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Gross daily share redemptions reported on Form N-MFP3, in US dollars. |
 | `gross_subscriptions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Gross daily share subscriptions reported on Form N-MFP3, in US dollars. |
-| `i_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` | Difference between the bond’s yield and the interpolated swap yield at the same maturity. |
 | `industry_group_name` | [`stocks`](search/stocks.md) · `scan`, `scan_field_values` | — | Group of related industries within the sector. Returned as a text label. |
 | `industry_name` | [`stocks`](search/stocks.md) · `scan`, `scan_field_values` | — | Industry classification within the group. Returned as a text label. |
 | `is_adj_operating_margin` | [`earnings_metrics`](search/earnings_metrics.md) · `adjusted_margins` | `ratio` | Issuer-reported adjusted operating margin. |
@@ -151,7 +149,6 @@ ETF price-to-book describes the fund’s underlying holdings.
 | `net_expense_ratio` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Operating expenses relative to fund assets after applicable waivers and reimbursements. |
 | `net_operating_expenses_pct` | [`funds`](search/funds.md) · `metrics` | `pct` | Operating expenses relative to fund assets after applicable waivers and reimbursements. |
 | `number_of_holdings` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `count` | Count of positions included in the fund’s portfolio snapshot. |
-| `oas` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` | Option-adjusted spread over a benchmark curve after accounting for embedded options such as calls. |
 | `ounces_in_trust` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `troy_ounces` | Quantity of metal held for the fund or trust, measured in troy ounces. |
 | `pb_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` | Portfolio valuation multiple comparing equity market prices with accounting book value. |
 | `pe_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `multiple` | Portfolio valuation multiple comparing equity market prices with earnings. |
@@ -161,7 +158,6 @@ ETF price-to-book describes the fund’s underlying holdings.
 | `price_change` | [`treasury`](search/treasury.md) · `analytics v1`, `analytics v2`, `history_analytics v1`, `history_prices v2`, `prices v2`, `prices v3` | `per_100_face` | Change from an earlier price per 100 units of face value, by lookback window. |
 | `price_close` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2`, `prices v3` | `per_100_face` | End-of-day quote per 100 units of face value. |
 | `price_midday` | [`treasury`](search/treasury.md) · `analytics_inputs v1`, `history_prices v1`, `history_prices v2`, `prices v1`, `prices v2`, `prices v3` | `per_100_face` | Midday quote per 100 units of face value. |
-| `price` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `per_100_face` | Observed municipal bond quote per 100 units of face value. |
 | `principal_transactions_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Amount of trades in which a dealer acted as counterparty for its own account. |
 | `prospectus_total_expense_ratio` | [`etf_funds`](search/etf_funds.md) · `latest_metrics`, `metric_history` | `fraction` | Total annual fund operating costs relative to net assets as disclosed in the prospectus fee table. |
 | `realized_gain_usd` | [`funds`](search/funds.md) · `metrics` | `usd` | Net gains or losses recognized on positions closed during the reporting period. |
@@ -200,11 +196,8 @@ ETF price-to-book describes the fund’s underlying holdings.
 | `yield_30d` | [`mutual_funds`](search/mutual_funds.md) · `latest_metrics`, `metric_history`, `history_metrics` | `fraction` | Sponsor-reported yield based on the preceding 30 days. |
 | `yield_change_bp` | [`treasury`](search/treasury.md) · `analytics v1`, `analytics v2`, `history_analytics v1`, `history_prices v2`, `prices v2`, `prices v3` | `basis_points` | Change from an earlier yield in basis points, by lookback window. |
 | `yield_to_maturity` | [`etf_funds`](search/etf_funds.md) · `holdings` | `fraction` | Yield assuming scheduled payments continue to maturity. |
-| `yield_to_maturity` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `annual_percentage_points` | Yield assuming scheduled payments continue to maturity. |
 | `yield_to_maturity` | [`treasury`](search/treasury.md) · `analytics v1`, `analytics v2`, `history_analytics v1`, `history_prices v2`, `prices v2`, `prices v3` | `annual_percentage_points` | Yield assuming scheduled payments continue to maturity. |
-| `yield_to_worst` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `annual_percentage_points` | Lowest yield among the modeled redemption outcomes. |
 | `yield_to_worst` | [`treasury`](search/treasury.md) · `analytics v1`, `analytics v2`, `history_analytics v1`, `history_prices v2`, `prices v2`, `prices v3` | `annual_percentage_points` | Lowest yield among the modeled redemption outcomes. |
-| `z_spread` | [`muni`](search/muni.md) · `history_prices`, `prices`, `spread_changes` | `basis_points` | Constant spread added to the benchmark zero-coupon curve to match the bond’s price. |
 
 ## How to call it
 
@@ -266,9 +259,6 @@ See the [scope references](#public-scope-catalog) for more examples.
 ## Reading results and errors
 
 A record with a publishable source usually carries a citation URL in `reference`.
-
-- **Municipal prices and price history.** In `muni/prices` and `muni/history_prices`, each price row holds security terms at `reference` and a citation URL at `reference.reference` when available.
-- **Municipal spread changes.** Each spread-change row holds its own citation URL at `reference` when available. The current and previous security terms are at `current.reference` and `previous.reference`, with their own citation URLs at `current.reference.reference` and `previous.reference.reference` when available.
 
 The root `reference` array lists unique public URLs for the page and is empty when there are none. Use those links to cite the records.
 
