@@ -71,6 +71,7 @@ Send issuer, reporting-owner, and seller CIKs as JSON integers.
 | `filed_to` | string or null | No | YYYY-MM-DD | Latest filing date to include. |
 | `min_value_usd` | number or string or null | No | At least 0.0 | Lower bound in USD for the market value of the planned sale reported on Form 144. |
 | `include_superseded` | boolean | No | Default `false` | Also return Form 144 notices replaced by later amendments. |
+| `order` | string | No | `filed_date`, `notice_date`. Default `filed_date` | Newest filing date first, or newest notice date first (notices with no notice date last). |
 
 **Returns**
 
@@ -78,6 +79,7 @@ Send issuer, reporting-owner, and seller CIKs as JSON integers.
 | --- | --- |
 | `planned_sales` | Proposed transactions reported on SEC Form 144. |
 | `planned_sales[].accession_number` | SEC accession number for the filing. |
+| `planned_sales[].acquisitions` | How the securities to be sold were acquired, as the notice's filing stores them (security_title, acquired_date, nature, acquired_from, is_gift, donor_acquired_date, amount, payment_date, nature_of_payment). Empty when none are stored. |
 | `planned_sales[].approx_sale_date` | Estimated execution date given by the selling party. |
 | `planned_sales[].broker_name` | Intermediary named to handle the potential trade. |
 | `planned_sales[].current` | Whether the filing is the current version of the reported disclosure. |
@@ -88,6 +90,9 @@ Send issuer, reporting-owner, and seller CIKs as JSON integers.
 | `planned_sales[].issuer_name` | Name of the company whose securities the disclosure concerns. |
 | `planned_sales[].line_no` | Line number of the item in its filing or report. |
 | `planned_sales[].market_value_usd` | Market value in US dollars. |
+| `planned_sales[].nothing_sold_past_3_months` | The notice states the seller sold no securities of the issuer in the past 3 months. Null when its filing stores no answer. |
+| `planned_sales[].notice_date` | The date on the notice. Null when its filing stores none. |
+| `planned_sales[].past_3_month_sales` | The seller's sales of the issuer's securities in the past 3 months, as the notice's filing stores them (seller_name, security_title, sale_date, amount, gross_proceeds_usd). Empty when none are stored. |
 | `planned_sales[].pct_of_outstanding` | Proposed sale quantity as a percentage of the issuer’s outstanding shares. |
 | `planned_sales[].plan_adoption_dates` | Dates on which the relevant trading plans were adopted. |
 | `planned_sales[].reference` | Public citation link when available. |
@@ -120,13 +125,20 @@ Send issuer, reporting-owner, and seller CIKs as JSON integers.
 | `positions[].as_of_date` | The line's transaction date, or the filing's period date. |
 | `positions[].direct_indirect` | Whether the security is held directly or through another party. |
 | `positions[].is_derivative` | True when the record concerns a derivative security or contract. |
+| `positions[].is_director` | True when the owner checked Director on the Form 4. |
+| `positions[].is_officer` | True when the owner checked Officer on the Form 4. |
+| `positions[].is_other` | True when the owner checked Other on the Form 4. |
+| `positions[].is_ten_percent_owner` | True when the owner checked 10% Owner on the Form 4. |
 | `positions[].issuer_cik` | SEC Central Index Key of the issuer. |
 | `positions[].issuer_name` | Name of the company whose securities the disclosure concerns. |
 | `positions[].line_no` | Line number of the item in its filing or report. |
 | `positions[].nature_of_ownership` | How an indirect holding is held, such as 'By Trust'. |
+| `positions[].officer_title` | Officer title as written on the Form 4, when Officer is checked. |
+| `positions[].other_text` | Relationship written beside Other on the Form 4. |
 | `positions[].owner_cik` | SEC Central Index Key of the reporting holder. |
 | `positions[].owner_name` | Person or organization with the disclosed position. |
 | `positions[].reference` | Public citation link when available. |
+| `positions[].role` | Single role of the owner on the filing of the position's line, chosen from the checked boxes and officer title. |
 | `positions[].security_title` | Designation of the instrument as it appears on the form. |
 | `positions[].shares_after` | Quantity beneficially owned following the transaction. |
 | `positions[].value_after` | Reported monetary value of the position after the transaction, when supplied. |
@@ -149,6 +161,9 @@ Send issuer, reporting-owner, and seller CIKs as JSON integers.
 | `open_market_only` | boolean | No | Default `false` | Limit trades to Form 4 purchase and sale codes P and S, which can include private transactions. |
 | `min_value_usd` | number or string or null | No | At least 0.0 | Lower bound in USD for the transaction value based on shares and price. |
 | `include_superseded` | boolean | No | Default `false` | Also return Form 4 transactions from filings replaced by later amendments. |
+| `acquired_disposed` | string or null | No | `A`, `D` | Keep only lines the filing marks as acquired (`A`) or disposed of (`D`). |
+| `is_derivative` | boolean or null | No | — | Keep only derivative lines (options, RSUs, warrants) when true, or only lines in the stock itself when false. |
+| `relationships` | array of strings or null | No | 1–4 items. Each item: `director`, `officer`, `ten_percent_owner`, `other` | Keep filings with a reporting owner who checked one of these Form 4 boxes. Officers on the board check both director and officer. |
 
 **Returns**
 
@@ -159,6 +174,7 @@ Send issuer, reporting-owner, and seller CIKs as JSON integers.
 | `trades[].acquired_disposed` | Whether the transaction acquired or disposed of securities. |
 | `trades[].conversion_price` | Price specified for conversion into the underlying security. |
 | `trades[].current` | Whether the filing is the current version of the reported disclosure. |
+| `trades[].date_after_filing` | True when the transaction date as filed is after the day the filing reached the SEC, a filer's typo; null when the acceptance time is unknown. |
 | `trades[].deemed_execution_date` | Effective execution date deemed under SEC reporting rules, if provided separately. |
 | `trades[].direct_indirect` | Whether the security is held directly or through another party. |
 | `trades[].equity_swap` | Whether the filed transaction involved an equity swap. |
@@ -179,7 +195,13 @@ Send issuer, reporting-owner, and seller CIKs as JSON integers.
 | `trades[].reference` | Public citation link when available. |
 | `trades[].reporters` | Reporting persons associated with the Form 4 transaction. |
 | `trades[].reporters[].cik` | SEC Central Index Key. |
+| `trades[].reporters[].is_director` | True when the owner checked Director on the Form 4. |
+| `trades[].reporters[].is_officer` | True when the owner checked Officer on the Form 4. |
+| `trades[].reporters[].is_other` | True when the owner checked Other on the Form 4. |
+| `trades[].reporters[].is_ten_percent_owner` | True when the owner checked 10% Owner on the Form 4. |
 | `trades[].reporters[].name` | Name supplied for this record. |
+| `trades[].reporters[].officer_title` | Officer title as written on the Form 4, when Officer is checked. |
+| `trades[].reporters[].other_text` | Relationship written beside Other on the Form 4. |
 | `trades[].reporters[].role` | Relationship or role of the filer reported on the form. |
 | `trades[].security_title` | Designation of the instrument as it appears on the form. |
 | `trades[].shares` | Number of shares acquired or disposed of in the transaction. |
@@ -187,7 +209,7 @@ Send issuer, reporting-owner, and seller CIKs as JSON integers.
 | `trades[].ticker_as_filed` | Ticker as identified in the filing records. |
 | `trades[].timeliness` | Early or late reporting flag as filed. |
 | `trades[].transaction_code` | Form 4 code identifying the nature of the reported action. |
-| `trades[].transaction_date` | Date on which the acquisition, disposition, or other action occurred. |
+| `trades[].transaction_date` | Date on which the acquisition, disposition, or other action occurred, as filed. |
 | `trades[].underlying_shares` | Number of shares of the underlying security associated with the contract. |
 | `trades[].underlying_title` | Designation of the instrument deliverable upon exercise or conversion. |
 | `trades[].value_after` | Reported monetary value of the position after the transaction, when supplied. |

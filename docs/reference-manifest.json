@@ -363,7 +363,7 @@
       "scope": "funds",
       "type": "exposure",
       "version": 1,
-      "request_schema_sha256": "80f9b8497d1f7d061c35a921121da9503f14549b50d9181687ca0d87cc7196f0"
+      "request_schema_sha256": "d8be586e2635ffb71991dbeff50d14938079cd76df9ea6ffddedbce8f8a9bdf8"
     },
     {
       "tool": "search",
@@ -384,7 +384,7 @@
       "scope": "funds",
       "type": "metrics",
       "version": 1,
-      "request_schema_sha256": "70bc240d5af44f4fcdd9f196c34ca56ee356956b7ccf2cbb5727cb1eefc28600"
+      "request_schema_sha256": "fc951efbb052e2c2667ee90eff0b4e56dca5037b6eec174e4665ce475c25b7bd"
     },
     {
       "tool": "search",
@@ -405,14 +405,14 @@
       "scope": "funds",
       "type": "providers",
       "version": 1,
-      "request_schema_sha256": "3222645153828156763b372521aebf65029bd781c667914590e55a6868b96d49"
+      "request_schema_sha256": "538e520a0dfb21b842494ec746d328cd1863e08df1e188a2c7b875116576756d"
     },
     {
       "tool": "search",
       "scope": "funds",
       "type": "reports",
       "version": 1,
-      "request_schema_sha256": "0d1a20289b6e921f7bd30a1131b999c58ed4d1d8eed99549efa155b2778153db"
+      "request_schema_sha256": "0e5c71d7603150148a6592d1539c3df44b69983fb78c5d0fb49ff9c6c3dc675b"
     },
     {
       "tool": "search",
@@ -433,7 +433,7 @@
       "scope": "insiders",
       "type": "planned_sales",
       "version": 1,
-      "request_schema_sha256": "decaf150d05d0946c10998e03a996def2ca575b46cb36f765f087f9ed82c07f4"
+      "request_schema_sha256": "4ff3e9c0878c67707821dd9819de7f0e563e5554b0384756a9b16c8a3957e971"
     },
     {
       "tool": "search",
@@ -447,7 +447,7 @@
       "scope": "insiders",
       "type": "trades",
       "version": 1,
-      "request_schema_sha256": "01ad419c12f523adf55371dfffa9138de29b5ec5169708fa5616a605f1b64bf4"
+      "request_schema_sha256": "3d8c0bcff250b34ceaae12a93e81eeb178c25693314120c170db816be9d499de"
     },
     {
       "tool": "search",
@@ -459,37 +459,9 @@
     {
       "tool": "search",
       "scope": "muni",
-      "type": "history_prices",
-      "version": 1,
-      "request_schema_sha256": "9bf4930231a1657bc69b1d49da22ece69b1cd187876aa103820d9b297ed2a874"
-    },
-    {
-      "tool": "search",
-      "scope": "muni",
-      "type": "history_prices_metadata",
-      "version": 1,
-      "request_schema_sha256": "6b43cacb208261e0d2b5c2176daaf94a482b3081080fa41028d7e991484590ec"
-    },
-    {
-      "tool": "search",
-      "scope": "muni",
-      "type": "prices",
-      "version": 1,
-      "request_schema_sha256": "34c8ef513df209b28171ba5aa5bf85d2d6adf024df1bf8d081c3ff5cb0f10bdf"
-    },
-    {
-      "tool": "search",
-      "scope": "muni",
       "type": "securities",
       "version": 1,
       "request_schema_sha256": "53405737fac88abe2df6964b36a4ac713af6b1a21b6d8ba209dd51a67f12c00e"
-    },
-    {
-      "tool": "search",
-      "scope": "muni",
-      "type": "spread_changes",
-      "version": 1,
-      "request_schema_sha256": "3a937a53749be9fc20c38b5808509e41d7f82df17be7100573c82866ce53ae6f"
     },
     {
       "tool": "search",
@@ -501,37 +473,9 @@
     {
       "tool": "search",
       "scope": "muni-bonds",
-      "type": "history_prices",
-      "version": 1,
-      "request_schema_sha256": "9bf4930231a1657bc69b1d49da22ece69b1cd187876aa103820d9b297ed2a874"
-    },
-    {
-      "tool": "search",
-      "scope": "muni-bonds",
-      "type": "history_prices_metadata",
-      "version": 1,
-      "request_schema_sha256": "6b43cacb208261e0d2b5c2176daaf94a482b3081080fa41028d7e991484590ec"
-    },
-    {
-      "tool": "search",
-      "scope": "muni-bonds",
-      "type": "prices",
-      "version": 1,
-      "request_schema_sha256": "34c8ef513df209b28171ba5aa5bf85d2d6adf024df1bf8d081c3ff5cb0f10bdf"
-    },
-    {
-      "tool": "search",
-      "scope": "muni-bonds",
       "type": "securities",
       "version": 1,
       "request_schema_sha256": "53405737fac88abe2df6964b36a4ac713af6b1a21b6d8ba209dd51a67f12c00e"
-    },
-    {
-      "tool": "search",
-      "scope": "muni-bonds",
-      "type": "spread_changes",
-      "version": 1,
-      "request_schema_sha256": "3a937a53749be9fc20c38b5808509e41d7f82df17be7100573c82866ce53ae6f"
     },
     {
       "tool": "search",
@@ -811,7 +755,7 @@
       "scope": "ownership",
       "type": "holders",
       "version": 1,
-      "request_schema_sha256": "0834c0285d2d8e6ffe4ec147cd4d5648af7eebf0b25455ea8985ab49c248cebb"
+      "request_schema_sha256": "e963255f1798d9809d0e88b9896841217df1fb8411ef45d298938f327bc36929"
     },
     {
       "tool": "search",
@@ -1059,5 +1003,5 @@
       "request_schema_sha256": "1f712d97d4f4a9dd8bb1834ce8f8cbd0ecede565436ca768227e1a829e128368"
     }
   ],
-  "generated_at": "2026-12-28T01:07:23Z"
+  "generated_at": "2026-12-29T20:09:28Z"
 }
