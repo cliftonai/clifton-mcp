@@ -175,7 +175,7 @@ See [Metrics and units](#metrics-and-units) for definitions.
 | Field | Meaning |
 | --- | --- |
 | `facts` | Reported or derived ETF observations for the requested codes. |
-| `facts[].close` | Closing trading price used as the denominator for the applicable calculation. |
+| `facts[].close` | Null in the public response unless the caller has administrator access. |
 | `facts[].ex_dividend_date` | Ex-date of the distribution the value reads. |
 | `facts[].field` | Field key selected by the request or represented by the record. |
 | `facts[].instrument_id` | Composite FIGI for the listing. Null when the ticker resolves to zero or multiple ETF listings. |
