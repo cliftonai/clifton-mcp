@@ -790,7 +790,7 @@
       "scope": "stocks",
       "type": "scan",
       "version": 1,
-      "request_schema_sha256": "4233e982dd15d42f3990fa88ce3bdfdb0938e2c81eef52b2d5aca06460a5670c"
+      "request_schema_sha256": "24d1f0ad341df495f3f78b95c4e4c8f93bfd5dc1d34d754abb7740c509db6a77"
     },
     {
       "tool": "search",
@@ -1003,5 +1003,5 @@
       "request_schema_sha256": "1f712d97d4f4a9dd8bb1834ce8f8cbd0ecede565436ca768227e1a829e128368"
     }
   ],
-  "generated_at": "2026-12-29T20:09:28Z"
+  "generated_at": "2026-12-30T20:13:28Z"
 }

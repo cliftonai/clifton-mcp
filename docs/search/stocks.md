@@ -6,7 +6,7 @@
 
 ## What it covers
 
-US-listed stock instruments and reference records, plus screens by the latest closing price, company identifiers and tickers, and sector and industry classifications.
+US-listed stock instruments and reference records, plus screens by market cap, company identifiers and tickers, and sector and industry classifications.
 
 Call [`scan_fields`](#scan_fields-v1) for field definitions and capabilities. The list can include date-restricted fields whose outputs are unavailable for the latest completed session. Use `scan_field_values` with a classification `field` to list its observed labels. See [Released scan fields](#released-scan-fields) for the available outputs and the `filter_by` grammar.
 
@@ -93,6 +93,7 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 | `cursor` | string or null | No | 1–4096 characters | Continuation token from the previous response. |
 | `universe` | object | No | — | Group of stocks to scan. |
 | `universe.kind` | string | No | `us_listed_companies`. Default `us_listed_companies` | Stock universe to screen. |
+| `universe.index_id` | string or null | No | `sp500` | Restrict the scan to companies in the selected index. |
 | `tickers` | array of strings or null | No | 1–100 items | Filter by ticker symbols. |
 | `filter_by` | object or null | No | — | Filter companies with the operators in [Released scan fields](#released-scan-fields). Check `scan_fields` for current capabilities. |
 | `sort_by` | string | No | Use a sortable field from `scan_fields`. Default `entity_id` | Field used to order results. |
@@ -129,12 +130,15 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 | `coverage.universe_count` | Companies resolved into candidates before applying filters. |
 | `coverage.unknown_filter_count` | Companies whose filters could not be resolved from the available inputs. |
 | `coverage.unrankable_count` | Matching companies excluded because their sort value is unavailable. |
+| `coverage.unrepresented_index_member_count` | Index members absent from the declared stock universe. Zero when no index is selected. |
 | `coverage.unresolved_listing_count` | Listings or requested tickers that could not be resolved to a candidate company. |
+| `index_as_of` | Date of the index membership snapshot. Null when no index is selected. |
 | `input_fingerprint` | Identifier for the combination of inputs used to calculate this result. |
 | `registry_version` | Version of the scan’s field definitions and available operations. |
 | `session_date` | Completed trading session used for the scan. |
 | `strategy` | Data families used to evaluate the requested fields, filters, and sort order. |
 | `universe` | Selection of US-listed companies considered for the screen. |
+| `universe.index_id` | Index used to restrict the scan. Null for a scan across the broader universe. |
 | `universe.kind` | Key selecting the public US-listed company universe. |
 
 [Shared response fields](../clifton_search.md#shared-response-fields) for this operation include `as_of`, `max_results`, `next_cursor`, `pagination`, `pagination.max_results`, `pagination.next_cursor`, `pagination.result_limit_reached`, `pagination.returned_count`, `reference`, `result_limit_reached`, `returned_count`.
@@ -196,6 +200,7 @@ For these listings, `instrument_id` is the composite Financial Instrument Global
 | `instruments` v1 | `instruments[].currency` | `USD` |
 | `reference` v1 | `instruments[].identity_status` | `stable_figi`, `legacy_symbol_only` |
 | `scan` v1 | `universe.kind` | `us_listed_companies` |
+| `scan` v1 | `universe.index_id` | `sp500` |
 | `scan` v1 | `coverage.source_coverage` | `unknown` |
 | `scan_field_values` v1 | `observed_only` | `true` |
 
@@ -205,11 +210,10 @@ Stock scans use the latest completed NYSE session. Date-restricted fields are us
 
 | Field | Meaning | Unit | Output | Filter operators | Sort | Values listable |
 | --- | --- | --- | --- | --- | --- | --- |
-| `close` | Price per share at the end of the trading session | `USD` | Yes | `$eq`, `$in`, `$gt`, `$gte`, `$lt`, `$lte` | Yes | No |
 | `entity_id` | Company identifier usable in entity lookup | — | Yes | `$eq`, `$in` | Yes | No |
 | `industry_group_name` | Group of related industries within the sector | — | Yes | `$eq`, `$in` | Yes | Yes |
 | `industry_name` | Industry classification within the group | — | Yes | `$eq`, `$in` | Yes | Yes |
-| `market_cap` | Market value of the company’s outstanding shares | `USD` | Within release window | — | No | No |
+| `market_cap` | Market value of the company’s outstanding shares | `USD` | Yes | `$eq`, `$in`, `$gt`, `$gte`, `$lt`, `$lte` | Yes | No |
 | `name` | Company display name | — | Yes | `$eq`, `$in` | Yes | No |
 | `net_income_ttm` | Net income attributable to parent | `USD` | Within release window | — | No | No |
 | `pb_ratio` | Market capitalization divided by parent stockholders’ equity | `pure` | Within release window | — | No | No |
@@ -219,7 +223,7 @@ Stock scans use the latest completed NYSE session. Date-restricted fields are us
 
 Use `$and` and `$or` with arrays of predicates. Comparisons name a field and give its operator and operand. A filter supports up to 20 comparisons, 4 levels of nesting, and 100 values per `$in` list.
 
-For example, `"filter_by":{"close":{"$gte":100}}` screens for closing prices of at least $100. A company’s `close` can be null even for the latest completed session when valuation inputs are unavailable. If the cell is returned, its `null_reason` can be `missing_valuation_inputs`. When a missing close leaves the filter undecidable, the company is counted under `close` in `coverage.missing_fields` and in `coverage.unknown_filter_count`. Only definite matches can appear in the results.
+For example, `"filter_by":{"market_cap":{"$gte":1000000000}}` screens for market caps of at least $1 billion. A company’s `market_cap` can be null when valuation inputs are unavailable. If the cell is returned, its `null_reason` can be `missing_valuation_inputs`. When a missing market cap leaves the filter undecidable, the company is counted under `market_cap` in `coverage.missing_fields` and in `coverage.unknown_filter_count`. Only definite matches can appear in the results.
 
 ## Release in effect
 
@@ -255,8 +259,8 @@ Illustrative response excerpt.
 {
   "fields": [
     {
-      "key": "close",
-      "definition": "Price per share at the end of the trading session.",
+      "key": "market_cap",
+      "definition": "Market value of the company’s outstanding shares.",
       "sortable": true
     }
   ]
@@ -351,5 +355,37 @@ Illustrative response excerpt.
     "excluded_count": 1,
     "evaluation_complete": true
   }
+}
+```
+
+### Screen S&P 500 companies by market cap
+
+```json
+{"scope":"stocks","version":1,"request":{"type":"scan","universe":{"index_id":"sp500"},"data_fields":["name","market_cap"],"sort_by":"market_cap","descending":true,"max_results":5}}
+```
+
+Illustrative response excerpt.
+
+```json
+{
+  "universe": {
+    "index_id": "sp500"
+  },
+  "index_as_of": "2026-12-11",
+  "coverage": {
+    "unrepresented_index_member_count": 1
+  },
+  "companies": [
+    {
+      "values": {
+        "name": {
+          "value": "Example Company"
+        },
+        "market_cap": {
+          "value": "10000000000"
+        }
+      }
+    }
+  ]
 }
 ```
